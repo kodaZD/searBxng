@@ -211,7 +211,7 @@ def main() -> None:
     if errors:
         raise SystemExit("\n".join(errors))
     print(
-        "Unified RustXNG and Clean policy checks passed: reviewed entries, shipped adapters, "
+        "Unified searBxng and Clean policy checks passed: reviewed entries, shipped adapters, "
         "host spacing, and local-only clean isolation verified."
     )
 

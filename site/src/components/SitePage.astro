@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { RustXngMark } from './RustXngMark';
+import { SearBxngMark } from './SearBxngMark';
 import { ParticleXCanvas } from './ParticleXCanvas';
 import { HeroInstallBox } from './HeroInstallBox';
 import { OpenSourceShowcase, type SiteLang } from './OpenSourceShowcase';
@@ -16,11 +16,11 @@ const isJa = lang === 'ja';
 <Layout
   lang={lang}
   title={isJa
-    ? 'RustXNG — セルフホスト型メタ検索・Web 抽出（Rust 製）'
-    : 'RustXNG — Self-hosted metasearch and web extraction in Rust'}
+    ? 'searBxng — セルフホスト型メタ検索・Web 抽出（Blood コア）'
+    : 'searBxng — Self-hosted metasearch and web extraction with a Blood core'}
   description={isJa
-    ? '複数の検索元を統合して順位を付け、Markdown 抽出と根拠付きリサーチ（SSE ストリーミング）を返す Rust 製セルフホスト基盤。MCP の 4 ツールと Python / TypeScript / Rust クライアントに対応。'
-    : 'Self-hosted metasearch in Rust: merged rankings, Markdown extraction, and evidence-grounded research streamed over SSE, with four MCP tools and Python, TypeScript, and Rust clients.'}
+    ? 'searBxng は Blood コアを採用したセルフホスト型メタ検索・Web 抽出基盤。SearXNG 互換の検索 API を提供します。'
+    : 'Self-hosted metasearch with a Blood core: SearXNG-compatible search API for humans and AI agents.'}
 >
   <!-- Hero viewport -->
   <div class="relative flex min-h-[100svh] flex-col justify-between overflow-hidden">
@@ -30,9 +30,9 @@ const isJa = lang === 'ja';
         href={isJa ? '/' : '/en'}
         class="inline-flex items-center gap-2.5 text-[var(--ink)] no-underline"
       >
-        <RustXngMark className="h-[19px] w-[19px]" />
+        <SearBxngMark className="h-[19px] w-[19px]" />
         <span class="text-[15px] font-semibold tracking-[-0.025em]">
-          RustXNG
+          searBxng
         </span>
       </a>
 
@@ -92,7 +92,7 @@ const isJa = lang === 'ja';
         <span class="mx-1 h-4 w-px bg-[var(--rule)]" aria-hidden="true"></span>
 
         <a
-          href="https://github.com/RustXNG/RustXNG"
+          href="https://github.com/kodaZD/searBxng"
           target="_blank"
           rel="noreferrer"
           class="inline-flex h-8 items-center gap-2 rounded-md border hairline bg-[var(--bg-elevated)] px-3 text-[13px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--rule-strong)] hover:bg-[var(--surface)]"
@@ -126,7 +126,7 @@ const isJa = lang === 'ja';
           >
             {isJa ? (
               <>
-                Rust 製セルフホスト
+                Blood コアのセルフホスト
                 <br />
                 メタ検索・Web 抽出ツール
               </>
@@ -134,7 +134,7 @@ const isJa = lang === 'ja';
               <>
                 Self-hosted metasearch
                 <br />
-                and web extraction in Rust
+                and web extraction with a Blood core
               </>
             )}
           </h1>
@@ -148,13 +148,13 @@ const isJa = lang === 'ja';
 
         <div class="pointer-events-auto lg:col-span-6 lg:flex lg:flex-col lg:items-end">
           <p class="font-mono-tech mb-3 text-[11.5px] text-[var(--ink-muted)]">
-            AGPL-3.0-or-later · Rust · HTTP API &amp; MCP
+            AGPL-3.0-or-later · Blood · HTTP API &amp; JSON
           </p>
 
           <div class="flex flex-wrap items-center gap-3">
             <HeroInstallBox
               client:load
-              command="cargo install rustxng --locked"
+              command="docker build -t searbxng ."
             />
             <a
               href="#overview"
@@ -178,14 +178,14 @@ const isJa = lang === 'ja';
     <div class="mx-auto flex max-w-[1160px] flex-col justify-between gap-4 px-6 text-[12.5px] text-[var(--ink-muted)] sm:flex-row sm:items-center sm:px-8">
       <div class="flex items-center gap-4">
         <span class="inline-flex items-center gap-2 font-medium text-[var(--ink)]">
-          <RustXngMark className="h-4 w-4" />
-          RustXNG
+          <SearBxngMark className="h-4 w-4" />
+          searBxng
         </span>
         <span class="font-mono-tech text-[11.5px]">AGPL-3.0-or-later</span>
       </div>
       <div class="font-mono-tech flex items-center gap-6 text-[11.5px]">
         <a
-          href="https://github.com/RustXNG/RustXNG"
+          href="https://github.com/kodaZD/searBxng"
           target="_blank"
           rel="noreferrer"
           class="transition-colors hover:text-[var(--ink)]"
@@ -193,7 +193,7 @@ const isJa = lang === 'ja';
           GitHub ↗
         </a>
         <a
-          href="https://github.com/RustXNG/RustXNG/blob/main/docs/CONTENT-API.md"
+          href="https://github.com/kodaZD/searBxng/blob/main/docs/CONTENT-API.md"
           target="_blank"
           rel="noreferrer"
           class="transition-colors hover:text-[var(--ink)]"
@@ -201,7 +201,7 @@ const isJa = lang === 'ja';
           Content API ↗
         </a>
         <a
-          href="https://github.com/RustXNG/RustXNG/blob/main/docs/CLEAN-PROFILE.md"
+          href="https://github.com/kodaZD/searBxng/blob/main/docs/CLEAN-PROFILE.md"
           target="_blank"
           rel="noreferrer"
           class="transition-colors hover:text-[var(--ink)]"

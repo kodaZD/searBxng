@@ -1,4 +1,4 @@
-//! Comprehensive unit and regression tests for `rxng` (ASM + C11 + Rust).
+//! Comprehensive unit and regression tests for `sbxng` (ASM + C11 + Rust).
 
 use crate::engines::{self, ParsedEngine};
 use crate::ffi::{self, HttpErr, HttpResponse};
@@ -26,7 +26,7 @@ fn mock_http(status: i32, body: &str) -> HttpResponse {
 
 #[test]
 fn asm_c11_native_kernels_roundtrip() {
-    assert_eq!(ffi::ascii_lower_str("Hello RUSTXNG 世界 123"), "hello rustxng 世界 123");
+    assert_eq!(ffi::ascii_lower_str("Hello SEARBXNG 世界 123"), "hello searbxng 世界 123");
     assert_eq!(ffi::collapse_ws("  hello\t\n  world \r\n "), "hello world");
     assert_eq!(ffi::memmem_ci(b"Fast AVX2 Engine", b"avx2"), Some(5));
     assert_eq!(ffi::memmem_ci(b"Fast AVX2 Engine", b"missing"), None);

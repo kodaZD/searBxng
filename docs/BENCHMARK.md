@@ -2,7 +2,7 @@
 
 この文書は過去の条件での測定記録です。旧URL照合の修正と保存観測の再集計は[2026-11-03の再集計](BENCHMARK-RESCORE-2026-11-03.md)を参照してください。現在の構成で同じ性能を保証するものではありません。
 
-RustXNG と上流 SearXNG（Python）を同じマシンで並べて測った結果です。
+searBxng と上流 SearXNG（Python）を同じマシンで並べて測った結果です。
 
 ## 現在の CI の範囲（2026-11-16）
 
@@ -21,7 +21,7 @@ python3 tools/check_bench.py /tmp/run.json
 
 ## 方法
 
-- 2 つのインスタンスを同じホストで同時に起動（RustXNG: `cargo run --release`、SearXNG: granian + WSGI）
+- 2 つのインスタンスを同じホストで同時に起動（searBxng: `cargo run --release`、SearXNG: granian + WSGI）
 - 同じクエリを同じ順序で送信し、JSON API の応答時間と結果を比較
 - コールド（初回）とウォーム（キャッシュ・サスペンド後）を分けて記録
 - 再現: `cargo run --release --example benchmark` / `python3 bench/compare.py`
@@ -50,7 +50,7 @@ python3 tools/check_bench.py /tmp/run.json
 
 ## 起動とメモリ
 
-| 指標 | SearXNG | RustXNG |
+| 指標 | SearXNG | searBxng |
 | --- | ---: | ---: |
 | 起動（`/healthz` が 200 を返すまで） | 0.72 秒 | **0.03 秒** |
 | 常駐メモリ（RSS） | 118 MiB | **13 MiB** |
@@ -68,7 +68,7 @@ cargo run --release --example benchmark -- --repeats 3
 
 詳しい実測は [ACCURACY.md](ACCURACY.md) にまとめています（主要 8 エンジン中 6 エンジンが overlap@10 = 1.00）。
 
-上流と RustXNG で同じクエリを投げ、上位 10 件の URL の一致率（overlap@10）を測ります。
+上流と searBxng で同じクエリを投げ、上位 10 件の URL の一致率（overlap@10）を測ります。
 
 | エンジン | overlap@10 |
 | --- | ---: |
@@ -92,7 +92,7 @@ cargo run --release --example benchmark -- --repeats 3
 
 ## 実行戦略（parallel / staged）
 
-SearXNG は常に有効な全エンジンへ同時に問い合わせます。そのため、レート制限に当たったエンジンが一度に複数サスペンドされます（上流 issue #6825）。RustXNG では `strategy=staged` を指定すると、少数の段に分けて開始し、結果が十分たまった時点で次の段を止めます。
+SearXNG は常に有効な全エンジンへ同時に問い合わせます。そのため、レート制限に当たったエンジンが一度に複数サスペンドされます（上流 issue #6825）。searBxng では `strategy=staged` を指定すると、少数の段に分けて開始し、結果が十分たまった時点で次の段を止めます。
 
 | 戦略 | 初回の応答時間 | 結果件数（`q=rust async`） |
 | --- | ---: | ---: |
@@ -107,7 +107,7 @@ SearXNG は常に有効な全エンジンへ同時に問い合わせます。そ
 
 エージェント用途では「速いが外す」検索は使えないので、正解 URL が上位に来るかを測ります。質問は英語 12・日本語 8 の計 20 問、評価は `tools/eval_quality.py` で再現できます（正解 URL の前置き一致、スキームとパーセントエンコードは正規化）。
 
-| 指標 | RustXNG（parallel・既定） | RustXNG（staged） | SearXNG |
+| 指標 | searBxng（parallel・既定） | searBxng（staged） | SearXNG |
 | --- | ---: | ---: | ---: |
 | hit@1 | **16/20（80%）** | 9/20（45%） | 12/20（60%） |
 | hit@5 | 17/20（85%） | 14/20（70%） | 17/20（85%） |
@@ -116,14 +116,14 @@ SearXNG は常に有効な全エンジンへ同時に問い合わせます。そ
 | 応答サイズ（上位 10 件） | **7.6 KB** | 5.6 KB | 34.9 KB |
 
 - 測定環境では上位エンジンの多く（Google / DuckDuckGo / Brave など 36〜37 個）がこの IP からブロックされていました。**品質は下限値**で、ブロックが無い環境では上がります
-- この測定では、RustXNG は SearXNG と同じ結果を出しつつ、並べ替え後の MRR は 0.707 → 0.837、応答時間は 1,321 → 929 ms、応答サイズは 34.9 → 7.6 KB でした
+- この測定では、searBxng は SearXNG と同じ結果を出しつつ、並べ替え後の MRR は 0.707 → 0.837、応答時間は 1,321 → 929 ms、応答サイズは 34.9 → 7.6 KB でした
 - staged は初回の応答を短くする代わりに、少数のエンジンだけで打ち切るため品質が落ちます（この環境ではレイテンシも parallel より悪化）。**品質優先なら parallel（既定）**、コールドスタートの待ち時間優先なら staged です
 
 ### 商用・他サービスとの比較（公開値）
 
-レイテンシは同じ意味の数値ではないため、参考値として並べます（RustXNG は上記 20 問の自測定、他は各社の公開情報）。
+レイテンシは同じ意味の数値ではないため、参考値として並べます（searBxng は上記 20 問の自測定、他は各社の公開情報）。
 
-| | RustXNG | Brave API | Tavily | Exa | Ollama Web Search |
+| | searBxng | Brave API | Tavily | Exa | Ollama Web Search |
 | --- | ---: | ---: | ---: | ---: | --- |
 | 検索 1 回の中央値 | 929 ms（自測定・上記 20 問） | 669 ms（AIMultiple） | 998 ms（AIMultiple） | 約 1.2 秒（AIMultiple） | 未公開 |
 | 料金 / 1,000 回 | no per-query fee（自前運用） | $5（[Brave 料金ページ](https://brave.com/search/api/)） | $8（[Tavily 料金ページ](https://www.tavily.com/pricing)） | 無料 $10 分/月（[Exa 料金ページ](https://exa.ai/pricing)） | 無料枠 + 従量（[Ollama 文書](https://docs.ollama.com/)） |
@@ -137,7 +137,7 @@ SearXNG は常に有効な全エンジンへ同時に問い合わせます。そ
 
 `settings.toml` に推奨の既定値を組み込みました。数値は当時の 20 問ベンチでの記録です。
 
-| 次元 | RustXNG（推奨・温熱） | Tavily（公開値） |
+| 次元 | searBxng（推奨・温熱） | Tavily（公開値） |
 | --- | ---: | ---: |
 | URL 品質（MRR） | 0.837 | 0.415 |
 | 本文の長さ（上位 5 件の合計・中央値） | 32,004 字（include_raw_content 使用時） | 1,218 字 |
@@ -156,29 +156,29 @@ SearXNG は常に有効な全エンジンへ同時に問い合わせます。そ
 > **歴史的記録（n=20・当時の構成）。** 現在の `standard`（41 エントリ：外部 39・ローカル 2）とはエンジン構成が違い、そのまま比較できません。
 
 `tools/hit_from_content.py` と `tools/compare_content.py` で、同じ 20 問・同じ gold URL で
-RustXNG / SearXNG / Tavily を並べて測りました（`bench/content-*.json` は取得環境にのみある保存データで、
+searBxng / SearXNG / Tavily を並べて測りました（`bench/content-*.json` は取得環境にのみある保存データで、
 リポジトリでは `.gitignore` 済みです。`tools/collect_commercial.py` で再取得できます）。
 
 ### URL 中率（上位 10 件）
 
 | バックエンド | hit@1 | hit@5 | hit@10 | MRR |
 | --- | ---: | ---: | ---: | ---: |
-| **RustXNG** | **14/20** | **16/20** | **18/20** | **0.750** |
+| **searBxng** | **14/20** | **16/20** | **18/20** | **0.750** |
 | SearXNG | 11/20 | 15/20 | 18/20 | 0.650 |
 | Tavily | 5/20 | 12/20 | 14/20 | 0.415 |
 
-この測定での MRR は RustXNG 0.750、Tavily 0.415 でした（同一 20 問・当時の構成での記録です）。
+この測定での MRR は searBxng 0.750、Tavily 0.415 でした（同一 20 問・当時の構成での記録です）。
 
 ### 内容（スニペット / 本文）
 
 | バックエンド | カバレッジ | テキスト/件 | クエリ語 | gold記述 |
 | --- | ---: | ---: | ---: | ---: |
-| RustXNG（既定） | 0.980 | 154 字 | 0.681 | 0.865 |
-| **RustXNG（raw 付）** | 1.000 | **4,158 字** | 0.857 | **1.000** |
+| searBxng（既定） | 0.980 | 154 字 | 0.681 | 0.865 |
+| **searBxng（raw 付）** | 1.000 | **4,158 字** | 0.857 | **1.000** |
 | SearXNG | 1.000 | 117 字 | 0.678 | 1.000 |
 | Tavily | 1.000 | 1,248 字 | 0.918 | 1.000 |
 
-Tavily の既定スニペットは RustXNG より長い（1,248 vs 154 字）測定でした。RustXNG で
+Tavily の既定スニペットは searBxng より長い（1,248 vs 154 字）測定でした。searBxng で
 `include_raw_content=1` を付けた場合は 4,158 字で、gold 記述度も 1.000 で同等でした。
 
 ### Ollama Web Search
@@ -193,18 +193,18 @@ Ollama の web_search API（`POST https://ollama.com/api/web_search`）は API �
 > **歴史的記録（n=20・当時の構成）。** 現在の `standard`（41 エントリ：外部 39・ローカル 2）とはエンジン構成が違い、そのまま比較できません。
 
 Exa（意味検索の商用 API）を `EXA_API_KEY` で同じ 20 問に問い、URL 中率を測りました。
-この測定では、関連度ランキング導入後の RustXNG は Exa に近い数値を記録しています。
+この測定では、関連度ランキング導入後の searBxng は Exa に近い数値を記録しています。
 
 | バックエンド | hit@1 | hit@5 | MRR | 検索方式 |
 | --- | ---: | ---: | ---: | --- |
 | Exa | 16/20 | 19/20 | 0.867 | 意味（ニューラル）検索 |
-| **RustXNG（関連度 4.0・cold）** | 15/20 | **19/20（同率）** | 0.838 | 位置融合 + 関連度 |
-| RustXNG（従来・位置融合のみ） | 14/20 | 16/20 | 0.750 | 位置融合 |
+| **searBxng（関連度 4.0・cold）** | 15/20 | **19/20（同率）** | 0.838 | 位置融合 + 関連度 |
+| searBxng（従来・位置融合のみ） | 14/20 | 16/20 | 0.750 | 位置融合 |
 | Tavily | 4/20 | 13/20 | 0.394 | — |
 
 ### 何を改善したか
 
-Exa の強みは「公式ドキュメントの意図を掴む意味検索」。RustXNG は **URL + タイトルのクエリ語一致度**をランキングに加え（`relevance_weight`、URL はパーセントデコードして日本語も照合）、従来の位置融合のみ（MRR 0.750）から **0.838** に改善し、hit@5 は Exa と同率（19/20）まで詰めました。
+Exa の強みは「公式ドキュメントの意図を掴む意味検索」。searBxng は **URL + タイトルのクエリ語一致度**をランキングに加え（`relevance_weight`、URL はパーセントデコードして日本語も照合）、従来の位置融合のみ（MRR 0.750）から **0.838** に改善し、hit@5 は Exa と同率（19/20）まで詰めました。
 
 - `relevance_weight`（既定 4.0、`settings.toml` の `[search]`）で強さを調整。**0 にすると上流 SearXNG と完全一致の順序**に戻る
 - **単一エンジン指定では関連度を適用しない**（→ SearXNG との overlap@10 は github で 1.00 を維持）
@@ -224,7 +224,7 @@ Exa の強みは「公式ドキュメントの意図を掴む意味検索」。R
 export EXA_API_KEY=... TAVILY_API_KEY=...  # load from your secret manager
 python3 tools/collect_commercial.py            # Exa/Tavily/Ollama を収集
 python3 tools/hit_from_content.py --top 10     # URL 中率
-python3 tools/eval_quality.py --base http://127.0.0.1:8888  # RustXNG 単体
+python3 tools/eval_quality.py --base http://127.0.0.1:8888  # searBxng 単体
 ```
 
 ## 権威・正規ページランキング（0.10.0）
@@ -235,9 +235,9 @@ python3 tools/eval_quality.py --base http://127.0.0.1:8888  # RustXNG 単体
 
 | バックエンド | hit@1 | hit@5 | MRR |
 | --- | ---: | ---: | ---: |
-| **RustXNG（既定・0.10.0）** | **17/20** | 18/20 | **0.870** |
+| **searBxng（既定・0.10.0）** | **17/20** | 18/20 | **0.870** |
 | Exa | 16/20 | 19/20 | 0.867 |
-| RustXNG（0.8.0・関連度のみ） | 14/20 | 16/20 | 0.750 |
+| searBxng（0.8.0・関連度のみ） | 14/20 | 16/20 | 0.750 |
 | Tavily | 4/20 | 13/20 | 0.394 |
 
 この測定での hit@1 と MRR は Exa と同等水準でした（差は 1 問＝±5% でノイズ範囲。hit@5 は 1 問差で Exa が上）。単一エンジン指定の SearXNG 互換は **overlap@10 = 1.00** を維持しています。
@@ -270,8 +270,8 @@ python3 tools/eval_quality.py --base http://127.0.0.1:8888  # RustXNG 単体
 
 ```bash
 python3 tools/eval_quality.py --base http://127.0.0.1:8888 --port 8888 \
-  --restart-binary "$(pwd)/target/release/rustxng" --restart-every 20 \
-  --json bench/eval-100-rustxng-fair.json
+  --restart-binary "$(pwd)/target/release/searbxng" --restart-every 20 \
+  --json bench/eval-100-searbxng-fair.json
 ```
 
 ### 結果
@@ -279,12 +279,12 @@ python3 tools/eval_quality.py --base http://127.0.0.1:8888 --port 8888 \
 | バックエンド | hit@1 | hit@5 | MRR | 中央値 |
 | --- | ---: | ---: | ---: | ---: |
 | Exa | **74/100** | **88/100** | **0.808** | — |
-| **RustXNG（4 回の平均）** | **62/100** | **79/100** | **0.710** | **860 ms** |
+| **searBxng（4 回の平均）** | **62/100** | **79/100** | **0.710** | **860 ms** |
 | Tavily | 32/100 | 73/100 | 0.475 | — |
 
 ### 測定のばらつき（重要）
 
-RustXNG の数値は**上流エンジンの稼働状況で大きく変動します**。同じ設定・同じ設問で 4 回測った結果:
+searBxng の数値は**上流エンジンの稼働状況で大きく変動します**。同じ設定・同じ設問で 4 回測った結果:
 
 | 回 | 設定 | hit@1 | hit@5 | MRR |
 | --- | --- | ---: | ---: | ---: |
@@ -325,7 +325,7 @@ Exa は**自前インデックス**なので上流に左右されず、この変
 - 新鮮なインスタンスでも **169 エンジン中 27 がブロック**（Google / DuckDuckGo の CAPTCHA、Brave の 429 など）
 - Exa は**自前インデックス**なので上流のブロックの影響を受けない
 
-つまり **RustXNG のランキングは Exa と競合できる水準**だが、メタ検索である以上、上流エンジンがブロックされると取りこぼす。これはアーキテクチャ上の差です。
+つまり **searBxng のランキングは Exa と競合できる水準**だが、メタ検索である以上、上流エンジンがブロックされると取りこぼす。これはアーキテクチャ上の差です。
 
 ### クラス別
 
@@ -342,15 +342,15 @@ Exa は**自前インデックス**なので上流に左右されず、この変
 
 ## 商用 API を併用した構成（100 問）
 
-`exaapi` を有効にすると、Exa の結果が当時有効だった他の 169 エンジンと統合され、RustXNG のランキング（関連度・権威・本文）が適用されます。
+`exaapi` を有効にすると、Exa の結果が当時有効だった他の 169 エンジンと統合され、searBxng のランキング（関連度・権威・本文）が適用されます。
 
 | 構成 | hit@1 | hit@5 | MRR | 中央値 |
 | --- | ---: | ---: | ---: | ---: |
 | Exa 単体（API 直） | 74 | **88** | **0.808** | — |
-| **RustXNG + exaapi（weight 2.5）** | **75** | 85 | 0.802 | 2,003 ms |
-| RustXNG + exaapi（weight 10） | **75** | 86 | 0.800 | 2,003 ms |
-| RustXNG + exaapi（weight 1.0） | **75** | 85 | 0.799 | 2,003 ms |
-| RustXNG 単体（4 回平均） | 62 | 79 | 0.710 | 860 ms |
+| **searBxng + exaapi（weight 2.5）** | **75** | 85 | 0.802 | 2,003 ms |
+| searBxng + exaapi（weight 10） | **75** | 86 | 0.800 | 2,003 ms |
+| searBxng + exaapi（weight 1.0） | **75** | 85 | 0.799 | 2,003 ms |
+| searBxng 単体（4 回平均） | 62 | 79 | 0.710 | 860 ms |
 
 `exaapi` の `weight` を 1.0 / 2.5 / 10.0 と振っても **hit@1 は 75 で安定**（Exa 単体の 74 と同等）。hit@5 は最大 86、MRR は最大 0.802 で、Exa 単体（88 / 0.808）には届きません。統合すると他エンジンの結果が上位に入り、Exa の 5 位以内の正解を押し出します。
 
@@ -385,8 +385,8 @@ Exa の強みは自前インデックスのカバレッジです。**商用 API 
 
 | 構成 | hit@1 | hit@5 | MRR | レイテンシ | 料金 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **RustXNG（継続利用・再起動なし）** | **81** | **93** | **0.870** | 1.17 秒 | no per-query fee |
-| RustXNG（10 問ごとに再起動） | 81〜84 | 93 | 0.870〜0.889 | 1.3〜2.2 秒 | no per-query fee |
+| **searBxng（継続利用・再起動なし）** | **81** | **93** | **0.870** | 1.17 秒 | no per-query fee |
+| searBxng（10 問ごとに再起動） | 81〜84 | 93 | 0.870〜0.889 | 1.3〜2.2 秒 | no per-query fee |
 | Exa（自前インデックス） | 77 | 91 | 0.840 | **0.60 秒** | 有料 |
 | Tavily | 34 | 79 | 0.514 | 約 1 秒 | $8/1k |
 
@@ -407,7 +407,7 @@ Exa の強みは自前インデックスのカバレッジです。**商用 API 
 
 ### 他の指標
 
-| 指標 | RustXNG | Exa | Tavily |
+| 指標 | searBxng | Exa | Tavily |
 | --- | --- | --- | --- |
 | 本文の長さ（上位 5 件の合計・中央値） | **32,004 字**（include_raw_content 使用時） | 9,003 字 | 1,218 字 |
 | レイテンシ（中央値） | 1.3〜2.2 秒 | **0.60 秒** | 約 1 秒 |

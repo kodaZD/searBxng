@@ -6,14 +6,14 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use rustxng::cache::{Cache, CachedResponse, ResponseCache};
-use rustxng::engine::EngineItem;
-use rustxng::evidence::{
+use searbxng::cache::{Cache, CachedResponse, ResponseCache};
+use searbxng::engine::EngineItem;
+use searbxng::evidence::{
     ConflictKind, SourceDocument, SourceTimestamps, compare_and_detect_conflicts,
     evaluate_independence, extract_paragraphs,
 };
-use rustxng::results::{ResultContainer, SearchResult};
-use rustxng::{Query, SearchRequest, Searcher, Settings};
+use searbxng::results::{ResultContainer, SearchResult};
+use searbxng::{Query, SearchRequest, Searcher, Settings};
 
 fn result(url: &str, title: &str) -> EngineItem {
     EngineItem::Result(SearchResult::new(url, title))
@@ -186,7 +186,7 @@ fn doc(id: &str, url: &str, text: &str) -> SourceDocument {
     }
 }
 
-fn conflicts_of(docs: &[SourceDocument]) -> Vec<rustxng::evidence::EvidenceConflict> {
+fn conflicts_of(docs: &[SourceDocument]) -> Vec<searbxng::evidence::EvidenceConflict> {
     let mut paragraphs = Vec::new();
     for document in docs {
         paragraphs.extend(extract_paragraphs(document));
@@ -221,7 +221,7 @@ fn equivalent_positive_and_zero_spellings_do_not_conflict() {
 
 #[test]
 fn non_ui_language_bangs_reach_engines() {
-    let registry = rustxng::engine::EngineRegistry::default();
+    let registry = searbxng::engine::EngineRegistry::default();
     for (bang, language) in [("eo", "eo"), ("ast_es", "ast-ES")] {
         let query = Query::parse(&format!(":{bang} language"), &registry, &[]);
         assert_eq!(query.query_text(), "language");

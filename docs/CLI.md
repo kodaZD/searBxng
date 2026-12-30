@@ -1,21 +1,21 @@
 # CLI reference
 
-Platform downloads on GitHub Releases contain the `rustxng` server.
-`cargo install rustxng --locked` and the official container images provide
+Platform downloads on GitHub Releases contain the `searbxng` server.
+`cargo install searbxng --locked` and the official container images provide
 all three binaries.
 
 | Binary | Purpose |
 | --- | --- |
-| `rustxng` | the metasearch server (web UI + JSON API + optional MCP) |
-| `rustxng-index` | build and maintain local Tantivy indexes |
-| `rustxng-wikidump` | build a Wikipedia-dump index |
+| `searbxng` | the metasearch server (web UI + JSON API + optional MCP) |
+| `searbxng-index` | build and maintain local Tantivy indexes |
+| `searbxng-wikidump` | build a Wikipedia-dump index |
 
-## rustxng
+## searbxng
 
 ```text
-rustxng [OPTIONS]
-rustxng --check-engines [--profile NAME] [--query TEXT] [--timeout SECS] [--json]
-rustxng mcp [--profile NAME] [--config FILE]     serve MCP tools on stdin/stdout
+searbxng [OPTIONS]
+searbxng --check-engines [--profile NAME] [--query TEXT] [--timeout SECS] [--json]
+searbxng mcp [--profile NAME] [--config FILE]     serve MCP tools on stdin/stdout
 ```
 
 | Flag | Meaning |
@@ -53,7 +53,7 @@ form.
 
 | Variable | Effect |
 | --- | --- |
-| `RUSTXNG_PROFILE` | default profile |
+| `SEARBXNG_PROFILE` | default profile |
 | `SEARXNG_SETTINGS_PATH` | default settings file |
 | `SEARXNG_BIND_ADDRESS`, `SEARXNG_PORT` | default bind/port |
 | `SEARXNG_SECRET` | `server.secret_key` |
@@ -61,10 +61,10 @@ form.
 | `SEARXNG_DEBUG` | debug logging |
 | `SEARXNG_ENABLE_METRICS` | `general.enable_metrics` |
 | `SEARXNG_SEARCH_DEFAULT_LANG` | default search language (accepted by settings loader; not listed in `--help`) |
-| `RUSTXNG_IDLE_TIMEOUT` | exit after this many idle seconds (0 = never; accepted at runtime, not listed in `--help`) |
+| `SEARBXNG_IDLE_TIMEOUT` | exit after this many idle seconds (0 = never; accepted at runtime, not listed in `--help`) |
 | `RUST_LOG` | tracing filter |
 
-### Exit codes (rustxng)
+### Exit codes (searbxng)
 
 | Code | Meaning |
 | --- | --- |
@@ -72,16 +72,16 @@ form.
 | 1 | unreadable or invalid settings, startup failure, or update/install failure |
 | 2 | CLI usage error (unknown flag, missing argument, or invalid profile) |
 
-## rustxng-index
+## searbxng-index
 
 ```text
-rustxng-index <command> [options]
+searbxng-index <command> [options]
 ```
 
 | Command | Purpose |
 | --- | --- |
 | `crawl` | crawl seeds (or a `--plan` schedule, `--due` for due sites only) into `--out DIR` |
-| `search` | query an index: `rustxng-index search --index DIR [--limit N] QUERY...` |
+| `search` | query an index: `searbxng-index search --index DIR [--limit N] QUERY...` |
 | `stats` | print index statistics JSON |
 | `schedule` | print the recorded crawl schedule state |
 | `verify` | check the index, print a JSON report; non-zero exit when not ok |
@@ -116,10 +116,10 @@ Selected `crawl` flags:
 | `--prune-missing` (+`--scope PREFIX`, `--dry-run`) | off | delete in-scope documents this run never visited |
 
 `embed` flags: `--embedding-url`, `--embedding-model`, `--embedding-api-key`
-(or `RUSTXNG_EMBEDDING_API_KEY`), `--allow-private-embedding-url`,
+(or `SEARBXNG_EMBEDDING_API_KEY`), `--allow-private-embedding-url`,
 `--batch-size N` (default 64), `--index DIR`.
 
-### Exit codes (rustxng-index)
+### Exit codes (searbxng-index)
 
 | Code | Meaning |
 | --- | --- |
@@ -127,10 +127,10 @@ Selected `crawl` flags:
 | 1 | crawl had site failures, the write lock was taken by another run, or `verify` found the index not ok |
 | 2 | usage error (unknown command/flag, missing required option) |
 
-## rustxng-wikidump
+## searbxng-wikidump
 
 ```text
-rustxng-wikidump --index DIR --base-url URL [--parallel 3] [--max-chars 800]
+searbxng-wikidump --index DIR --base-url URL [--parallel 3] [--max-chars 800]
                  [--min-bytes 1500] [--limit-parts N] [--wiki en]
 ```
 

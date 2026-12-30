@@ -1,6 +1,6 @@
 # 検索プロバイダーの接続方式と利用条件
 
-RustXNGは外部プロバイダーの検索結果を統合します。RustXNGのAGPLライセンスはコードの利用条件であり、
+searBxngは外部プロバイダーの検索結果を統合します。searBxngのAGPLライセンスはコードの利用条件であり、
 外部サイトの自動取得、検索結果の保存・再利用・再配布を許可するものではありません。
 APIキーの要否、取得方式、認証、クォータ、利用目的、再配布条件はプロバイダーごとに確認してください。
 公開APIやRSSであることだけでも、無制限の自動利用を意味しません。
@@ -37,7 +37,7 @@ Nominatimではハードコードした古いUAを削除し、現行バージョ
 `[[engines]] name = "openstreetmap"` の `base_url` に検索エンドポイント全体を指定すれば、
 自前または契約済みのサービスへ切り替えられます。
 
-Mwmblの匿名枠は月1,000回・毎秒1回です。月間枠は上流で適用され、RustXNGは残量を推定しません。
+Mwmblの匿名枠は月1,000回・毎秒1回です。月間枠は上流で適用され、searBxngは残量を推定しません。
 APIへのアクセス条件と返却データのCC BY-NC-SA 4.0は別です。
 商用アプリからAPIに接続できても、結果の商用再利用まで許可されたとは扱えません。
 保存・再配布時は帰属、非営利条件、継承条件、原著作物の権利を確認してください。
@@ -62,7 +62,7 @@ CIの`python tools/check_provider_policy.py`は統合デフォルト設定（`se
 アダプターのソースハッシュを照合し、変更時は一次資料と実装の再確認を必要とします。
 [確認待ち一覧](provider-review-pending.json)は履歴としての作業一覧です。
 
-既定では `identified_ua = false` となり、一般HTML検索エンジンには標準デスクトップUser-Agentを送信しつつ、文書化されたAPIホスト（Wikimedia・GitHub・arXiv・crates.io・PyPI・Zenn等）には連絡先付きの識別UA `rustxng/<版> (+https://github.com/RustXNG/RustXNG[; 連絡先])` を維持します。`identified_ua = true` を設定すると全上流リクエストに識別UAを送信します。`[outgoing] contact`（メールアドレスまたはURL）を設定すると、識別UAの末尾に運用者への連絡先が付きます。RustXNGはCAPTCHA突破やプロキシ切替によるアクセス制御回避は実装していません。
+既定では `identified_ua = false` となり、一般HTML検索エンジンには標準デスクトップUser-Agentを送信しつつ、文書化されたAPIホスト（Wikimedia・GitHub・arXiv・crates.io・PyPI・Zenn等）には連絡先付きの識別UA `searbxng/<版> (+https://github.com/kodaZD/searBxng[; 連絡先])` を維持します。`identified_ua = true` を設定すると全上流リクエストに識別UAを送信します。`[outgoing] contact`（メールアドレスまたはURL）を設定すると、識別UAの末尾に運用者への連絡先が付きます。searBxngはCAPTCHA突破やプロキシ切替によるアクセス制御回避は実装していません。
 追加したホスト別の間隔は、
 crates.io・Repology・Packagist・Wibyが1,100ms、arXiv・Openverseが3,100ms、Yahoo! JAPANが1,500msです。
 固定間隔はIP・アカウント単位の日次/月次枠の代わりにはなりません。429/Retry-Afterと休止も既存の共有経路で扱います。
@@ -87,12 +87,12 @@ Yahoo! JAPANとMojeekのアダプターは残します。利用者が明示的�
 既存のユーザー設定が `disabled = false` を明示していれば、その指定は引き続き優先されます。
 既存の有効化設定も見直してください。プロキシ・UA変更やCAPTCHA回避を、利用条件の問題の解決策として扱いません。
 
-## 2026-11-03の追加変更（監査 `RustXNG_全270プロバイダー規約・性能監査` への対応）
+## 2026-11-03の追加変更（監査 `searBxng_全270プロバイダー規約・性能監査` への対応）
 
 | 変更 | 内容 |
 | --- | --- |
 | NAVER・Keenable・Swisscows を既定無効 | NAVER は公表規約との整合が未確認。Keenable は API キーがなくても公開エンドポイントを呼ぶ。Swisscows は署名付きエンドポイントの第三者利用が未確認。有効化する場合は先に許可・条件を確認してください |
-| API 提供元には識別できる User-Agent を送る | Wikimedia 系、GitHub、crates.io、PyPI、npm、Crossref、OpenAlex、Semantic Scholar、StackExchange、arXiv、Openverse、OSM（Nominatim・Photon）、Open-Meteo 宛ての通信は、ブラウザ風のローテーションではなく `rustxng/<版> (+https://github.com/RustXNG/RustXNG[; 連絡先])` を使う。連絡先は `[outgoing] contact` |
+| API 提供元には識別できる User-Agent を送る | Wikimedia 系、GitHub、crates.io、PyPI、npm、Crossref、OpenAlex、Semantic Scholar、StackExchange、arXiv、Openverse、OSM（Nominatim・Photon）、Open-Meteo 宛ての通信は、ブラウザ風のローテーションではなく `searbxng/<版> (+https://github.com/kodaZD/searBxng[; 連絡先])` を使う。連絡先は `[outgoing] contact` |
 | `read_page` / 生本文取得 | 識別できる User-Agent を使い、robots.txt（RFC 9309）に従う。robots.txt に到達できない場合のみ、利用者が求めたページは取得を続ける |
 | カテゴリ指定の誤り 22 件を修正 | `categories = ["g","e","n",...]` のように 1 文字ずつの配列になっていた。20 件は設定上有効だったが、実際にはどのカテゴリにも属していなかった。**修正後も、これまで一度も動いていないことを踏まえて 20 件とも既定無効にした**（有効化は各プロバイダーの確認後） |
 | 比較表現の修正 | `settings.toml` のコメントから他社サービスとの優劣を示す記述を除いた |
@@ -148,7 +148,7 @@ Hacker News（Algolia）と Europe PMC も、自動利用についての規定�
 
 `tinysearch` は `TINYFISH_API_KEY` または `api_key` が未設定のあいだ起動時にスキップされます。2026-08-17規約は社内利用限定・第三者配布禁止のため、キーを設定する前に利用範囲を確認してください。
 
-2026-11-04 の測定時点では、既定で無効の一般検索 58 件を 1 件ずつ 5 問で試した結果、DuckDuckGo・Brave・Mojeek・Qwant・Yandex などは最初の問い合わせから CAPTCHA・アクセス拒否・429 を返しました。`full` でこれらを有効化しても **RustXNG はこうした拒否を回避しません**（UA の偽装・CAPTCHA の突破・プロキシの切り替えはせず、指数バックオフで一時休止します）。
+2026-11-04 の測定時点では、既定で無効の一般検索 58 件を 1 件ずつ 5 問で試した結果、DuckDuckGo・Brave・Mojeek・Qwant・Yandex などは最初の問い合わせから CAPTCHA・アクセス拒否・429 を返しました。`full` でこれらを有効化しても **searBxng はこうした拒否を回避しません**（UA の偽装・CAPTCHA の突破・プロキシの切り替えはせず、指数バックオフで一時休止します）。
 
 比較は `docs/COMPARISON-2026-11-04.md` を参照してください。
 
@@ -183,7 +183,7 @@ Hacker News（Algolia）と Europe PMC も、自動利用についての規定�
 
 自動取得を拒否する、検索に失敗し続ける、設定されたXPathを解釈できない、または未確認のまま放置されていた既定無効エントリと専用アダプター（57モジュール・75エントリ）を同梱設定から削除しました。
 
-現在の`clean`は事前に構築したローカル索引だけを検索するため、以前の公開API許可リストは使用しません。クロール済みコンテンツやWikipediaダンプの再利用条件は引き続き適用されます。外部APIが公開されていることと、RustXNGでの自動取得・保存・再配布の許可は別です。無効な検索元を含めた全件の監査が済んだわけではありません。
+現在の`clean`は事前に構築したローカル索引だけを検索するため、以前の公開API許可リストは使用しません。クロール済みコンテンツやWikipediaダンプの再利用条件は引き続き適用されます。外部APIが公開されていることと、searBxngでの自動取得・保存・再配布の許可は別です。無効な検索元を含めた全件の監査が済んだわけではありません。
 
 `enabled_in_config` は `Settings::enabled_engines` と同じ設定上の条件です。初期化成功・認証の充足・
 そのリクエストのカテゴリ選択・実際の応答を保証しません。設定エントリ数と登録済みエンジン数も区別してください。
@@ -245,7 +245,7 @@ TinyFish's web search API for agents. Results use the API's snippets and, when p
 its publication dates. Paging maps pages 1–11 to the API's `page` 0–10, and time ranges map to
 `recency_minutes`. Location and language are not sent, so results default to US/English;
 language and safe-search filters are not advertised. Queries longer than 2,000 characters are cut
-to the API's limit. Requests send `X-TF-Client-Name: rustxng`. Because TinyFish's terms restrict use
+to the API's limit. Requests send `X-TF-Client-Name: searbxng`. Because TinyFish's terms restrict use
 to internal business use without third-party distribution, review your scope before setting a key.
 API access does not grant rights to third-party source content; operators remain responsible for
 their use.

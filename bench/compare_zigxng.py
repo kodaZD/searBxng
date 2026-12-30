@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Head-to-head matched benchmark: rxng (ASM+C11+Rust) vs zigxng v0.1.0.
+"""Head-to-head matched benchmark: sbxng (ASM+C11+Rust) vs zigxng v0.1.0.
 
 Measures binary size, cold CLI startup, idle RSS/threads, and alternating live search
 quality, latency, peak VmHWM, CPU time, dated results, excerpt length, and zero-results.
@@ -19,7 +19,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-PORTS = {"rxng": 29711, "zigxng": 29712}
+PORTS = {"sbxng": 29711, "zigxng": 29712}
 
 
 def read_proc_stats(pid: int) -> dict:
@@ -119,7 +119,7 @@ def summarize(tool: str, rows: list[dict], idle: dict, final: dict, bin_mib: flo
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rxng", required=True)
+    ap.add_argument("--sbxng", required=True)
     ap.add_argument("--zigxng", required=True)
     ap.add_argument("--questions", required=True)
     ap.add_argument("--set", choices=["A", "B"], default="A")
@@ -129,11 +129,11 @@ def main() -> None:
     args = ap.parse_args()
 
     qlist = json.loads(pathlib.Path(args.questions).read_text())[args.set][: args.limit]
-    binaries = {"rxng": args.rxng, "zigxng": args.zigxng}
+    binaries = {"sbxng": args.sbxng, "zigxng": args.zigxng}
     sizes = {t: pathlib.Path(b).stat().st_size / (1024 * 1024) for t, b in binaries.items()}
     helps = {t: measure_help(b) for t, b in binaries.items()}
 
-    with tempfile.TemporaryDirectory(prefix="rxng_bench_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="sbxng_bench_") as tmp:
         servers = {
             t: start_server(t, b, os.path.join(tmp, t))
             for t, b in binaries.items()
@@ -144,7 +144,7 @@ def main() -> None:
         try:
             for idx, q in enumerate(qlist):
                 t0 = time.monotonic()
-                order = ["rxng", "zigxng"] if idx % 2 == 0 else ["zigxng", "rxng"]
+                order = ["sbxng", "zigxng"] if idx % 2 == 0 else ["zigxng", "sbxng"]
                 for tool in order:
                     ms, res = ask(tool, q["query"])
                     rk = rank_of(q["answer"], res)
@@ -162,7 +162,7 @@ def main() -> None:
                     })
                 print(
                     f"{idx + 1:2}/{len(qlist)} [{q['group']:5}] "
-                    f"rxng={rows['rxng'][-1]['rank'] or '-':>2} ({rows['rxng'][-1]['ms']:4}ms)  "
+                    f"sbxng={rows['sbxng'][-1]['rank'] or '-':>2} ({rows['sbxng'][-1]['ms']:4}ms)  "
                     f"zigxng={rows['zigxng'][-1]['rank'] or '-':>2} ({rows['zigxng'][-1]['ms']:4}ms)  "
                     f"{q['query']}",
                     flush=True,
@@ -180,10 +180,10 @@ def main() -> None:
 
     summary = {
         t: summarize(t, rows[t], idle[t], final[t], sizes[t], helps[t])
-        for t in ["rxng", "zigxng"]
+        for t in ["sbxng", "zigxng"]
     }
     print("\n=== HEAD-TO-HEAD SUMMARY ===")
-    for t in ["rxng", "zigxng"]:
+    for t in ["sbxng", "zigxng"]:
         print(json.dumps(summary[t], ensure_ascii=False))
     if args.out:
         pathlib.Path(args.out).write_text(json.dumps({"summary": summary, "rows": rows}, indent=2, ensure_ascii=False))

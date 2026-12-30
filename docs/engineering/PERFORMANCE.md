@@ -47,13 +47,13 @@
 ## 再現手順
 
 ```bash
-cargo build --release --locked --bin rustxng
-target/release/rustxng --profile clean --bind 127.0.0.1 --port 29558 &
+cargo build --release --locked --bin searbxng
+target/release/searbxng --profile clean --bind 127.0.0.1 --port 29558 &
 python3 tools/eval_quality.py --base http://127.0.0.1:29558 \
   --questions bench/quality-questions-100.json --delay 0 --json /tmp/clean100.json
 ```
 
-起動・RSS の採取は `/tmp/rxng/measure100.py`（本セッションの使い捨てスクリプト、リポジトリ外）で行った。
+起動・RSS の採取は `/tmp/sbxng/measure100.py`（本セッションの使い捨てスクリプト、リポジトリ外）で行った。
 恒久的な評価は `tools/eval_quality.py` と `bench/results/` を使う。
 
 ## 本文抽出のコーパス（2026-11-17）
@@ -143,7 +143,7 @@ fixture は合成であり、実サイトの分布を代表しない。実ペー
 ## ビルド構成の差（Phase 3.4）
 
 `--no-default-features`（db-engines を外した slim 構成）と既定構成の release バイナリ。
-両方とも同じマシン・同じツールチェーンで `cargo build --release --locked --bin rustxng`。
+両方とも同じマシン・同じツールチェーンで `cargo build --release --locked --bin searbxng`。
 
 | 構成 | バイナリ | ビルド時間（実測） |
 | --- | ---: | ---: |
@@ -184,7 +184,7 @@ gold に Wikipedia・論文・公式サイトを含む 100 問のうち到達不
 | --- | --- | --- |
 | 依存パッケージ数 | 442 | `cargo metadata --locked` |
 | 直接依存（`[dependencies]`） | 34 | Cargo.toml |
-| release ビルド（既定 features、依存キャッシュあり） | 1 分 59 秒（wall 119.65s / user 240.42s） | `cargo clean -p rustxng` 後 |
+| release ビルド（既定 features、依存キャッシュあり） | 1 分 59 秒（wall 119.65s / user 240.42s） | `cargo clean -p searbxng` 後 |
 | release ビルド（`--no-default-features`） | 1 分 44 秒（wall 104.25s / user 200.02s） | 同上 |
 | dev インクリメンタル（lib を touch） | 9.78 秒 | dev profile、既定 features |
 | バイナリ（既定） | 35,805,032 bytes | release |
@@ -218,7 +218,7 @@ gold に Wikipedia・論文・公式サイトを含む 100 問のうち到達不
 対象は `f6503c2` の release バイナリ。`default = []` で、データベース検索元は `--features db-engines` の opt-in。測定は `bench/harness` の固定 fixture と loopback replay server を使い、外部ネットワークにはアクセスしない。時間・RPS・リソース値は測定ホスト依存で、品質指標は fixture 上で決定的である。
 
 ```bash
-python3 bench/harness/run.py --scenario full --binary target/release/rustxng --check-floors
+python3 bench/harness/run.py --scenario full --binary target/release/searbxng --check-floors
 ```
 
 15 件の floor はすべて合格した。
@@ -246,7 +246,7 @@ python3 bench/harness/run.py --scenario full --binary target/release/rustxng --c
 | --- | ---: |
 | peak RSS（`VmHWM`） | 33,236 KB（約 32.5 MiB） |
 | CPU / request | 1.204 ms |
-| release バイナリ `rustxng` | 33,434,880 bytes（31.9 MiB、10進表記では 33.4 MB） |
+| release バイナリ `searbxng` | 33,434,880 bytes（31.9 MiB、10進表記では 33.4 MB） |
 
 `db-engines` を既定で有効にしていた構成の 41.74 MB から、約 8.3 MB（19.9%）小さい。旧値は 10 進 MB の報告値なので、差分も 10 進 MB で示す。`33,434,880 bytes` の 2 進表記は 31.9 MiB である。
 

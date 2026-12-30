@@ -13,10 +13,10 @@ use axum::routing::get;
 use http_body_util::BodyExt;
 use tower::ServiceExt;
 
-use rustxng::aggregator::Searcher;
-use rustxng::fetch::PageReader;
-use rustxng::settings::{EngineConfig, Settings};
-use rustxng::web::{AppState, router};
+use searbxng::aggregator::Searcher;
+use searbxng::fetch::PageReader;
+use searbxng::settings::{EngineConfig, Settings};
+use searbxng::web::{AppState, router};
 
 /// A page carrying everything `/scrape` reads: prose in `<main>`, same- and
 /// cross-origin links and one JSON-LD record.
@@ -818,7 +818,7 @@ async fn a_configured_renderer_renders_spa_pages() {
                 env!("CARGO_MANIFEST_DIR")
             ),
         ],
-        rustxng::settings::PageRendererFallback::Static,
+        searbxng::settings::PageRendererFallback::Static,
     );
     let app = router(AppState::new(searcher));
 

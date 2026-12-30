@@ -1,4 +1,4 @@
-//! Offline end-to-end lifecycle of the `rustxng-index` binary: upsert,
+//! Offline end-to-end lifecycle of the `searbxng-index` binary: upsert,
 //! search, update, delete, verify, compact, backup, tamper detection,
 //! restore, schema migration, embeddings and the help text.
 
@@ -12,18 +12,18 @@ use std::sync::{
     atomic::{AtomicUsize, Ordering},
 };
 
-use rustxng::crawler::adaptive::AdaptivePolicy;
-use rustxng::crawler::metadata::UrlMetaStore;
+use searbxng::crawler::adaptive::AdaptivePolicy;
+use searbxng::crawler::metadata::UrlMetaStore;
 
 use tempfile::TempDir;
 
-const BIN: &str = env!("CARGO_BIN_EXE_rustxng-index");
+const BIN: &str = env!("CARGO_BIN_EXE_searbxng-index");
 
 fn run(args: &[&str]) -> Output {
     Command::new(BIN)
         .args(args)
         .output()
-        .expect("rustxng-index must run")
+        .expect("searbxng-index must run")
 }
 
 fn ok(args: &[&str]) -> String {

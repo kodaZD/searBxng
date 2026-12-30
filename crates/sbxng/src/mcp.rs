@@ -1,4 +1,4 @@
-//! Zero-dependency stdio MCP JSON-RPC 2.0 server (`rxng mcp`) exposing search, list_engines,
+//! Zero-dependency stdio MCP JSON-RPC 2.0 server (`sbxng mcp`) exposing search, list_engines,
 //! and SSRF-safe read_page powered by the same ASM/C11 native engine.
 
 use std::collections::HashSet;
@@ -85,12 +85,12 @@ pub fn run_mcp(state_dir: Option<&str>, proxy: Option<String>) -> i32 {
                     "{{\"jsonrpc\":\"2.0\",\"id\":{id_str},\"result\":{{\"protocolVersion\":"
                 );
                 json::push_escaped(&mut s, ver);
-                s.push_str(",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"rxng\",\"version\":\"0.1.0\"}}}");
+                s.push_str(",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"sbxng\",\"version\":\"0.1.0\"}}}");
                 s
             }
             "ping" => format!("{{\"jsonrpc\":\"2.0\",\"id\":{id_str},\"result\":{{}}}}"),
             "tools/list" => format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":{id_str},\"result\":{{\"tools\":[{{\"name\":\"rxng_search\",\"description\":\"Metasearch across 25 engines with weighted RRF ranking and typed failures.\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"query\":{{\"type\":\"string\"}},\"max_results\":{{\"type\":\"integer\"}},\"max_chars\":{{\"type\":\"integer\"}},\"lang\":{{\"type\":\"string\"}},\"freshness\":{{\"type\":\"string\"}},\"engines\":{{\"type\":\"array\",\"items\":{{\"type\":\"string\"}}}},\"include_domains\":{{\"type\":\"array\",\"items\":{{\"type\":\"string\"}}}}}},\"required\":[\"query\"]}}}},{{\"name\":\"rxng_read_page\",\"description\":\"Fetch and extract clean text from a URL returned by rxng_search in this session.\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"url\":{{\"type\":\"string\"}},\"max_chars\":{{\"type\":\"integer\"}}}},\"required\":[\"url\"]}}}},{{\"name\":\"rxng_list_engines\",\"description\":\"List all supported search engines and their categories.\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{}}}}}}]}}}}"
+                "{{\"jsonrpc\":\"2.0\",\"id\":{id_str},\"result\":{{\"tools\":[{{\"name\":\"sbxng_search\",\"description\":\"Metasearch across 25 engines with weighted RRF ranking and typed failures.\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"query\":{{\"type\":\"string\"}},\"max_results\":{{\"type\":\"integer\"}},\"max_chars\":{{\"type\":\"integer\"}},\"lang\":{{\"type\":\"string\"}},\"freshness\":{{\"type\":\"string\"}},\"engines\":{{\"type\":\"array\",\"items\":{{\"type\":\"string\"}}}},\"include_domains\":{{\"type\":\"array\",\"items\":{{\"type\":\"string\"}}}}}},\"required\":[\"query\"]}}}},{{\"name\":\"sbxng_read_page\",\"description\":\"Fetch and extract clean text from a URL returned by sbxng_search in this session.\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"url\":{{\"type\":\"string\"}},\"max_chars\":{{\"type\":\"integer\"}}}},\"required\":[\"url\"]}}}},{{\"name\":\"sbxng_list_engines\",\"description\":\"List all supported search engines and their categories.\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{}}}}}}]}}}}"
             ),
             "tools/call" => handle_tool_call(&ctx, &req, &id_str, proxy.as_deref(), &mut seen_urls),
             _ => format!(
@@ -123,7 +123,7 @@ fn handle_tool_call(
     let args = params.get("arguments");
 
     match name {
-        "rxng_list_engines" => {
+        "sbxng_list_engines" => {
             let mut text = String::from("{\"engines\":[");
             for (i, e) in EngineId::ALL.iter().enumerate() {
                 if i > 0 {
@@ -138,7 +138,7 @@ fn handle_tool_call(
             text.push_str("]}");
             tool_result(id_str, false, &text)
         }
-        "rxng_search" => {
+        "sbxng_search" => {
             let Some(query) = args.and_then(|a| a.get_str("query")) else {
                 return err_rpc(id_str, -32602, "missing required query");
             };
@@ -194,7 +194,7 @@ fn handle_tool_call(
             let body = output::format_report(&report, OutputFormat::Json, true);
             tool_result(id_str, false, &body)
         }
-        "rxng_read_page" => {
+        "sbxng_read_page" => {
             let Some(url) = args.and_then(|a| a.get_str("url")) else {
                 return err_rpc(id_str, -32602, "missing required url");
             };
@@ -202,7 +202,7 @@ fn handle_tool_call(
                 return err_rpc(
                     id_str,
                     -32602,
-                    "url must be a public URL returned by rxng_search in this session",
+                    "url must be a public URL returned by sbxng_search in this session",
                 );
             }
             let max_chars = args

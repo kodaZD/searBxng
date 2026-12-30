@@ -96,12 +96,12 @@ data: {"type":"done","report":{"sources":[...8],"elapsed_ms":8412}}`,
   },
   {
     id: 'mcp',
-    tab: 'rustxng mcp',
+    tab: 'searbxng mcp',
     captionJa:
       '読み取り専用の search / read_page / scrape_page / research を stdio または HTTP（POST /mcp）で提供します。',
     captionEn:
       'Exposes read-only search, read_page, scrape_page, and research tools over stdio or Streamable HTTP (POST /mcp).',
-    command: `rustxng mcp --profile standard`,
+    command: `searbxng mcp --profile standard`,
     output: `mcp server ready (stdio · profile=standard · read-only)
 tools: search, read_page, scrape_page, research
 
@@ -121,20 +121,22 @@ tools: search, read_page, scrape_page, research
 const INSTALL_TABS: { id: InstallId; label: string; cmd: string }[] = [
   {
     id: 'cargo',
-    label: 'Cargo',
-    cmd: `cargo install rustxng --locked
-rustxng --bind 127.0.0.1 --port 29483`,
+    label: 'Blood',
+    cmd: `git clone https://github.com/kodaZD/searBxng
+cd searBxng/blood-core && blood build -o searbxng
+PORT=29483 ./searbxng`,
   },
   {
     id: 'docker',
     label: 'Docker',
     cmd: `docker run --rm -p 127.0.0.1:29483:29483 \\
-  ghcr.io/rustxng/rustxng:latest --bind 0.0.0.0 --port 29483`,
+  ghcr.io/kodaZD/searbxng:latest --bind 0.0.0.0 --port 29483`,
   },
   {
     id: 'mcp',
-    label: 'MCP',
-    cmd: `rustxng mcp --profile standard`,
+    label: 'Health',
+    cmd: `curl -s http://127.0.0.1:29483/healthz
+curl -s 'http://127.0.0.1:29483/search?q=openai&format=json&count=3'`,
   },
 ];
 

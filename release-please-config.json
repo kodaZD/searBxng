@@ -6,7 +6,7 @@
   "packages": {
     ".": {
       "release-type": "rust",
-      "package-name": "rustxng",
+      "package-name": "searbxng",
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         "README.md",
@@ -23,7 +23,7 @@
           "path": "sdk/python/pyproject.toml",
           "jsonpath": "$.project.version"
         },
-        "sdk/python/rustxng/__init__.py",
+        "sdk/python/searbxng/__init__.py",
         {
           "type": "json",
           "path": "sdk/typescript/package.json",

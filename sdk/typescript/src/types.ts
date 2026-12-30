@@ -1,5 +1,5 @@
 /**
- * Types for the RustXNG HTTP API.
+ * Types for the searBxng HTTP API.
  *
  * Response objects preserve wire fields, including fields from newer servers.
  * Budget metadata is also available through camel-case aliases.
@@ -373,7 +373,7 @@ export interface ResearchEvent {
   data: unknown;
 }
 
-/** Constructor options for `RustXNGClient`. */
+/** Constructor options for `SearBxngClient`. */
 export interface ClientOptions {
   baseUrl?: string;
   /** Bound on time until response headers arrive (default 30s). */
@@ -382,7 +382,7 @@ export interface ClientOptions {
   headers?: Record<string, string>;
   /**
    * Follow 3xx redirects (default: false, a redirect raises
-   * `RustXNGHttpError`). When enabled, credential-bearing headers
+   * `SearBxngHttpError`). When enabled, credential-bearing headers
    * (Authorization, tokens, cookies, ...) are dropped on cross-origin hops.
    */
   followRedirects?: boolean;

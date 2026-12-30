@@ -1,4 +1,4 @@
-//! Safe Rust FFI bindings to the ASM + C11 native core (`rxng_native.h`, `guard_sqlite.h`, `http_multi.h`).
+//! Safe Rust FFI bindings to the ASM + C11 native core (`sbxng_native.h`, `guard_sqlite.h`, `http_multi.h`).
 
 #![allow(dead_code)]
 
@@ -121,27 +121,27 @@ unsafe extern "C" {
     fn c_cpu_has_avx2_fma() -> c_int;
     fn c_cpu_has_shani() -> c_int;
 
-    fn rxng_ascii_lower(src: *const u8, dst: *mut u8, len: usize);
-    fn rxng_collapse_ws(src: *const u8, len: usize, dst: *mut u8) -> usize;
-    fn rxng_html_scan_structural(buf: *const u8, len: usize, pos: usize) -> usize;
-    fn rxng_memmem_ci(
+    fn sbxng_ascii_lower(src: *const u8, dst: *mut u8, len: usize);
+    fn sbxng_collapse_ws(src: *const u8, len: usize, dst: *mut u8) -> usize;
+    fn sbxng_html_scan_structural(buf: *const u8, len: usize, pos: usize) -> usize;
+    fn sbxng_memmem_ci(
         hay: *const u8,
         hay_len: usize,
         needle_lower: *const u8,
         needle_len: usize,
     ) -> isize;
-    fn rxng_url_hash64(data: *const u8, len: usize) -> u64;
-    fn rxng_hash64_fast(data: *const u8, len: usize) -> u64;
-    fn rxng_simhash_hamming_256(a: *const u64, b: *const u64) -> u32;
-    fn rxng_jaccard_u64(a: *const u64, a_len: usize, b: *const u64, b_len: usize) -> f64;
-    fn rxng_term_hits_mask(
+    fn sbxng_url_hash64(data: *const u8, len: usize) -> u64;
+    fn sbxng_hash64_fast(data: *const u8, len: usize) -> u64;
+    fn sbxng_simhash_hamming_256(a: *const u64, b: *const u64) -> u32;
+    fn sbxng_jaccard_u64(a: *const u64, a_len: usize, b: *const u64, b_len: usize) -> f64;
+    fn sbxng_term_hits_mask(
         hay: *const u8,
         hay_len: usize,
         needles_lower: *const *const u8,
         needle_lens: *const usize,
         count: usize,
     ) -> u32;
-    fn rxng_rrf_score_batch_f64(
+    fn sbxng_rrf_score_batch_f64(
         ranks: *const u32,
         weights: *const f64,
         mults: *const f64,
@@ -149,7 +149,7 @@ unsafe extern "C" {
         n: usize,
         out: *mut f64,
     );
-    fn rxng_rank_fuse_batch_f64(
+    fn sbxng_rank_fuse_batch_f64(
         base: *const f64,
         authority: *const f64,
         bonus: *const f64,
@@ -158,10 +158,10 @@ unsafe extern "C" {
         out: *mut f64,
     );
 
-    fn rxng_decode_entities(src: *const u8, len: usize, dst: *mut u8, dst_cap: usize) -> usize;
-    fn rxng_html_to_text(src: *const u8, len: usize, dst: *mut u8, dst_cap: usize) -> usize;
-    fn rxng_is_safe_url(url: *const c_char, len: usize) -> c_int;
-    fn rxng_url_normalize(
+    fn sbxng_decode_entities(src: *const u8, len: usize, dst: *mut u8, dst_cap: usize) -> usize;
+    fn sbxng_html_to_text(src: *const u8, len: usize, dst: *mut u8, dst_cap: usize) -> usize;
+    fn sbxng_is_safe_url(url: *const c_char, len: usize) -> c_int;
+    fn sbxng_url_normalize(
         raw: *const c_char,
         raw_len: usize,
         out_url: *mut c_char,
@@ -175,22 +175,22 @@ unsafe extern "C" {
         out_domain_len: *mut usize,
         out_hash: *mut u64,
     ) -> c_int;
-    fn rxng_date_normalize(
+    fn sbxng_date_normalize(
         raw: *const c_char,
         len: usize,
         now_sec: i64,
         out_iso: *mut c_char,
         out_iso_len: *mut usize,
     ) -> c_int;
-    fn rxng_date_take_leading(
+    fn sbxng_date_take_leading(
         snippet: *const c_char,
         len: usize,
         now_sec: i64,
         out_iso: *mut c_char,
         out_rest_offset: *mut usize,
     ) -> c_int;
-    fn rxng_date_from_url(url: *const c_char, len: usize, out_iso: *mut c_char) -> c_int;
-    fn rxng_sha256_pow_solve(
+    fn sbxng_date_from_url(url: *const c_char, len: usize, out_iso: *mut c_char) -> c_int;
+    fn sbxng_sha256_pow_solve(
         prefix: *const u8,
         prefix_len: usize,
         difficulty: u32,
@@ -200,9 +200,9 @@ unsafe extern "C" {
         out_hex: *mut c_char,
     ) -> c_int;
 
-    fn rxng_guard_open(db_path: *const c_char) -> *mut c_void;
-    fn rxng_guard_close(g: *mut c_void);
-    fn rxng_guard_reserve(
+    fn sbxng_guard_open(db_path: *const c_char) -> *mut c_void;
+    fn sbxng_guard_close(g: *mut c_void);
+    fn sbxng_guard_reserve(
         g: *mut c_void,
         engine: *const c_char,
         min_spacing_ms: u32,
@@ -211,24 +211,24 @@ unsafe extern "C" {
         busy_window_secs: u32,
         max_wait_ms: u32,
     ) -> ReserveResult;
-    fn rxng_guard_peek(
+    fn sbxng_guard_peek(
         g: *mut c_void,
         engine: *const c_char,
         busy_window_secs: u32,
     ) -> ReserveResult;
-    fn rxng_guard_record_ok(g: *mut c_void, engine: *const c_char, identity: u32);
-    fn rxng_guard_record_refusal(
+    fn sbxng_guard_record_ok(g: *mut c_void, engine: *const c_char, identity: u32);
+    fn sbxng_guard_record_refusal(
         g: *mut c_void,
         engine: *const c_char,
         kind: c_int,
         retry_after_secs: u32,
     ) -> u32;
-    fn rxng_guard_rotate_identity(
+    fn sbxng_guard_rotate_identity(
         g: *mut c_void,
         engine: *const c_char,
         refused_identity: u32,
     ) -> u32;
-    fn rxng_guard_get_session(
+    fn sbxng_guard_get_session(
         g: *mut c_void,
         engine: *const c_char,
         kind: *const c_char,
@@ -236,7 +236,7 @@ unsafe extern "C" {
         out_cap: usize,
         out_len: *mut usize,
     ) -> c_int;
-    fn rxng_guard_set_session(
+    fn sbxng_guard_set_session(
         g: *mut c_void,
         engine: *const c_char,
         kind: *const c_char,
@@ -244,41 +244,41 @@ unsafe extern "C" {
         value_len: usize,
         ttl_secs: u32,
     );
-    fn rxng_guard_forget_session(g: *mut c_void, engine: *const c_char);
-    fn rxng_guard_cache_get(
+    fn sbxng_guard_forget_session(g: *mut c_void, engine: *const c_char);
+    fn sbxng_guard_cache_get(
         g: *mut c_void,
         key: *const c_char,
         out_payload: *mut *mut u8,
         out_len: *mut usize,
     ) -> c_int;
-    fn rxng_guard_cache_put(
+    fn sbxng_guard_cache_put(
         g: *mut c_void,
         key: *const c_char,
         payload: *const u8,
         payload_len: usize,
         ttl_secs: u32,
     );
-    fn rxng_guard_relay_get(
+    fn sbxng_guard_relay_get(
         g: *mut c_void,
         key: *const c_char,
         out_url: *mut c_char,
         out_cap: usize,
         out_len: *mut usize,
     ) -> c_int;
-    fn rxng_guard_relay_put(
+    fn sbxng_guard_relay_put(
         g: *mut c_void,
         key: *const c_char,
         url: *const c_char,
         url_len: usize,
         ttl_secs: u32,
     );
-    fn rxng_guard_record_latency(g: *mut c_void, engine: *const c_char, elapsed_ms: u32);
-    fn rxng_guard_get_latency(g: *mut c_void, engine: *const c_char) -> u32;
-    fn rxng_guard_free(p: *mut c_void);
+    fn sbxng_guard_record_latency(g: *mut c_void, engine: *const c_char, elapsed_ms: u32);
+    fn sbxng_guard_get_latency(g: *mut c_void, engine: *const c_char) -> u32;
+    fn sbxng_guard_free(p: *mut c_void);
 
-    fn rxng_http_pool_new(max_idle_handles: u32) -> *mut c_void;
-    fn rxng_http_pool_free(pool: *mut c_void);
-    fn rxng_http_exec_batch(
+    fn sbxng_http_pool_new(max_idle_handles: u32) -> *mut c_void;
+    fn sbxng_http_pool_free(pool: *mut c_void);
+    fn sbxng_http_exec_batch(
         pool: *mut c_void,
         reqs: *const CHttpReq,
         count: usize,
@@ -287,12 +287,12 @@ unsafe extern "C" {
         user_ctx: *mut c_void,
         out_resps: *mut CHttpResp,
     ) -> c_int;
-    fn rxng_http_exec_one(
+    fn sbxng_http_exec_one(
         pool: *mut c_void,
         req: *const CHttpReq,
         out_resp: *mut CHttpResp,
     ) -> c_int;
-    fn rxng_http_resp_free(resp: *mut CHttpResp);
+    fn sbxng_http_resp_free(resp: *mut CHttpResp);
 }
 
 pub fn cpu_has_avx2_fma() -> bool {
@@ -306,7 +306,7 @@ pub fn cpu_has_shani() -> bool {
 pub fn ascii_lower_str(input: &str) -> String {
     let mut buf = vec![0u8; input.len()];
     if !input.is_empty() {
-        unsafe { rxng_ascii_lower(input.as_ptr(), buf.as_mut_ptr(), input.len()) };
+        unsafe { sbxng_ascii_lower(input.as_ptr(), buf.as_mut_ptr(), input.len()) };
     }
     // Lowercasing ASCII bytes preserves valid UTF-8 byte boundaries.
     unsafe { String::from_utf8_unchecked(buf) }
@@ -317,7 +317,7 @@ pub fn collapse_ws(input: &str) -> String {
         return String::new();
     }
     let mut buf = vec![0u8; input.len()];
-    let n = unsafe { rxng_collapse_ws(input.as_ptr(), input.len(), buf.as_mut_ptr()) };
+    let n = unsafe { sbxng_collapse_ws(input.as_ptr(), input.len(), buf.as_mut_ptr()) };
     buf.truncate(n);
     String::from_utf8_lossy(&buf).into_owned()
 }
@@ -326,7 +326,7 @@ pub fn html_scan_structural(buf: &[u8], pos: usize) -> usize {
     if pos >= buf.len() {
         return buf.len();
     }
-    unsafe { rxng_html_scan_structural(buf.as_ptr(), buf.len(), pos) }
+    unsafe { sbxng_html_scan_structural(buf.as_ptr(), buf.len(), pos) }
 }
 
 pub fn memmem_ci(hay: &[u8], needle_lower: &[u8]) -> Option<usize> {
@@ -337,7 +337,7 @@ pub fn memmem_ci(hay: &[u8], needle_lower: &[u8]) -> Option<usize> {
         return None;
     }
     let idx = unsafe {
-        rxng_memmem_ci(
+        sbxng_memmem_ci(
             hay.as_ptr(),
             hay.len(),
             needle_lower.as_ptr(),
@@ -374,23 +374,23 @@ pub fn matches_query_term(query: &str, term_lower: &str) -> bool {
 }
 
 pub fn url_hash64(data: &[u8]) -> u64 {
-    unsafe { rxng_url_hash64(data.as_ptr(), data.len()) }
+    unsafe { sbxng_url_hash64(data.as_ptr(), data.len()) }
 }
 
 pub fn hash64_fast(data: &[u8]) -> u64 {
-    unsafe { rxng_hash64_fast(data.as_ptr(), data.len()) }
+    unsafe { sbxng_hash64_fast(data.as_ptr(), data.len()) }
 }
 
 /// Returns the Hamming distance between two 256-bit SimHash signatures.
 pub fn simhash_hamming_256(a: &[u64; 4], b: &[u64; 4]) -> u32 {
-    unsafe { rxng_simhash_hamming_256(a.as_ptr(), b.as_ptr()) }
+    unsafe { sbxng_simhash_hamming_256(a.as_ptr(), b.as_ptr()) }
 }
 
 pub fn jaccard_u64(a: &[u64], b: &[u64]) -> f64 {
     if a.is_empty() || b.is_empty() {
         return 0.0;
     }
-    unsafe { rxng_jaccard_u64(a.as_ptr(), a.len(), b.as_ptr(), b.len()) }
+    unsafe { sbxng_jaccard_u64(a.as_ptr(), a.len(), b.as_ptr(), b.len()) }
 }
 
 /// Returns a bitmask of up to 32 lowercase needles found in `hay`.
@@ -406,7 +406,7 @@ pub fn term_hits_mask(hay: &[u8], needles_lower: &[&[u8]]) -> u32 {
         lens[i] = n.len();
     }
     unsafe {
-        rxng_term_hits_mask(
+        sbxng_term_hits_mask(
             hay.as_ptr(),
             hay.len(),
             ptrs.as_ptr(),
@@ -433,7 +433,7 @@ pub fn rank_fuse_batch(
         return;
     }
     unsafe {
-        rxng_rank_fuse_batch_f64(
+        sbxng_rank_fuse_batch_f64(
             base.as_ptr(),
             authority.as_ptr(),
             bonus.as_ptr(),
@@ -454,7 +454,7 @@ pub fn rrf_score_batch(ranks: &[u32], weights: &[f64], mults: &[f64], k: f64, ou
         return;
     }
     unsafe {
-        rxng_rrf_score_batch_f64(
+        sbxng_rrf_score_batch_f64(
             ranks.as_ptr(),
             weights.as_ptr(),
             mults.as_ptr(),
@@ -471,7 +471,7 @@ pub fn decode_entities(input: &str) -> String {
     }
     let cap = input.len() + 16;
     let mut buf = vec![0u8; cap];
-    let n = unsafe { rxng_decode_entities(input.as_ptr(), input.len(), buf.as_mut_ptr(), cap) };
+    let n = unsafe { sbxng_decode_entities(input.as_ptr(), input.len(), buf.as_mut_ptr(), cap) };
     buf.truncate(n);
     String::from_utf8_lossy(&buf).into_owned()
 }
@@ -482,7 +482,7 @@ pub fn html_to_text(html: &str, max_bytes: usize) -> String {
     }
     let cap = html.len().min(max_bytes) + 16;
     let mut buf = vec![0u8; cap];
-    let n = unsafe { rxng_html_to_text(html.as_ptr(), html.len(), buf.as_mut_ptr(), cap) };
+    let n = unsafe { sbxng_html_to_text(html.as_ptr(), html.len(), buf.as_mut_ptr(), cap) };
     buf.truncate(n.min(max_bytes));
     while !buf.is_empty() && std::str::from_utf8(&buf).is_err() {
         buf.pop();
@@ -494,7 +494,7 @@ pub fn is_safe_url(url: &str) -> bool {
     if url.is_empty() {
         return false;
     }
-    unsafe { rxng_is_safe_url(url.as_ptr() as *const c_char, url.len()) != 0 }
+    unsafe { sbxng_is_safe_url(url.as_ptr() as *const c_char, url.len()) != 0 }
 }
 
 #[derive(Debug, Clone)]
@@ -518,7 +518,7 @@ pub fn normalize_url(raw: &str) -> Option<NormalizedUrl> {
     let mut dom_len = 0usize;
     let mut hash = 0u64;
     let ok = unsafe {
-        rxng_url_normalize(
+        sbxng_url_normalize(
             raw.as_ptr() as *const c_char,
             raw.len(),
             url_buf.as_mut_ptr() as *mut c_char,
@@ -554,7 +554,7 @@ pub fn date_normalize(raw: &str, now_sec: i64) -> Option<String> {
     let mut out = [0u8; 32];
     let mut out_len = 0usize;
     let ok = unsafe {
-        rxng_date_normalize(
+        sbxng_date_normalize(
             raw.as_ptr() as *const c_char,
             raw.len(),
             now_sec,
@@ -575,7 +575,7 @@ pub fn date_take_leading(snippet: &str, now_sec: i64) -> Option<(String, usize)>
     let mut out = [0u8; 16];
     let mut rest_off = 0usize;
     let ok = unsafe {
-        rxng_date_take_leading(
+        sbxng_date_take_leading(
             snippet.as_ptr() as *const c_char,
             snippet.len(),
             now_sec,
@@ -601,7 +601,7 @@ pub fn date_from_url(url: &str) -> Option<String> {
     }
     let mut out = [0u8; 16];
     let ok = unsafe {
-        rxng_date_from_url(
+        sbxng_date_from_url(
             url.as_ptr() as *const c_char,
             url.len(),
             out.as_mut_ptr() as *mut c_char,
@@ -623,7 +623,7 @@ pub fn solve_sha256_pow(
     let mut nonce = 0u64;
     let mut hex = [0u8; 65];
     let ok = unsafe {
-        rxng_sha256_pow_solve(
+        sbxng_sha256_pow_solve(
             prefix.as_ptr(),
             prefix.len(),
             difficulty,
@@ -651,7 +651,7 @@ unsafe impl Sync for GuardDb {}
 impl GuardDb {
     pub fn open(path: &str) -> Option<Self> {
         let c_path = CString::new(path).ok()?;
-        let ptr = unsafe { rxng_guard_open(c_path.as_ptr()) };
+        let ptr = unsafe { sbxng_guard_open(c_path.as_ptr()) };
         if ptr.is_null() {
             None
         } else {
@@ -670,7 +670,7 @@ impl GuardDb {
     ) -> ReserveResult {
         let c_eng = CString::new(engine).unwrap_or_default();
         unsafe {
-            rxng_guard_reserve(
+            sbxng_guard_reserve(
                 self.ptr,
                 c_eng.as_ptr(),
                 min_spacing_ms,
@@ -684,12 +684,12 @@ impl GuardDb {
 
     pub fn peek(&self, engine: &str, busy_window_secs: u32) -> ReserveResult {
         let c_eng = CString::new(engine).unwrap_or_default();
-        unsafe { rxng_guard_peek(self.ptr, c_eng.as_ptr(), busy_window_secs) }
+        unsafe { sbxng_guard_peek(self.ptr, c_eng.as_ptr(), busy_window_secs) }
     }
 
     pub fn record_ok(&self, engine: &str, identity: u32) {
         if let Ok(c_eng) = CString::new(engine) {
-            unsafe { rxng_guard_record_ok(self.ptr, c_eng.as_ptr(), identity) };
+            unsafe { sbxng_guard_record_ok(self.ptr, c_eng.as_ptr(), identity) };
         }
     }
 
@@ -697,14 +697,14 @@ impl GuardDb {
         let Ok(c_eng) = CString::new(engine) else {
             return 60;
         };
-        unsafe { rxng_guard_record_refusal(self.ptr, c_eng.as_ptr(), kind, retry_after_secs) }
+        unsafe { sbxng_guard_record_refusal(self.ptr, c_eng.as_ptr(), kind, retry_after_secs) }
     }
 
     pub fn rotate_identity(&self, engine: &str, refused_identity: u32) -> u32 {
         let Ok(c_eng) = CString::new(engine) else {
             return (refused_identity + 1) % 3;
         };
-        unsafe { rxng_guard_rotate_identity(self.ptr, c_eng.as_ptr(), refused_identity) }
+        unsafe { sbxng_guard_rotate_identity(self.ptr, c_eng.as_ptr(), refused_identity) }
     }
 
     pub fn get_session(&self, engine: &str, kind: &str) -> Option<String> {
@@ -713,7 +713,7 @@ impl GuardDb {
         let mut buf = vec![0u8; 8192];
         let mut out_len = 0usize;
         let ok = unsafe {
-            rxng_guard_get_session(
+            sbxng_guard_get_session(
                 self.ptr,
                 c_eng.as_ptr(),
                 c_kind.as_ptr(),
@@ -735,7 +735,7 @@ impl GuardDb {
         }
         if let (Ok(c_eng), Ok(c_kind)) = (CString::new(engine), CString::new(kind)) {
             unsafe {
-                rxng_guard_set_session(
+                sbxng_guard_set_session(
                     self.ptr,
                     c_eng.as_ptr(),
                     c_kind.as_ptr(),
@@ -749,7 +749,7 @@ impl GuardDb {
 
     pub fn forget_session(&self, engine: &str) {
         if let Ok(c_eng) = CString::new(engine) {
-            unsafe { rxng_guard_forget_session(self.ptr, c_eng.as_ptr()) };
+            unsafe { sbxng_guard_forget_session(self.ptr, c_eng.as_ptr()) };
         }
     }
 
@@ -757,13 +757,13 @@ impl GuardDb {
         let c_key = CString::new(key).ok()?;
         let mut ptr_out: *mut u8 = ptr::null_mut();
         let mut len_out = 0usize;
-        let ok = unsafe { rxng_guard_cache_get(self.ptr, c_key.as_ptr(), &mut ptr_out, &mut len_out) };
+        let ok = unsafe { sbxng_guard_cache_get(self.ptr, c_key.as_ptr(), &mut ptr_out, &mut len_out) };
         if ok == 0 || ptr_out.is_null() {
             return None;
         }
         let slice = unsafe { std::slice::from_raw_parts(ptr_out, len_out) };
         let v = slice.to_vec();
-        unsafe { rxng_guard_free(ptr_out as *mut c_void) };
+        unsafe { sbxng_guard_free(ptr_out as *mut c_void) };
         Some(v)
     }
 
@@ -773,7 +773,7 @@ impl GuardDb {
         }
         if let Ok(c_key) = CString::new(key) {
             unsafe {
-                rxng_guard_cache_put(
+                sbxng_guard_cache_put(
                     self.ptr,
                     c_key.as_ptr(),
                     payload.as_ptr(),
@@ -789,7 +789,7 @@ impl GuardDb {
         let mut buf = vec![0u8; 4096];
         let mut len_out = 0usize;
         let ok = unsafe {
-            rxng_guard_relay_get(
+            sbxng_guard_relay_get(
                 self.ptr,
                 c_key.as_ptr(),
                 buf.as_mut_ptr() as *mut c_char,
@@ -810,7 +810,7 @@ impl GuardDb {
         }
         if let Ok(c_key) = CString::new(key) {
             unsafe {
-                rxng_guard_relay_put(
+                sbxng_guard_relay_put(
                     self.ptr,
                     c_key.as_ptr(),
                     url.as_ptr() as *const c_char,
@@ -823,7 +823,7 @@ impl GuardDb {
 
     pub fn record_latency(&self, engine: &str, elapsed_ms: u32) {
         if let Ok(c_eng) = CString::new(engine) {
-            unsafe { rxng_guard_record_latency(self.ptr, c_eng.as_ptr(), elapsed_ms) };
+            unsafe { sbxng_guard_record_latency(self.ptr, c_eng.as_ptr(), elapsed_ms) };
         }
     }
 
@@ -831,14 +831,14 @@ impl GuardDb {
         let Ok(c_eng) = CString::new(engine) else {
             return 0;
         };
-        unsafe { rxng_guard_get_latency(self.ptr, c_eng.as_ptr()) }
+        unsafe { sbxng_guard_get_latency(self.ptr, c_eng.as_ptr()) }
     }
 }
 
 impl Drop for GuardDb {
     fn drop(&mut self) {
         if !self.ptr.is_null() {
-            unsafe { rxng_guard_close(self.ptr) };
+            unsafe { sbxng_guard_close(self.ptr) };
         }
     }
 }
@@ -1007,7 +1007,7 @@ unsafe impl Sync for HttpPool {}
 
 impl HttpPool {
     pub fn try_new(max_idle: u32) -> Option<Self> {
-        let ptr = unsafe { rxng_http_pool_new(max_idle) };
+        let ptr = unsafe { sbxng_http_pool_new(max_idle) };
         (!ptr.is_null()).then_some(Self { ptr })
     }
 
@@ -1015,9 +1015,9 @@ impl HttpPool {
         let owned = OwnedCReq::from_spec(req);
         let c_req = owned.as_c();
         let mut c_resp = CHttpResp::default();
-        unsafe { rxng_http_exec_one(self.ptr, &c_req, &mut c_resp) };
+        unsafe { sbxng_http_exec_one(self.ptr, &c_req, &mut c_resp) };
         let resp = resp_from_c(&c_resp);
-        unsafe { rxng_http_resp_free(&mut c_resp) };
+        unsafe { sbxng_http_resp_free(&mut c_resp) };
         resp
     }
 
@@ -1052,7 +1052,7 @@ impl HttpPool {
         let c_reqs: Vec<CHttpReq> = owned.iter().map(OwnedCReq::as_c).collect();
         let mut c_resps: Vec<CHttpResp> = (0..reqs.len()).map(|_| CHttpResp::default()).collect();
         unsafe {
-            rxng_http_exec_batch(
+            sbxng_http_exec_batch(
                 self.ptr,
                 c_reqs.as_ptr(),
                 c_reqs.len(),
@@ -1065,7 +1065,7 @@ impl HttpPool {
         let mut out = Vec::with_capacity(c_resps.len());
         for c_resp in &mut c_resps {
             out.push(resp_from_c(c_resp));
-            unsafe { rxng_http_resp_free(c_resp) };
+            unsafe { sbxng_http_resp_free(c_resp) };
         }
         out
     }
@@ -1074,7 +1074,7 @@ impl HttpPool {
 impl Drop for HttpPool {
     fn drop(&mut self) {
         if !self.ptr.is_null() {
-            unsafe { rxng_http_pool_free(self.ptr) };
+            unsafe { sbxng_http_pool_free(self.ptr) };
         }
     }
 }

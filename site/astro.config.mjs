@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://xng.sahen.site',
+  site: 'https://github.com/kodaZD/searBxng',
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

@@ -10,7 +10,7 @@ from pathlib import Path, PurePosixPath
 
 ALLOWED_SUFFIXES = (".rs", ".md")
 DENIED_PREFIXES = (".github/",)
-COMMENT_MARKER = "<!-- rustxng-dependabot-lint-autofix -->"
+COMMENT_MARKER = "<!-- searbxng-dependabot-lint-autofix -->"
 FORBIDDEN_DIFF_PREFIXES = (
     "new file mode ",
     "deleted file mode ",

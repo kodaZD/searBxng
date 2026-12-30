@@ -16,14 +16,14 @@ RUN mkdir -p /out && blood build -o /out/searbxng
 FROM fedora:44
 RUN dnf install -y --setopt=install_weak_deps=False ca-certificates poppler-utils poppler-data \
     && dnf clean all \
-    && useradd --system --uid 10001 --create-home searxng
+    && useradd --system --uid 10001 --create-home searbxng
 WORKDIR /app
 COPY --chmod=755 --from=build /out/searbxng /usr/local/bin/searbxng
 RUN printf '%s\n' \
     '#!/usr/bin/env bash' \
     'set -euo pipefail' \
     'host="${HEALTHCHECK_HOST:-127.0.0.1}"' \
-    'port="${SEARXNG_PORT:-29483}"' \
+    'port="${SEARBXNG_PORT:-${SEARXNG_PORT:-29483}}"' \
     'req() {' \
     '  timeout 4 bash -c '\''exec 3<>"/dev/tcp/$1/$2"; printf "GET /%s HTTP/1.0\r\nHost: %s\r\n\r\n" "$3" "$1" >&3; head -n 1 <&3; exec 3<&- 3>&-'\'' _ "$host" "$port" "$1"' \
     '}' \
@@ -32,7 +32,8 @@ RUN printf '%s\n' \
     > /usr/local/bin/healthcheck.sh \
  && chmod 755 /usr/local/bin/healthcheck.sh
 COPY --chmod=644 LICENSE NOTICE /app/
-USER searxng
+USER searbxng
+ENV SEARBXNG_PORT=29483
 ENV SEARXNG_PORT=29483
 ENV PORT=29483
 EXPOSE 29483

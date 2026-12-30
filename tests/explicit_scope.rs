@@ -3,8 +3,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use axum::{Router, http::StatusCode, routing::get};
-use rustxng::settings::EngineConfig;
-use rustxng::{Query, SearchRequest, Searcher, Settings};
+use searbxng::settings::EngineConfig;
+use searbxng::{Query, SearchRequest, Searcher, Settings};
 
 async fn mock(name: &str, shortcut: &str, status: StatusCode) -> (EngineConfig, Arc<AtomicUsize>) {
     let calls = Arc::new(AtomicUsize::new(0));

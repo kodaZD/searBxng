@@ -62,7 +62,7 @@ fn main() {
     }
 
     for hdr in [
-        "rxng_native.h",
+        "sbxng_native.h",
         "guard_sqlite.h",
         "http_multi.h",
         "curl_abi_fallback.h",
@@ -88,7 +88,7 @@ fn main() {
         objects.push(obj);
     }
 
-    let lib = out_dir.join("librxng_native.a");
+    let lib = out_dir.join("libsbxng_native.a");
     let _ = std::fs::remove_file(&lib);
     let mut ar_cmd = Command::new(&ar);
     ar_cmd.arg("rcs").arg(&lib);
@@ -98,7 +98,7 @@ fn main() {
     run(&mut ar_cmd);
 
     println!("cargo:rustc-link-search=native={}", out_dir.display());
-    println!("cargo:rustc-link-lib=static=rxng_native");
+    println!("cargo:rustc-link-lib=static=sbxng_native");
     println!("cargo:rustc-link-lib=dl");
     println!("cargo:rustc-link-lib=pthread");
 }

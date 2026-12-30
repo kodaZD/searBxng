@@ -5,12 +5,12 @@
  *   bench/hw_limit_bench.c native/c/{kernels,text_url,sha256_pow}.c \
  *   native/asm/{kernels_avx2_fma,text_simd,sha256_pow}.S -lpthread
  *
- * "asm" rows call the kernels directly; "c-fallback" rows call the rxng_
+ * "asm" rows call the kernels directly; "c-fallback" rows call the sbxng_
  * dispatchers with the CPU probes forced off through --wrap (skipped when
  * built without it). C rows use the same -march=native flags as the harness. */
 #define _GNU_SOURCE
 
-#include "rxng_native.h"
+#include "sbxng_native.h"
 
 #if !defined(__x86_64__) || !defined(__linux__)
 #error "hw_limit_bench requires x86_64 Linux"
@@ -79,7 +79,7 @@ static uint8_t g_url[VARIANTS][URL_N];
 static uint64_t g_fp[VARIANTS][4];
 static uint64_t g_set_a[SET_N], g_set_b[SET_N];
 static uint8_t g_block[VARIANTS][64];
-static const uint8_t NEEDLE[] = "rxng-needle";
+static const uint8_t NEEDLE[] = "sbxng-needle";
 #define NEEDLE_LEN (sizeof(NEEDLE) - 1)
 #define NEEDLE_AT (TEXT_N * 9 / 10)
 static uint8_t g_hit[TEXT_N];
@@ -170,7 +170,7 @@ static void setup(uint64_t seed) {
     }
     qsort(g_set_a, SET_N, sizeof(uint64_t), cmp_u64);
     qsort(g_set_b, SET_N, sizeof(uint64_t), cmp_u64);
-    int n = snprintf(g_prefix, sizeof(g_prefix), "rxng-bench:%016llx:",
+    int n = snprintf(g_prefix, sizeof(g_prefix), "sbxng-bench:%016llx:",
                      (unsigned long long)rnd());
     g_prefix_len = (size_t)n;
 }
@@ -198,10 +198,10 @@ BENCH(b_rrf_asm, asm_rrf_score_batch_f64(g_ranks, g_s[0], g_s[1], 60.0, VEC_N, g
       CLOBBER(g_s[4]))
 BENCH(b_rrf_c, c_rrf_score_batch_f64(g_ranks, g_s[0], g_s[1], 60.0, VEC_N, g_s[4]);
       CLOBBER(g_s[4]))
-BENCH(b_fuse, rxng_rank_fuse_batch_f64(g_s[0], g_s[1], g_s[2], g_s[3], VEC_N, g_s[4]);
+BENCH(b_fuse, sbxng_rank_fuse_batch_f64(g_s[0], g_s[1], g_s[2], g_s[3], VEC_N, g_s[4]);
       CLOBBER(g_s[4]))
 
-/* Mirrors the portable loop inside rxng_rank_fuse_batch_f64, which is not exported. */
+/* Mirrors the portable loop inside sbxng_rank_fuse_batch_f64, which is not exported. */
 static __attribute__((noinline, target("no-sse3,no-avx,no-avx2,no-fma"))) void
 ref_rank_fuse(const double *base, const double *authority, const double *bonus,
               const double *decay, size_t n, double *out) {
@@ -213,11 +213,11 @@ ref_rank_fuse(const double *base, const double *authority, const double *bonus,
 BENCH(b_fuse_ref, ref_rank_fuse(g_s[0], g_s[1], g_s[2], g_s[3], VEC_N, g_s[4]); CLOBBER(g_s[4]))
 
 BENCH(b_lower_asm, asm_ascii_lower(g_mixed, g_dst, TEXT_N); CLOBBER(g_dst))
-BENCH(b_lower_c, rxng_ascii_lower(g_mixed, g_dst, TEXT_N); CLOBBER(g_dst))
+BENCH(b_lower_c, sbxng_ascii_lower(g_mixed, g_dst, TEXT_N); CLOBBER(g_dst))
 BENCH(b_ws_prose_asm, g_sink_u = asm_collapse_ws(g_prose, TEXT_N, g_dst); CLOBBER(g_dst))
-BENCH(b_ws_prose_c, g_sink_u = rxng_collapse_ws(g_prose, TEXT_N, g_dst); CLOBBER(g_dst))
+BENCH(b_ws_prose_c, g_sink_u = sbxng_collapse_ws(g_prose, TEXT_N, g_dst); CLOBBER(g_dst))
 BENCH(b_ws_heavy_asm, g_sink_u = asm_collapse_ws(g_heavy, TEXT_N, g_dst); CLOBBER(g_dst))
-BENCH(b_ws_heavy_c, g_sink_u = rxng_collapse_ws(g_heavy, TEXT_N, g_dst); CLOBBER(g_dst))
+BENCH(b_ws_heavy_c, g_sink_u = sbxng_collapse_ws(g_heavy, TEXT_N, g_dst); CLOBBER(g_dst))
 
 typedef size_t (*scan_fn)(const uint8_t *, size_t, size_t);
 
@@ -230,21 +230,21 @@ static inline __attribute__((always_inline)) size_t scan_all(scan_fn scan, const
 }
 
 BENCH(b_scan_miss_asm, CLOBBER(g_plain); g_sink_u = scan_all(asm_html_scan_structural, g_plain))
-BENCH(b_scan_miss_c, CLOBBER(g_plain); g_sink_u = scan_all(rxng_html_scan_structural, g_plain))
+BENCH(b_scan_miss_c, CLOBBER(g_plain); g_sink_u = scan_all(sbxng_html_scan_structural, g_plain))
 BENCH(b_scan_html_asm, CLOBBER(g_html); g_sink_u = scan_all(asm_html_scan_structural, g_html))
-BENCH(b_scan_html_c, CLOBBER(g_html); g_sink_u = scan_all(rxng_html_scan_structural, g_html))
+BENCH(b_scan_html_c, CLOBBER(g_html); g_sink_u = scan_all(sbxng_html_scan_structural, g_html))
 BENCH(b_find_miss_asm, CLOBBER(g_html);
       g_sink_u = (uint64_t)asm_memmem_ci(g_html, TEXT_N, NEEDLE, NEEDLE_LEN))
 BENCH(b_find_miss_c, CLOBBER(g_html);
-      g_sink_u = (uint64_t)rxng_memmem_ci(g_html, TEXT_N, NEEDLE, NEEDLE_LEN))
+      g_sink_u = (uint64_t)sbxng_memmem_ci(g_html, TEXT_N, NEEDLE, NEEDLE_LEN))
 BENCH(b_find_hit_asm, CLOBBER(g_hit);
       g_sink_u = (uint64_t)asm_memmem_ci(g_hit, TEXT_N, NEEDLE, NEEDLE_LEN))
 BENCH(b_find_hit_c, CLOBBER(g_hit);
-      g_sink_u = (uint64_t)rxng_memmem_ci(g_hit, TEXT_N, NEEDLE, NEEDLE_LEN))
+      g_sink_u = (uint64_t)sbxng_memmem_ci(g_hit, TEXT_N, NEEDLE, NEEDLE_LEN))
 
 BENCH(b_crc_big, CLOBBER(g_mixed); g_sink_u = asm_crc32c_hash64(g_mixed, TEXT_N))
 BENCH(b_crc_url, g_sink_u = asm_crc32c_hash64(g_url[r % VARIANTS], URL_N))
-BENCH(b_crc_url_disp, g_sink_u = rxng_hash64_fast(g_url[r % VARIANTS], URL_N))
+BENCH(b_crc_url_disp, g_sink_u = sbxng_hash64_fast(g_url[r % VARIANTS], URL_N))
 BENCH(b_urlh_asm_big, CLOBBER(g_mixed); g_sink_u = asm_url_hash64(g_mixed, TEXT_N))
 BENCH(b_urlh_c_big, CLOBBER(g_mixed); g_sink_u = c_url_hash64(g_mixed, TEXT_N))
 BENCH(b_urlh_asm, g_sink_u = asm_url_hash64(g_url[r % VARIANTS], URL_N))
@@ -252,9 +252,9 @@ BENCH(b_urlh_c, g_sink_u = c_url_hash64(g_url[r % VARIANTS], URL_N))
 
 BENCH(b_hamming_asm, g_sink_u = asm_simhash_hamming_256(g_fp[r % VARIANTS],
                                                         g_fp[(r + 1) % VARIANTS]))
-BENCH(b_hamming_disp, g_sink_u = rxng_simhash_hamming_256(g_fp[r % VARIANTS],
+BENCH(b_hamming_disp, g_sink_u = sbxng_simhash_hamming_256(g_fp[r % VARIANTS],
                                                           g_fp[(r + 1) % VARIANTS]))
-BENCH(b_jaccard, CLOBBER(g_set_a); g_sink_f = rxng_jaccard_u64(g_set_a, SET_N, g_set_b, SET_N))
+BENCH(b_jaccard, CLOBBER(g_set_a); g_sink_f = sbxng_jaccard_u64(g_set_a, SET_N, g_set_b, SET_N))
 
 /* One op scans SCAN_ITERS nonces of a fixed width; difficulty 16 never hits. */
 static uint32_t g_scan_mid[8];
@@ -304,7 +304,7 @@ static void *pow_worker(void *arg) {
             break;
         }
         uint64_t start = chunk * POW_CHUNK;
-        int rc = rxng_sha256_pow_solve((const uint8_t *)g_prefix, g_prefix_len, job->difficulty,
+        int rc = sbxng_sha256_pow_solve((const uint8_t *)g_prefix, g_prefix_len, job->difficulty,
                                        start, POW_CHUNK, &nonce, hex);
         if (rc == 1) {
             /* Never count a nonce outside the chunk as work done. */
@@ -559,12 +559,12 @@ static void check_pow(void) {
     for (uint32_t d = 1; d <= 4; ++d) {
         uint64_t n0 = 0, n1 = 0;
         char h0[65] = "", h1[65] = "";
-        int r0 = rxng_sha256_pow_solve((const uint8_t *)g_prefix, g_prefix_len, d, 0, 2000000, &n0,
+        int r0 = sbxng_sha256_pow_solve((const uint8_t *)g_prefix, g_prefix_len, d, 0, 2000000, &n0,
                                        h0);
         check("pow solve result verifies", r0 == 1 && pow_valid(n0, d, h0));
         if (wrap_active()) {
             g_simd = 0;
-            int r1 = rxng_sha256_pow_solve((const uint8_t *)g_prefix, g_prefix_len, d, 0, 2000000,
+            int r1 = sbxng_sha256_pow_solve((const uint8_t *)g_prefix, g_prefix_len, d, 0, 2000000,
                                            &n1, h1);
             g_simd = 1;
             check("pow solve shani == c", r0 == r1 && n0 == n1 && strcmp(h0, h1) == 0);
@@ -586,7 +586,7 @@ static void cross_check(void) {
         asm_rrf_score_batch_f64(g_ranks, g_s[0], g_s[1], 60.5, n, x);
         c_rrf_score_batch_f64(g_ranks, g_s[0], g_s[1], 60.5, n, y);
         check("rrf_f64 asm ~= c", close_f64(x, y, n));
-        rxng_rank_fuse_batch_f64(g_s[0], g_s[1], g_s[2], g_s[3], n, x);
+        sbxng_rank_fuse_batch_f64(g_s[0], g_s[1], g_s[2], g_s[3], n, x);
         ref_rank_fuse(g_s[0], g_s[1], g_s[2], g_s[3], n, y);
         check("rank_fuse asm ~= scalar", close_f64(x, y, n));
     }
@@ -599,35 +599,35 @@ static void cross_check(void) {
     asm_sha256_block_shani(s0, g_block[0]);
     c_sha256_block(s1, g_block[0]);
     check("sha256_block shani == c", memcmp(s0, s1, sizeof(s0)) == 0);
-    check("memmem_ci miss", rxng_memmem_ci(g_html, TEXT_N, NEEDLE, NEEDLE_LEN) == -1);
-    check("memmem_ci hit", rxng_memmem_ci(g_hit, TEXT_N, NEEDLE, NEEDLE_LEN) == NEEDLE_AT);
+    check("memmem_ci miss", sbxng_memmem_ci(g_html, TEXT_N, NEEDLE, NEEDLE_LEN) == -1);
+    check("memmem_ci hit", sbxng_memmem_ci(g_hit, TEXT_N, NEEDLE, NEEDLE_LEN) == NEEDLE_AT);
     if (!wrap_active()) {
         return;
     }
     const uint8_t *texts[] = {g_mixed, g_prose, g_heavy, g_html};
     for (int t = 0; t < 4; ++t) {
         const uint8_t *src = texts[t];
-        rxng_ascii_lower(src, g_dst, TEXT_N);
+        sbxng_ascii_lower(src, g_dst, TEXT_N);
         g_simd = 0;
-        rxng_ascii_lower(src, ref, TEXT_N);
+        sbxng_ascii_lower(src, ref, TEXT_N);
         g_simd = 1;
         check("ascii_lower asm == c", memcmp(g_dst, ref, TEXT_N) == 0);
-        size_t a_len = rxng_collapse_ws(src, TEXT_N, g_dst);
+        size_t a_len = sbxng_collapse_ws(src, TEXT_N, g_dst);
         g_simd = 0;
-        size_t c_len = rxng_collapse_ws(src, TEXT_N, ref);
+        size_t c_len = sbxng_collapse_ws(src, TEXT_N, ref);
         g_simd = 1;
         check("collapse_ws asm == c", a_len == c_len && memcmp(g_dst, ref, a_len) == 0);
-        size_t hits = scan_all(rxng_html_scan_structural, src);
+        size_t hits = scan_all(sbxng_html_scan_structural, src);
         g_simd = 0;
-        size_t ref_hits = scan_all(rxng_html_scan_structural, src);
+        size_t ref_hits = scan_all(sbxng_html_scan_structural, src);
         g_simd = 1;
         check("html_scan asm == c", hits == ref_hits);
     }
     for (int v = 0; v < VARIANTS; ++v) {
         const uint64_t *a = g_fp[v], *b = g_fp[(v + 1) % VARIANTS];
-        uint32_t h0 = rxng_simhash_hamming_256(a, b);
+        uint32_t h0 = sbxng_simhash_hamming_256(a, b);
         g_simd = 0;
-        uint32_t h1 = rxng_simhash_hamming_256(a, b);
+        uint32_t h1 = sbxng_simhash_hamming_256(a, b);
         g_simd = 1;
         check("simhash_hamming asm == c", h0 == h1);
     }
@@ -687,7 +687,7 @@ static void measure_pow(const pow_case_t *c, int seed, const cpu_set_t *pin, pow
                                   : UINT64_MAX / POW_CHUNK;
             hashes = pow_parallel(c->difficulty, chunks, &nonce, hex);
         } else {
-            int rc = rxng_sha256_pow_solve((const uint8_t *)g_prefix, g_prefix_len,
+            int rc = sbxng_sha256_pow_solve((const uint8_t *)g_prefix, g_prefix_len,
                                            c->difficulty, 0, c->max_iters, &nonce, hex);
             check("pow solve status", rc == (c->difficulty < 64));
             /* A threaded solve does not report how many hashes it tried. */
@@ -793,7 +793,7 @@ int main(int argc, char **argv) {
     }
 
     fprintf(tab,
-            "rxng hardware-limit bench: %d seeds x %d samples, pinned=%s, threads=%d, "
+            "sbxng hardware-limit bench: %d seeds x %d samples, pinned=%s, threads=%d, "
             "TSC %.3f GHz, core cycles %s, load1 %.2f\n",
             SEEDS, SAMPLES, pinned ? "cpu0" : "no", g_threads, tsc_ghz,
             g_perf_fd >= 0 ? "perf" : "unavailable", load[0]);

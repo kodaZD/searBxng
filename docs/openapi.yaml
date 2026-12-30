@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: RustXNG HTTP API
+  title: searBxng HTTP API
   version: 1.9.1
   description: >
-    The machine-readable (JSON-returning) routes of the RustXNG HTTP API.
+    The machine-readable (JSON-returning) routes of the searBxng HTTP API.
 
     A successful `/search?format=json` is SearXNG-compatible. Error bodies
     follow

@@ -1,5 +1,5 @@
 /**
- * End-to-end client tests against a canned RustXNG server.
+ * End-to-end client tests against a canned searBxng server.
  *
  * A single `node:http` server on 127.0.0.1:0 implements every JSON endpoint.
  * Behavior branches on magic request values (`q=invalid` answers 400,
@@ -13,10 +13,10 @@ import { once } from "node:events";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import {
   MAX_SSE_LINE_CHARS,
-  RustXNGClient,
-  RustXNGError,
-  RustXNGHttpError,
-  RustXNGTimeoutError,
+  SearBxngClient,
+  SearBxngError,
+  SearBxngHttpError,
+  SearBxngTimeoutError,
 } from "../dist/index.js";
 
 const SEARCH_RESPONSE = {
@@ -429,8 +429,8 @@ test.beforeEach(() => {
   readyzStatus = 200;
 });
 
-function makeClient(timeoutMs = 5000): RustXNGClient {
-  return new RustXNGClient({ baseUrl, timeoutMs });
+function makeClient(timeoutMs = 5000): SearBxngClient {
+  return new SearBxngClient({ baseUrl, timeoutMs });
 }
 
 test("healthz returns OK", async () => {
@@ -453,7 +453,7 @@ test("readyz 503 is a valid answer, not an error", async () => {
 });
 
 test("default and custom headers are sent", async () => {
-  const client = new RustXNGClient({ baseUrl, headers: { authorization: "Bearer tok" } });
+  const client = new SearBxngClient({ baseUrl, headers: { authorization: "Bearer tok" } });
   await client.search("rust");
   const headers = lastRequest().headers;
   assert.equal(headers.authorization, "Bearer tok");
@@ -526,8 +526,8 @@ test("search 400 raises a typed HTTP error", async () => {
   await assert.rejects(
     makeClient().search("invalid"),
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGHttpError);
-      assert.ok(error instanceof RustXNGError);
+      assert.ok(error instanceof SearBxngHttpError);
+      assert.ok(error instanceof SearBxngError);
       assert.equal(error.status, 400);
       assert.equal(error.reason, "missing question");
       assert.ok(error.body.includes("error_kind"));
@@ -540,7 +540,7 @@ test("search 429 carries Retry-After", async () => {
   await assert.rejects(
     makeClient().search("rate"),
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGHttpError);
+      assert.ok(error instanceof SearBxngHttpError);
       assert.equal(error.status, 429);
       assert.equal(error.reason, "rate limited");
       assert.equal(error.retryAfter, "7");
@@ -591,7 +591,7 @@ test("scrape upstream failure raises 502", async () => {
   await assert.rejects(
     makeClient().scrape("https://unreachable.example/"),
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGHttpError);
+      assert.ok(error instanceof SearBxngHttpError);
       assert.equal(error.status, 502);
       assert.equal(error.reason, "fetch failed");
       return true;
@@ -758,7 +758,7 @@ test("research 504 raises a typed HTTP error", async () => {
   await assert.rejects(
     makeClient().research("deadline"),
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGHttpError);
+      assert.ok(error instanceof SearBxngHttpError);
       assert.equal(error.status, 504);
       assert.match(error.reason, /did not finish/);
       return true;
@@ -770,7 +770,7 @@ test("research POST 504 raises a typed HTTP error", async () => {
   await assert.rejects(
     makeClient().research("deadline", { queries: ["a"] }),
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGHttpError);
+      assert.ok(error instanceof SearBxngHttpError);
       assert.equal(error.status, 504);
       return true;
     },
@@ -803,7 +803,7 @@ test("researchStream parses SSE frames", async () => {
 });
 
 test("researchStream replaces mixed-case client headers", async () => {
-  const client = new RustXNGClient({
+  const client = new SearBxngClient({
     baseUrl,
     headers: { AcCePt: "application/json", "Content-Type": "text/plain" },
   });
@@ -832,7 +832,7 @@ async function openLiveStream(t: import("node:test").TestContext) {
   const address = live.address();
   assert.ok(address && typeof address === "object");
   return {
-    client: new RustXNGClient({ baseUrl: `http://127.0.0.1:${address.port}` }),
+    client: new SearBxngClient({ baseUrl: `http://127.0.0.1:${address.port}` }),
     closed,
   };
 }
@@ -934,14 +934,14 @@ test("additional options use server parameter names and budget fields have typed
 
 test("researchStream rejects unexpected media types", async () => {
   await assert.rejects(makeClient().researchStream("html-stream").next(), {
-    name: "RustXNGError",
+    name: "SearBxngError",
     message: /text\/html/,
   });
 });
 
 test("researchStream preserves the cause of invalid JSON", async () => {
   await assert.rejects(makeClient().researchStream("invalid-json").next(), (error) => {
-    assert.ok(error instanceof RustXNGError);
+    assert.ok(error instanceof SearBxngError);
     assert.ok(error.cause instanceof SyntaxError);
     return true;
   });
@@ -953,7 +953,7 @@ test("researchStream preserves the cause of a failed reader", async (t) => {
     start(controller) { controller.error(cause); },
   }), { headers: { "Content-Type": "text/event-stream" } }));
   await assert.rejects(makeClient().researchStream("rust").next(), (error) => {
-    assert.ok(error instanceof RustXNGError);
+    assert.ok(error instanceof SearBxngError);
     assert.equal(error.cause, cause);
     return true;
   });
@@ -1012,20 +1012,20 @@ test("researchStream 504 raises a typed HTTP error", async () => {
       }
     },
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGHttpError);
+      assert.ok(error instanceof SearBxngHttpError);
       assert.equal(error.status, 504);
       return true;
     },
   );
 });
 
-test("timeout raises RustXNGTimeoutError", async () => {
-  const client = new RustXNGClient({ baseUrl, timeoutMs: 150 });
+test("timeout raises SearBxngTimeoutError", async () => {
+  const client = new SearBxngClient({ baseUrl, timeoutMs: 150 });
   await assert.rejects(
     client.search("slow"),
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGTimeoutError);
-      assert.ok(error instanceof RustXNGError);
+      assert.ok(error instanceof SearBxngTimeoutError);
+      assert.ok(error instanceof SearBxngError);
       return true;
     },
   );
@@ -1038,7 +1038,7 @@ test("caller abort propagates unchanged", async () => {
   await assert.rejects(
     client.search("rust", {}, { signal: controller.signal }),
     (error: unknown) => {
-      assert.ok(!(error instanceof RustXNGError), "caller abort must not be wrapped");
+      assert.ok(!(error instanceof SearBxngError), "caller abort must not be wrapped");
       assert.equal((error as Error).name, "AbortError");
       return true;
     },
@@ -1052,13 +1052,13 @@ test("connection failure raises the base error", async () => {
   assert.ok(address !== null && typeof address === "object");
   const port = address.port;
   await new Promise<void>((resolve) => probe.close(() => resolve()));
-  const client = new RustXNGClient({ baseUrl: `http://127.0.0.1:${port}`, timeoutMs: 2000 });
+  const client = new SearBxngClient({ baseUrl: `http://127.0.0.1:${port}`, timeoutMs: 2000 });
   await assert.rejects(
     client.healthz(),
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGError);
-      assert.ok(!(error instanceof RustXNGHttpError));
-      assert.ok(!(error instanceof RustXNGTimeoutError));
+      assert.ok(error instanceof SearBxngError);
+      assert.ok(!(error instanceof SearBxngHttpError));
+      assert.ok(!(error instanceof SearBxngTimeoutError));
       return true;
     },
   );
@@ -1069,7 +1069,7 @@ test("unexpected readyz status raises a typed HTTP error", async () => {
   await assert.rejects(
     makeClient().readyz(),
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGHttpError);
+      assert.ok(error instanceof SearBxngHttpError);
       assert.equal(error.status, 502);
       assert.equal(error.reason, "boom");
       return true;
@@ -1081,7 +1081,7 @@ test("a redirect is not followed by default", async () => {
   await assert.rejects(
     makeClient().search("redirect"),
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGHttpError);
+      assert.ok(error instanceof SearBxngHttpError);
       assert.equal(error.status, 302);
       return true;
     },
@@ -1092,7 +1092,7 @@ test("a redirect is not followed by default", async () => {
 });
 
 test("a same-origin redirect is followed with credentials intact", async () => {
-  const client = new RustXNGClient({
+  const client = new SearBxngClient({
     baseUrl,
     headers: { authorization: "Bearer tok" },
     followRedirects: true,
@@ -1107,7 +1107,7 @@ test("a same-origin redirect is followed with credentials intact", async () => {
 });
 
 test("a cross-origin redirect never carries credentials", async () => {
-  const client = new RustXNGClient({
+  const client = new SearBxngClient({
     baseUrl,
     headers: { authorization: "Bearer tok", "x-api-token": "secret" },
     followRedirects: true,
@@ -1124,8 +1124,8 @@ test("a cross-origin redirect never carries credentials", async () => {
 });
 
 test("baseUrl with a query or fragment is rejected", () => {
-  assert.throws(() => new RustXNGClient({ baseUrl: "http://127.0.0.1:29483?key=1" }), RustXNGError);
-  assert.throws(() => new RustXNGClient({ baseUrl: "http://127.0.0.1:29483#frag" }), RustXNGError);
+  assert.throws(() => new SearBxngClient({ baseUrl: "http://127.0.0.1:29483?key=1" }), SearBxngError);
+  assert.throws(() => new SearBxngClient({ baseUrl: "http://127.0.0.1:29483#frag" }), SearBxngError);
 });
 
 test("researchStream handles CRLF and dataless events", async () => {
@@ -1167,8 +1167,8 @@ test("researchStream rejects an oversized SSE line", async () => {
       }
     },
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGError);
-      assert.ok(!(error instanceof RustXNGHttpError));
+      assert.ok(error instanceof SearBxngError);
+      assert.ok(!(error instanceof SearBxngHttpError));
       return true;
     },
   );
@@ -1183,8 +1183,8 @@ test("researchStream rejects an oversized SSE event", async () => {
       }
     },
     (error: unknown) => {
-      assert.ok(error instanceof RustXNGError);
-      assert.ok(!(error instanceof RustXNGHttpError));
+      assert.ok(error instanceof SearBxngError);
+      assert.ok(!(error instanceof SearBxngHttpError));
       return true;
     },
   );
@@ -1206,7 +1206,7 @@ test("caller abort interrupts a delayed response body", { timeout: 5000 }, async
   });
   const address = delayed.address();
   assert.ok(address !== null && typeof address === "object");
-  const client = new RustXNGClient({ baseUrl: `http://127.0.0.1:${address.port}` });
+  const client = new SearBxngClient({ baseUrl: `http://127.0.0.1:${address.port}` });
 
   const calls: Array<[string, (signal: AbortSignal) => Promise<unknown>]> = [
     ["json", (signal) => client.search("rust", {}, { signal })],

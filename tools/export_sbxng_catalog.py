@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Export a gzipped documentation TSV catalog to the portable RXNGCAT1 binary format.
+"""Export a gzipped documentation TSV catalog to the portable SBXNGCAT1 binary format.
 
 The binary layout is:
-  header: magic "RXNGCAT1", record_count, string_blob_len, token_count, postings_len (u32 LE)
+  header: magic "SBXNGCAT1", record_count, string_blob_len, token_count, postings_len (u32 LE)
   string_blob: UTF-8 strings referenced by offsets
   records: fixed 32-byte entries (url, title, aliases, lang offsets/lengths)
   tokens: sorted fixed 20-byte entries (token offset/length, posting offset/length, df)
   postings: delta-encoded varint record ids per token
 
 Usage:
-    python3 tools/export_rxng_catalog.py --input data/doc-catalog.tsv.gz --output data/doc-catalog.rxng
+    python3 tools/export_sbxng_catalog.py --input data/doc-catalog.tsv.gz --output data/doc-catalog.sbxng
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import sys
 import time
 from pathlib import Path
 
-MAGIC = b"RXNGCAT1"
+MAGIC = b"SBXNGCAT1"
 HEADER = struct.Struct("<8sIIII")
 RECORD = struct.Struct("<8I")
 TOKEN = struct.Struct("<5I")
@@ -114,7 +114,7 @@ def export(input_path: Path, output_path: Path) -> tuple[int, int, int, int]:
     check_u32(*counts)
     header = HEADER.pack(MAGIC, *counts)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = output_path.with_suffix(f".rxng.tmp.{os.getpid()}")
+    tmp_path = output_path.with_suffix(f".sbxng.tmp.{os.getpid()}")
     tmp_file = tmp_path.open("xb")
     try:
         with tmp_file as out:
@@ -147,7 +147,7 @@ def main() -> int:
         "--input", type=Path, default=root / "data" / "doc-catalog.tsv.gz"
     )
     parser.add_argument(
-        "--output", type=Path, default=root / "data" / "doc-catalog.rxng"
+        "--output", type=Path, default=root / "data" / "doc-catalog.sbxng"
     )
     args = parser.parse_args()
     export(args.input, args.output)

@@ -1,7 +1,7 @@
 {
   "summary": {
-    "rxng": {
-      "tool": "rxng",
+    "sbxng": {
+      "tool": "sbxng",
       "binary_mib": 0.89,
       "help_median_ms": 0.74,
       "idle_rss_mib": 2.96,
@@ -44,7 +44,7 @@
     }
   },
   "rows": {
-    "rxng": [
+    "sbxng": [
       {
         "group": "tech",
         "query": "postgres jsonb containment operator GIN index",

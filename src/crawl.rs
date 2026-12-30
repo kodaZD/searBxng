@@ -1,6 +1,6 @@
 //! Pure helpers of the crawler: URL normalisation, indexing directives and
 //! canonical links. They live in the library so they can be unit tested; the
-//! network and threading live in `rustxng-index`.
+//! network and threading live in `searbxng-index`.
 
 use std::collections::HashSet;
 use std::fs;
@@ -12,19 +12,19 @@ use url::Url;
 
 /// The product token the crawler announces and robots.txt groups are matched
 /// against.
-pub const PRODUCT: &str = "rustxng-index";
+pub const PRODUCT: &str = "searbxng-index";
 
 /// The token the page-reading endpoints (`/scrape`, `/crawl`, …) announce in
 /// their User-Agent and robots.txt groups — the shared reader's token, not
 /// the bulk crawler's. Agent-scoped `X-Robots-Tag` and `meta[name=…]` rules
 /// match on it.
-pub const WEB_AGENT: &str = "rustxng";
+pub const WEB_AGENT: &str = "searbxng";
 
 /// The User-Agent of every crawler request: a stable, identifiable name with a
 /// place to read about the bot, never a browser look-alike.
 pub fn user_agent(contact: &str) -> String {
     let base = format!(
-        "{PRODUCT}/{} (+https://github.com/RustXNG/RustXNG",
+        "{PRODUCT}/{} (+https://github.com/kodaZD/searBxng",
         env!("CARGO_PKG_VERSION")
     );
     let contact = contact.trim();
@@ -181,7 +181,7 @@ pub fn retry_after_secs(message: &str) -> Option<u64> {
 }
 
 /// Directives from an `X-Robots-Tag` header value. A value may start with a
-/// user agent token (`rustxng-index: noindex`); only tokens for `agent` (or
+/// user agent token (`searbxng-index: noindex`); only tokens for `agent` (or
 /// `*`) apply — rules addressed to other bots are ignored.
 pub fn header_directives(value: &str, our_agent: &str) -> Directives {
     let mut directives = Directives::default();
@@ -714,10 +714,10 @@ mod tests {
     #[test]
     fn user_agent_names_the_bot_and_never_pretends_to_be_a_browser() {
         let agent = user_agent("ops@example.org");
-        assert!(agent.starts_with("rustxng-index/"));
+        assert!(agent.starts_with("searbxng-index/"));
         assert!(agent.contains("ops@example.org"));
         assert!(!agent.contains("Mozilla"));
-        assert!(user_agent("").ends_with("RustXNG)"));
+        assert!(user_agent("").ends_with("searBxng)"));
     }
 
     #[test]
@@ -738,12 +738,12 @@ mod tests {
     fn header_directives_honour_agent_prefixes() {
         assert!(header_directives("noindex, nofollow", PRODUCT).noindex);
         assert!(header_directives("none", PRODUCT).nofollow);
-        assert!(header_directives("rustxng-index: noindex", PRODUCT).noindex);
+        assert!(header_directives("searbxng-index: noindex", PRODUCT).noindex);
         assert!(!header_directives("googlebot: noindex", PRODUCT).noindex);
         assert!(!header_directives("all", PRODUCT).noindex);
-        assert!(header_directives("googlebot: nofollow, rustxng-index: noindex", PRODUCT).noindex);
+        assert!(header_directives("googlebot: nofollow, searbxng-index: noindex", PRODUCT).noindex);
         assert!(
-            !header_directives("rustxng-index: noindex, googlebot: nofollow", PRODUCT).nofollow
+            !header_directives("searbxng-index: noindex, googlebot: nofollow", PRODUCT).nofollow
         );
         assert!(header_directives("max-snippet: 50, noindex", PRODUCT).noindex);
         // A stray colon after a directive is a typo, not a bot scope: it

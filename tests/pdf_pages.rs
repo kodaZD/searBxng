@@ -6,8 +6,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use axum::body::Body;
 use axum::http::{Response, Uri, header};
 use axum::{Router, routing::get};
-use rustxng::fetch::{MAX_BODY_BYTES, PageReader};
-use rustxng::settings::Outgoing;
+use searbxng::fetch::{MAX_BODY_BYTES, PageReader};
+use searbxng::settings::Outgoing;
 
 #[tokio::test]
 async fn pdf_pages_preserve_japanese_text_limits_and_cached_reads() {
@@ -57,7 +57,7 @@ async fn pdf_pages_preserve_japanese_text_limits_and_cached_reads() {
                     .to_string_lossy()
                     .into_owned(),
             ],
-            rustxng::settings::PageRendererFallback::Static,
+            searbxng::settings::PageRendererFallback::Static,
         );
     let expected = "日本語の政策資料 本文抽出を検証します。";
     for path in ["pdf", "binary", "mislabelled", "missing"] {

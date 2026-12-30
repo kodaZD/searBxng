@@ -1,42 +1,42 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="static/logo-wordmark-light.png">
-    <img src="static/logo-wordmark.png" alt="RustXNG" width="340">
+    <img src="static/logo-wordmark.png" alt="searBxng" width="340">
   </picture>
 </h1>
 
 <p align="center">
-  Server metasearch dan ekstraksi web self-hosted berbasis Rust. HTTP API, web UI, dan MCP dalam satu binary.
+  Server metasearch dan ekstraksi web self-hosted dengan inti Blood. Menyediakan API pencarian yang kompatibel dengan SearXNG.
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="https://xng.sahen.site/">Website</a> · <a href="docs/README.md">Dokumentasi</a> · <a href="https://github.com/RustXNG/RustXNG/releases">Releases</a>
+  <a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="https://github.com/kodaZD/searBxng/">Website</a> · <a href="docs/README.md">Dokumentasi</a> · <a href="https://github.com/kodaZD/searBxng/releases">Releases</a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="static/screenshot-dark.png">
-    <img src="static/screenshot-light.png" alt="Hasil pencarian RustXNG yang menggabungkan mwmbl, local_index, dan wiby untuk 'rust programming language'" width="820">
+    <img src="static/screenshot-light.png" alt="Hasil pencarian searBxng yang menggabungkan mwmbl, local_index, dan wiby untuk 'rust programming language'" width="820">
   </picture>
 </p>
 
 ```bash
-cargo install rustxng --locked
-rustxng setup        # membuat konfigurasi & snippet MCP (opsional: --json)
-rustxng
+cargo install searbxng --locked
+searbxng setup        # membuat konfigurasi & snippet MCP (opsional: --json)
+searbxng
 ```
 
 Tidak perlu API key atau indeks eksternal. Secara default, server berjalan di `http://127.0.0.1:29483/`; lihat [Instalasi](#instalasi) untuk binary rilis dan Docker.
 
 ### Prompt Setup AI
 
-Tempel prompt ini ke asisten coding AI untuk memasang dan mengonfigurasi RustXNG secara otomatis:
+Tempel prompt ini ke asisten coding AI untuk memasang dan mengonfigurasi searBxng secara otomatis:
 
 ```text
-Siapkan RustXNG (https://github.com/RustXNG/RustXNG) untuk pencarian di mesin ini mengikuti docs/AGENT-SETUP.md:
-1. Periksa apakah server RustXNG sudah berjalan (http://127.0.0.1:29483/healthz dan /config) atau sudah terpasang (`rustxng --version`). Jika belum, pasang lewat `cargo install rustxng --locked` atau binary rilis yang checksum-nya sudah diverifikasi.
-2. Jalankan `rustxng setup --json` untuk memvalidasi kesiapan dan menghasilkan perintah serve yang tepat, status API key BYOK opsional (Exa, Perplexity, Tavily, Serper, Firecrawl, DeepSeek, Linkup, dll. dilewati otomatis bila belum diatur), dan konfigurasi MCP.
-3. Konfigurasikan MCP (`rustxng mcp`) atau jalankan server HTTP loopback (`127.0.0.1:29483`), verifikasi `/readyz` dan contoh request JSON `/search`, lalu laporkan endpoint yang aktif.
+Siapkan searBxng (https://github.com/kodaZD/searBxng) untuk pencarian di mesin ini mengikuti docs/AGENT-SETUP.md:
+1. Periksa apakah server searBxng sudah berjalan (http://127.0.0.1:29483/healthz dan /config) atau sudah terpasang (`searbxng --version`). Jika belum, pasang lewat `cargo install searbxng --locked` atau binary rilis yang checksum-nya sudah diverifikasi.
+2. Jalankan `searbxng setup --json` untuk memvalidasi kesiapan dan menghasilkan perintah serve yang tepat, status API key BYOK opsional (Exa, Perplexity, Tavily, Serper, Firecrawl, DeepSeek, Linkup, dll. dilewati otomatis bila belum diatur), dan konfigurasi MCP.
+3. Konfigurasikan MCP (`searbxng mcp`) atau jalankan server HTTP loopback (`127.0.0.1:29483`), verifikasi `/readyz` dan contoh request JSON `/search`, lalu laporkan endpoint yang aktif.
 ```
 
 ## Contoh
@@ -78,9 +78,9 @@ curl -sG 'http://127.0.0.1:29483/search' \
 #### Python ([`sdk/python`](sdk/python/README.md))
 
 ```python
-from rustxng import RustXNGClient
+from searbxng import SearBxngClient
 
-with RustXNGClient("http://127.0.0.1:29483") as client:
+with SearBxngClient("http://127.0.0.1:29483") as client:
     res = client.search("tokio runtime", language="id", max_results=5)
     for item in res.results:
         print(item.title, item.url)
@@ -89,9 +89,9 @@ with RustXNGClient("http://127.0.0.1:29483") as client:
 #### TypeScript ([`sdk/typescript`](sdk/typescript/README.md))
 
 ```ts
-import { RustXNGClient } from "rustxng";
+import { SearBxngClient } from "searbxng";
 
-const client = new RustXNGClient({ baseUrl: "http://127.0.0.1:29483" });
+const client = new SearBxngClient({ baseUrl: "http://127.0.0.1:29483" });
 const res = await client.search("tokio runtime", { language: "id" });
 console.log(res.results.map((r) => [r.title, r.url]));
 ```
@@ -169,8 +169,8 @@ Konfigurasi stdio:
 ```json
 {
   "mcpServers": {
-    "rustxng": {
-      "command": "rustxng",
+    "searbxng": {
+      "command": "searbxng",
       "args": ["mcp"]
     }
   }
@@ -209,17 +209,17 @@ Setiap fetch memvalidasi tujuan dan semua redirect terhadap rentang IP non-publi
 
 ## Instalasi
 
-- **Binary:** Unduh dari [Releases](https://github.com/RustXNG/RustXNG/releases) (Linux, macOS, Windows) dan verifikasi file pendamping `.sha256` sebelum menjalankan.
-- **Cargo** (Rust 1.89+ dan toolchain C): `cargo install rustxng --locked`. Tambahkan `--features db-engines` untuk PostgreSQL, MySQL, MariaDB, SQLite, MongoDB, dan Valkey ([docs/LIGHTWEIGHT.md](docs/LIGHTWEIGHT.md)).
-- **Docker** (Linux AMD64 / ARM64, [GHCR](https://github.com/orgs/RustXNG/packages/container/package/rustxng)):
+- **Binary:** Unduh dari [Releases](https://github.com/kodaZD/searBxng/releases) (Linux, macOS, Windows) dan verifikasi file pendamping `.sha256` sebelum menjalankan.
+- **Cargo** (Rust 1.89+ dan toolchain C): `cargo install searbxng --locked`. Tambahkan `--features db-engines` untuk PostgreSQL, MySQL, MariaDB, SQLite, MongoDB, dan Valkey ([docs/LIGHTWEIGHT.md](docs/LIGHTWEIGHT.md)).
+- **Docker** (Linux AMD64 / ARM64, [GHCR](https://github.com/orgs/searBxng/packages/container/package/searbxng)):
 
   <!-- x-release-please-start-version -->
-  Gunakan `latest` untuk rilis stabil, atau sematkan tag versi seperti `ghcr.io/rustxng/rustxng:1.9.1`:
+  Gunakan `latest` untuk rilis stabil, atau sematkan tag versi seperti `ghcr.io/kodaZD/searbxng:1.9.1`:
   <!-- x-release-please-end -->
 
   ```bash
   docker run --rm -p 127.0.0.1:29483:29483 \
-    ghcr.io/rustxng/rustxng:latest \
+    ghcr.io/kodaZD/searbxng:latest \
     --bind 0.0.0.0 --port 29483
   ```
 
@@ -235,9 +235,9 @@ curl --fail --get 'http://127.0.0.1:29483/search' \
 
 ## Sumber Pencarian
 
-`rustxng` menjalankan kumpulan provider terpadu langsung dari awal—flag `--profile` tidak wajib:
+`searbxng` menjalankan kumpulan provider terpadu langsung dari awal—flag `--profile` tidak wajib:
 
-- **Default (`rustxng`)**: Engine web bawaan, API spesialis developer/akademik/referensi, katalog dokumentasi bawaan & resolver identifier, API pencarian BYOK opsional (Exa, Perplexity, Tavily, Serper, Firecrawl, DeepSeek, Linkup, Kagi, Context.dev, TinySearch — dilewati otomatis sampai API key diatur), dan indeks Tantivy lokal bila ada.
+- **Default (`searbxng`)**: Engine web bawaan, API spesialis developer/akademik/referensi, katalog dokumentasi bawaan & resolver identifier, API pencarian BYOK opsional (Exa, Perplexity, Tavily, Serper, Firecrawl, DeepSeek, Linkup, Kagi, Context.dev, TinySearch — dilewati otomatis sampai API key diatur), dan indeks Tantivy lokal bila ada.
 - **Kompatibilitas**: Flag lama `--profile full` dan `--profile standard` tetap diterima sebagai alias default terpadu. `--profile clean` tetap didukung untuk operasi khusus indeks lokal (tanpa request pencarian eksternal; lihat [docs/CLEAN-PROFILE.md](docs/CLEAN-PROFILE.md)). Lihat [docs/PROVIDERS.md](docs/PROVIDERS.md) untuk detail provider.
 
 ### Profil pencarian di web UI
@@ -260,7 +260,7 @@ Buka **Preferences → Search profile** untuk menaikkan atau menurunkan enam top
 | `GET /healthz`, `/readyz` | Liveness dan readiness (`503` bila tidak ada sumber yang dikonfigurasi) |
 | `GET /stats`, `/metrics` | Metrik runtime |
 
-SDK klien: [Rust (`RustXngClient`)](src/client.rs) · [Python](sdk/python/README.md) · [TypeScript](sdk/typescript/README.md) · [Contoh agent](examples/agent/README.md)
+SDK klien: [Rust (`SearBxngClient`)](src/client.rs) · [Python](sdk/python/README.md) · [TypeScript](sdk/typescript/README.md) · [Contoh agent](examples/agent/README.md)
 
 <details>
 <summary>Parameter query, konfigurasi, dan operasi</summary>
@@ -285,11 +285,11 @@ idle_timeout = 600
 ```
 
 ```bash
-rustxng --config my-settings.toml
+searbxng --config my-settings.toml
 ```
 
-- `rustxng --check-config`: memvalidasi pengaturan dan membangun engine tanpa membuka socket.
-- `rustxng --check-engines`: menguji setiap engine aktif satu kali (`--json`, `--query`, `--timeout`). Status blocked menandakan pemblokiran di sisi upstream.
+- `searbxng --check-config`: memvalidasi pengaturan dan membangun engine tanpa membuka socket.
+- `searbxng --check-engines`: menguji setiap engine aktif satu kali (`--json`, `--query`, `--timeout`). Status blocked menandakan pemblokiran di sisi upstream.
 - `--check-update` / `--update`: memeriksa dan memperbarui instalasi binary standalone.
 - Berhenti saat menerima `SIGTERM` dan Ctrl-C setelah request yang sedang berjalan selesai.
 
@@ -306,7 +306,7 @@ Dicatat dari satu lingkungan maintainer (pengambilan halaman referensi, bukan ak
 
 Datasetnya berbeda dan tidak bisa diperingkat satu sama lain atau dibandingkan langsung dengan API indeks tunggal seperti Exa atau Tavily. Langkah reproduksi ada di [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
-Catatan: halaman gold Docs 100 tumpang tindih dengan situs dokumentasi resmi yang dicakup katalog dokumentasi bawaan (dan, bila indeks lokal dibangun, dengan seed crawl-nya), sehingga menguntungkan sumber RustXNG sendiri. Lihat catatan peringatan di [catatan perbandingan](docs/COMPARISON-2026-11-04.md).
+Catatan: halaman gold Docs 100 tumpang tindih dengan situs dokumentasi resmi yang dicakup katalog dokumentasi bawaan (dan, bila indeks lokal dibangun, dengan seed crawl-nya), sehingga menguntungkan sumber searBxng sendiri. Lihat catatan peringatan di [catatan perbandingan](docs/COMPARISON-2026-11-04.md).
 
 ### Payload ringkas MCP vs JSON HTTP mentah
 
@@ -332,4 +332,4 @@ Median dari 100 query beku dengan seluruh 1.000 URL sumber dipertahankan (tidak 
 
 [AGPL-3.0-or-later](LICENSE). Berdasarkan desain dan perilaku engine SearXNG; atribusi upstream dan pihak ketiga ada di [NOTICE](NOTICE). Lisensi ini tidak memberi izin untuk mengumpulkan atau mendistribusikan ulang data dari provider pencarian eksternal.
 
-[Issues](https://github.com/RustXNG/RustXNG/issues) · [Discussions](https://github.com/RustXNG/RustXNG/discussions) · [GOVERNANCE.md](GOVERNANCE.md) · [MAINTAINERS.md](MAINTAINERS.md)
+[Issues](https://github.com/kodaZD/searBxng/issues) · [Discussions](https://github.com/kodaZD/searBxng/discussions) · [GOVERNANCE.md](GOVERNANCE.md) · [MAINTAINERS.md](MAINTAINERS.md)

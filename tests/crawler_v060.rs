@@ -1,17 +1,17 @@
 use std::fs;
 
-use rustxng::crawl::{
+use searbxng::crawl::{
     ChangeFreq, candidate_sitemap_urls, dir_size_bytes, html_sitemap_links, sitemap_locations,
 };
-use rustxng::crawler::adaptive::{AdaptivePolicy, StorageBudget, StorageVerdict};
-use rustxng::crawler::frontier::{
+use searbxng::crawler::adaptive::{AdaptivePolicy, StorageBudget, StorageVerdict};
+use searbxng::crawler::frontier::{
     CrawlSource, FRONTIER_FILE, FrontierEntry, MAX_CHECKPOINT_BYTES, PriorityFrontier,
     compute_priority, frontier_checkpoint_names, is_frontier_checkpoint_name, scoped_frontier_file,
     seed_scope_digest,
 };
-use rustxng::crawler::metadata::{ChangeOutcome, URL_META_FILE, UrlMetaStore};
-use rustxng::crawler::politeness::HostPoliteness;
-use rustxng::localindex::schedule::{
+use searbxng::crawler::metadata::{ChangeOutcome, URL_META_FILE, UrlMetaStore};
+use searbxng::crawler::politeness::HostPoliteness;
+use searbxng::localindex::schedule::{
     SCHEDULE_FILE, Schedule, lock_schedule, schedule_lock_path, try_lock_schedule,
 };
 use scraper::Html;

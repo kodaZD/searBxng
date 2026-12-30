@@ -104,7 +104,7 @@ impl Engine for Perplexity {
             })
             .unwrap_or(false)
         {
-            request = request.header("X-Pplx-Integration", "rustxng");
+            request = request.header("X-Pplx-Integration", "searbxng");
         }
         request
             .headers

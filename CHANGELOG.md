@@ -29,7 +29,7 @@
 
 ### Features
 
-* ASM+C11+Rust native core, standalone rxng binary, standard profile optimization, and setup CLI ([#264](https://github.com/RustXNG/RustXNG/issues/264)) ([8f62d38](https://github.com/RustXNG/RustXNG/commit/8f62d38d842430547de69e3c9fe8f54480b3f3ed))
+* ASM+C11+Rust native core, standalone sbxng binary, standard profile optimization, and setup CLI ([#264](https://github.com/RustXNG/RustXNG/issues/264)) ([8f62d38](https://github.com/RustXNG/RustXNG/commit/8f62d38d842430547de69e3c9fe8f54480b3f3ed))
 * **perplexity:** send X-Pplx-Integration header on Perplexity requests ([#262](https://github.com/RustXNG/RustXNG/issues/262)) ([cb6c740](https://github.com/RustXNG/RustXNG/commit/cb6c74095147fad62977969b6aee47319e6b24ce))
 
 
@@ -155,7 +155,7 @@
 ### Stable Release
 
 * **First Stable Release (`v1.0.0`):** Promotes `v1.0.0-rc.4` to GA with frozen HTTP API (`docs/openapi.yaml`), MCP Streamable HTTP & stdio contracts (4 read-only tools), configuration schema (`settings_schema_version = 1`), Tantivy local index schema v4, Python/TypeScript/Rust SDKs, production deployment kit (`deploy/`), and signed multi-platform release supply chain (CycloneDX 1.5 SBOM attestation, aggregate `SHA256SUMS`, and build provenance).
-* **Hardening Summary (since `v0.70.1`):** Opt-in `db-engines` feature (`default = []`), dead-adapter/plugin/helper pruning (35 enabled / 178 total entries in `standard`), `locale` SSRF and initial URL destination guards, linear HTML nesting & attribute-count DoS guards, XML depth/node limits, socket read/write deadlines and per-IP connection cap, streaming `IdleTracker`, async `tokio-postgres` / bounded MySQL/MariaDB/SQLite/MongoDB/Valkey engines, `rustxng-index` origin+path-boundary pruning and `rustxng-wikidump` transfer/reaping guarantees, infobox image proxy signing, open-tab autocomplete cookie respect, and `POST /preferences` CSRF protection.
+* **Hardening Summary (since `v0.70.1`):** Opt-in `db-engines` feature (`default = []`), dead-adapter/plugin/helper pruning (35 enabled / 178 total entries in `standard`), `locale` SSRF and initial URL destination guards, linear HTML nesting & attribute-count DoS guards, XML depth/node limits, socket read/write deadlines and per-IP connection cap, streaming `IdleTracker`, async `tokio-postgres` / bounded MySQL/MariaDB/SQLite/MongoDB/Valkey engines, `searbxng-index` origin+path-boundary pruning and `searbxng-wikidump` transfer/reaping guarantees, infobox image proxy signing, open-tab autocomplete cookie respect, and `POST /preferences` CSRF protection.
 * **Verified Release Candidate:** `v1.0.0-rc.4` passed all 16 CI jobs (Linux, macOS, Windows, ARM64, MSRV, no-default-features, MySQL integration, Playwright, Docker amd64/arm64, SDKs, site, security audit), full multi-arch release publication with attested CycloneDX SBOM, and all 15 offline benchmark floors (p50 0.58 ms, 2,528 RPS at C=16, 31.9 MiB RSS, nDCG@10 0.9173).
 
 ## [1.0.0-rc.4] - 2026-12-19
@@ -196,7 +196,7 @@
 
 * **HTML attribute DoS guard & socket write-stall protection:** Bounded per-tag attributes (256) and cumulative `<html>`/`<body>` attributes (512) before `html5ever` parsing to neutralize quadratic attribute deduplication, added a 30-second write-progress idle timeout and per-IP connection cap (128, /64 for IPv6) on the HTTP listener, and held `IdleTracker` guards across streaming response bodies.
 * **Web privacy & CSRF protection:** Signed infobox images through `/image_proxy` when enabled, kept open-tab autocomplete aligned with updated preference cookies, protected `POST /preferences` with `Origin`/`Sec-Fetch-Site` validation and `SameSite=Lax`, added baseline HTML security headers, and redacted `cache.url` credentials from config errors and local paths from `/about`.
-* **Database, crawler & wikidump hardening:** Switched `rustxng-index` scope pruning to URL origin + path-boundary matching, moved PostgreSQL/MongoDB onto shared runtimes with row/byte caps and explicit scalar decoding, switched MySQL/MariaDB to one-shot connections with stricter `MAX_EXECUTION_TIME` hint merging, clamped SQLite `busy_timeout` and opened read-only, bounded `valkey_server` connect/concurrency, and added transfer deadlines and child reaping to `rustxng-wikidump`.
+* **Database, crawler & wikidump hardening:** Switched `searbxng-index` scope pruning to URL origin + path-boundary matching, moved PostgreSQL/MongoDB onto shared runtimes with row/byte caps and explicit scalar decoding, switched MySQL/MariaDB to one-shot connections with stricter `MAX_EXECUTION_TIME` hint merging, clamped SQLite `busy_timeout` and opened read-only, bounded `valkey_server` connect/concurrency, and added transfer deadlines and child reaping to `searbxng-wikidump`.
 
 ### Contracts, SDKs & Deployment
 
@@ -237,7 +237,7 @@
 
 ### Security & Reliability
 
-* **Hostile content & crawler integrity:** Bounded HTML/XML/JSON parsing and HTML nesting depth in both web extraction and `rustxng-index`, tightened storage budgets, deferred shared-host pruning without explicit scope, tracked `rel=nofollow` anchors during prune eligibility, and closed index pruning, locking, and truncation gaps.
+* **Hostile content & crawler integrity:** Bounded HTML/XML/JSON parsing and HTML nesting depth in both web extraction and `searbxng-index`, tightened storage budgets, deferred shared-host pruning without explicit scope, tracked `rel=nofollow` anchors during prune eligibility, and closed index pruning, locking, and truncation gaps.
 * **Server, search deadlines & offline isolation:** Hardened graceful shutdown and request handling, enforced search deadlines while preserving research provenance, kept `local_only` mode strictly offline across web routes, autocompleter, and SDKs, and tightened OpenAPI and client contracts.
 * **Documentation & repository hygiene:** Removed stale docs/scripts, regenerated `docs/providers.csv`, corrected factual drift, and cleaned comment hygiene.
 
@@ -273,7 +273,7 @@
 ### Features
 
 * **Native search index (Schema v4):** Added Tantivy Schema v4 with an O(1) suffix `domains` field, `FAST` `indexed_at` and `content_hash` fields, width-normalizing script-boundary `plain_v4` and CJK/Hangul-run `cjk_v4` tokenizers, CJK bigram proximity boost, and full read compatibility with Schema v3 indexes. Verified 100% known-item Hit@1 and 13x faster p50 latency (5.9 ms → 0.44 ms) on 50,000 generated multilingual documents, and ~64,000 docs/s indexing at 100,000 documents (`examples/index_scale_bench.rs`).
-* **Index maintenance & optional local vectors:** Added `verify`, `compact`, `backup`, `restore`, `migrate` (v3 → v4 staging swap with `.v3-backup`), online `upsert-url` / `delete-url` / `LocalIndex::reload()`, and optional offline vector sidecar (`vectors.bin`, `rustxng-index embed`, pure-Rust cosine + RRF hybrid local search when configured, zero overhead when absent).
+* **Index maintenance & optional local vectors:** Added `verify`, `compact`, `backup`, `restore`, `migrate` (v3 → v4 staging swap with `.v3-backup`), online `upsert-url` / `delete-url` / `LocalIndex::reload()`, and optional offline vector sidecar (`vectors.bin`, `searbxng-index embed`, pure-Rust cosine + RRF hybrid local search when configured, zero overhead when absent).
 * **Native crawler upgrade:** Added persistent priority frontier (`PriorityFrontier`, atomic checkpoint/resume via `--resume`), per-host in-flight concurrency control (`HostPoliteness`, `--max-concurrent-per-host`), per-URL transient retry queue (`--max-retries`), automatic sitemap discovery (`--auto-sitemaps` with `<priority>`, `<changefreq>`, `<lastmod>`, and `<link rel="sitemap">`), conditional GET (`If-None-Match` / `If-Modified-Since`) and content-hash change detection (`UrlMetaStore`), adaptive recrawl interval estimation (`AdaptivePolicy` and `SiteState::record_adaptive_success`), graceful Unix SIGINT/SIGTERM checkpointing, and storage quota enforcement (`StorageBudget`, `--max-index-bytes`, `--evict-on-budget`).
 * **Hybrid search modes & provenance:** Added `SearchMode` (`hybrid`, `local_first`, `local_only`, `external_only`) configurable via `settings.toml`, HTTP `mode=`, and MCP `search.mode`, with `local_first` automatic external fallback, configurable `local_index_weight` / `wikipedia_index_weight`, zero-network `local_only` guardrails (including `/readyz` alignment), atomic snapshot `Searcher::reload_local_indexes()`, local index timings, canonical URL/Wikipedia deduplication, and `source_family` (`local` / `hybrid` / `external`) provenance.
 
@@ -320,8 +320,8 @@
 
 * **Extraction:** Excluded `<pre>`, `<table>`, and `<math>` elements marked as hidden, skipped hidden inline elements inside `<pre>`, and ignored `<article>` / `<main>` containers nested inside hidden or boilerplate sections. ([#154](https://github.com/RustXNG/RustXNG/issues/154))
 * **Search and research:** Reused a no-redirect HTTP client with a 16 MiB body cap for embeddings and scored single local-index hits during semantic re-ranking. Executed `/research` sub-queries concurrently, localized fallback query suffixes for Japanese and Korean, and recorded `llm_used` only when an LLM request succeeded.
-* **Local index and container:** Added Korean Hangul and extended CJK codepoint ranges to local-index bigram and mixed-script search. Shipped `rustxng-index`, `rustxng-wikidump`, and `ca-certificates` in `Dockerfile`.
-* **Documentation:** Updated container image references to `ghcr.io/rustxng/rustxng:latest`, updated the `standard` profile count to 35, and synchronized Japanese and Korean README coverage of `/mcp`, `scrape_page`, `/scrape`, `/crawl`, `/map`, `/extract`, and `--check-engines`.
+* **Local index and container:** Added Korean Hangul and extended CJK codepoint ranges to local-index bigram and mixed-script search. Shipped `searbxng-index`, `searbxng-wikidump`, and `ca-certificates` in `Dockerfile`.
+* **Documentation:** Updated container image references to `ghcr.io/kodaZD/searbxng:latest`, updated the `standard` profile count to 35, and synchronized Japanese and Korean README coverage of `/mcp`, `scrape_page`, `/scrape`, `/crawl`, `/map`, `/extract`, and `--check-engines`.
 
 ### Security
 
@@ -342,7 +342,7 @@
 * **Retrieval and observability:** Passed original markup to `/extract` and `/map`, honored declared character encodings, reported engine health from startup, detected Korean queries from Hangul, and isolated engine panics as individual failures. Preserved autocomplete provider order, localized scientific notation, and included `raw_content_status` and `raw_content_error` in HTTP JSON. ([#163](https://github.com/RustXNG/RustXNG/pull/163), [#165](https://github.com/RustXNG/RustXNG/pull/165), [#139](https://github.com/RustXNG/RustXNG/pull/139), [#140](https://github.com/RustXNG/RustXNG/pull/140), [#144](https://github.com/RustXNG/RustXNG/pull/144))
 * **Result merging:** Preserved source provenance and matching engine/position pairs, corrected host comparisons, and kept all fields of the winning representative together. ([#164](https://github.com/RustXNG/RustXNG/pull/164), [#167](https://github.com/RustXNG/RustXNG/pull/167))
 * **Network and research:** Refetched when cache revalidation redirected to a different resource, and fell back to the original question when a research planner returned invalid or empty queries. ([#145](https://github.com/RustXNG/RustXNG/pull/145), [#146](https://github.com/RustXNG/RustXNG/pull/146))
-* **Release audit:** Prevented `rustxng-index --prune-missing` from deleting documents after an incomplete crawl and made `--dry-run` read-only. Declared the MCP `scrape_page` output schema and documented `/stats/errors` in OpenAPI.
+* **Release audit:** Prevented `searbxng-index --prune-missing` from deleting documents after an incomplete crawl and made `--dry-run` read-only. Declared the MCP `scrape_page` output schema and documented `/stats/errors` in OpenAPI.
 
 ### Security
 
@@ -435,9 +435,9 @@
 * add DeepSeek search and fetch backends ([#97](https://github.com/RustXNG/RustXNG/issues/97)) ([57b3cc0](https://github.com/RustXNG/RustXNG/commit/57b3cc01ce3b43e479138a5140acc2e302db146f))
 * read PDF and JavaScript page content ([#91](https://github.com/RustXNG/RustXNG/issues/91)) ([92c1857](https://github.com/RustXNG/RustXNG/commit/92c1857e047d8ed00f0439c3344d5aba06c4918d))
 * switchable standard/full/clean profiles, own crawl and faster merge ([#96](https://github.com/RustXNG/RustXNG/issues/96)) ([05b161f](https://github.com/RustXNG/RustXNG/commit/05b161f690129b8a881921ab255c4dc9fe98c0a7))
-  * `--profile standard|full|clean`（環境変数 `RUSTXNG_PROFILE`）で検索先の構成を切り替える。既定は通常版（standard）。フル版は規約で自動取得を禁止・未確認の検索先を含むため、自分専用のインスタンスで各提供元の規約を確認して使う
+  * `--profile standard|full|clean`（環境変数 `SEARBXNG_PROFILE`）で検索先の構成を切り替える。既定は通常版（standard）。フル版は規約で自動取得を禁止・未確認の検索先を含むため、自分専用のインスタンスで各提供元の規約を確認して使う
   * Wikidata から公式サイト・リポジトリ・arXiv を補う、名指しされた専門エンジン（arxiv・npm など）を呼ぶ、質問の言語に合うページを上げる、自前索引の検索をエンジンと並行に
-  * 自前クローラー（サイトマップのホスト別上限、`--within-seed-path`、`--skip-indexed`）と Wikipedia ダンプの索引（`rustxng-wikidump`）
+  * 自前クローラー（サイトマップのホスト別上限、`--within-seed-path`、`--skip-indexed`）と Wikipedia ダンプの索引（`searbxng-wikidump`）
   * Grokipedia、CAPTCHA・アクセス拒否を返す検索先、常に失敗する検索先を既定無効に。Wikimedia の姉妹プロジェクトを一般検索から外す（bang では使える）
   * 比較: `docs/COMPARISON-2026-11-04.md`
 
@@ -517,7 +517,7 @@
 
 ### Added
 
-- **Docker イメージを GHCR へ公開**（`.github/workflows/docker.yml`）— タグ push で `ghcr.io/rustxng/rustxng:<version>` と `:latest` を発行。公開後にコンテナを起動して `/healthz` を確認するスモークテスト付き
+- **Docker イメージを GHCR へ公開**（`.github/workflows/docker.yml`）— タグ push で `ghcr.io/kodaZD/searbxng:<version>` と `:latest` を発行。公開後にコンテナを起動して `/healthz` を確認するスモークテスト付き
 - **英語 README を主に**（`README.md`）、日本語は `README.ja.md` へ。相互リンクを更新
 - **導入方法を4通り明記**: ビルド済みバイナリ / `cargo install` / Docker / ソースから
 - **リポジトリの説明とトピックを AI 向けに更新**（ai-agents / grounding / llm / mcp / rag / self-hosted を追加）
@@ -635,7 +635,7 @@
 
 - **nightly ベンチマーク CI**（`.github/workflows/nightly-bench.yml`）— 毎日 100 問を回し、結果を artifact とジョブサマリに残す。`tools/check_bench.py` が下限（hit@1 50・失敗 0）を割ったら失敗させる。マシン差で数問は振れるため、回帰の検知ではなく**破損の検知**に絞った設計
 - **エンジンの自動休止** — 結果を返さないまま成功し続けたエンジンを一定時間スキップする（`empty_result_limit` 既定 8 回 / `empty_result_cooldown` 既定 300 秒）。ブロックされて空の応答を返すエンジンが毎回タイムアウト分を消費するのを防ぐ。1 件でも返せば即復帰
-- **sitemap 対応** — `rustxng-index crawl --sitemaps` で robots.txt の `Sitemap:` を辿る。sitemap index の再帰と、平文の `sitemap.txt` の両方に対応。リンク辿りより網羅的
+- **sitemap 対応** — `searbxng-index crawl --sitemaps` で robots.txt の `Sitemap:` を辿る。sitemap index の再帰と、平文の `sitemap.txt` の両方に対応。リンク辿りより網羅的
 - README にエンジン自動管理・プロキシ・サイドカー用途の節
 
 ### Changed
@@ -653,8 +653,8 @@ rdsh が起動するサイドカーが残り続ける問題に対応しました
 
 ### Added
 
-- **アイドル終了** — `server.idle_timeout`（秒、既定 0 = 無効）または環境変数 `RUSTXNG_IDLE_TIMEOUT`。指定秒数リクエストが無ければ正常終了します。rdsh は `search-web` のたびに RustXNG をサイドカーとして起動するため、終了しないプロセスが溜まることがありました
-- 実機で確認: `RUSTXNG_IDLE_TIMEOUT=8` で起動し、リクエスト後に 8 秒待つと `idle timeout reached, shutting down` を出して終了
+- **アイドル終了** — `server.idle_timeout`（秒、既定 0 = 無効）または環境変数 `SEARBXNG_IDLE_TIMEOUT`。指定秒数リクエストが無ければ正常終了します。rdsh は `search-web` のたびに searBxng をサイドカーとして起動するため、終了しないプロセスが溜まることがありました
+- 実機で確認: `SEARBXNG_IDLE_TIMEOUT=8` で起動し、リクエスト後に 8 秒待つと `idle timeout reached, shutting down` を出して終了
 
 ### Docs
 
@@ -679,7 +679,7 @@ rdsh が起動するサイドカーが残り続ける問題に対応しました
 
 ### Added
 
-- **docs/RDSH.md** — rdsh から使う手順。既定ポート 8888 が rdsh の探索先と一致するため追加設定は不要。`rdsh search-web --engine rustxng --json` が実際に解釈できることを確認
+- **docs/RDSH.md** — rdsh から使う手順。既定ポート 8888 が rdsh の探索先と一致するため追加設定は不要。`rdsh search-web --engine searbxng --json` が実際に解釈できることを確認
 - README に自前インデックスと rdsh 連携を追記
 
 ### Removed
@@ -757,7 +757,7 @@ rdsh が起動するサイドカーが残り続ける問題に対応しました
 
 ### Added
 
-- **`rustxng-index` バイナリ** — クロール・検索・統計の 3 コマンド
+- **`searbxng-index` バイナリ** — クロール・検索・統計の 3 コマンド
   - `crawl`: robots.txt の Disallow を尊重し、同一ホストのみ辿り、間隔を空けて取得。50 ページごとにコミット
   - `search`: インデックスを直接引いてスコアと URL を表示
   - `stats`: ドキュメント数
@@ -883,7 +883,7 @@ rdsh が起動するサイドカーが残り続ける問題に対応しました
 
 | 構成 | hit@1 | hit@5 | MRR | 料金 |
 | --- | ---: | ---: | ---: | ---: |
-| **RustXNG（無料・API キーなし）** | **81〜84** | **93** | **0.870〜0.889** | **$0** |
+| **searBxng（無料・API キーなし）** | **81〜84** | **93** | **0.870〜0.889** | **$0** |
 | Exa | 77 | 91 | 0.840 | 有料 |
 | Tavily | 34 | 79 | 0.514 | $8/1k |
 
@@ -923,7 +923,7 @@ Yahoo! JAPAN 導入後の重み再探索と、その記録を追加しました�
 
 | 構成 | hit@1 | hit@5 | MRR | 料金 |
 | --- | ---: | ---: | ---: | ---: |
-| **RustXNG（Yahoo! JAPAN 込み・無料）** | **75〜77** | 86〜88 | 0.820〜0.824 | **$0** |
+| **searBxng（Yahoo! JAPAN 込み・無料）** | **75〜77** | 86〜88 | 0.820〜0.824 | **$0** |
 | Exa | 76 | **90** | **0.828** | 有料 |
 | Tavily | 34 | 79 | 0.514 | $8/1k |
 
@@ -990,8 +990,8 @@ Exa を API なしで超えるべく 4 つの手段を実装・測定しまし�
 | 構成 | hit@1 | hit@5 | MRR |
 | --- | ---: | ---: | ---: |
 | Exa 単体（API 直） | 74 | **88** | **0.808** |
-| **RustXNG + exaapi** | **75** | 85 | 0.799 |
-| RustXNG 単体（4 回平均） | 62 | 79 | 0.710 |
+| **searBxng + exaapi** | **75** | 85 | 0.799 |
+| searBxng 単体（4 回平均） | 62 | 79 | 0.710 |
 
 商用 API を 1 エンジンとして統合すると **hit@1 で Exa 単体を上回ります**（75 対 74）。hit@5・MRR は僅差で Exa が上で、全体ではほぼ同等です。
 
@@ -1061,9 +1061,9 @@ Exa を API なしで超えるべく 4 つの手段を実装・測定しまし�
 
 | | hit@1 | hit@5 | MRR |
 | --- | ---: | ---: | ---: |
-| **RustXNG（0.10.0）** | **17/20** | 18/20 | **0.870** |
+| **searBxng（0.10.0）** | **17/20** | 18/20 | **0.870** |
 | Exa | 16/20 | 19/20 | 0.867 |
-| RustXNG（0.8.0） | 14/20 | 16/20 | 0.750 |
+| searBxng（0.8.0） | 14/20 | 16/20 | 0.750 |
 | Tavily | 4/20 | 13/20 | 0.394 |
 
 - hit@1 と MRR で Exa を上回る（差は 1 問でノイズ範囲）。hit@5 は 1 問差で Exa が上
@@ -1091,7 +1091,7 @@ Exa を API なしで超えるべく 4 つの手段を実装・測定しまし�
 
 - 関連度単独 → 埋め込み追加で hit@5 が 18 → 19（Exa と同率）
 - 埋め込みは関連ページ 0.906 vs 雑ブログ 0.585 を明確に判別（`tools/embed_server.py` 検証）
-- **正直な到達点**: 良い時間帯で RustXNG MRR ~0.84 / Exa 0.867 とほぼ同等（hit@5 同率 19）。差は Exa の「権威/正規ページ」知識（ミラーサイト vs 公式ドキュメント）。埋め込みはこれを詰める基盤
+- **正直な到達点**: 良い時間帯で searBxng MRR ~0.84 / Exa 0.867 とほぼ同等（hit@5 同率 19）。差は Exa の「権威/正規ページ」知識（ミラーサイト vs 公式ドキュメント）。埋め込みはこれを詰める基盤
 
 ### Known limits
 
@@ -1114,8 +1114,8 @@ Exa（意味検索の商用 API）に対抗する関連度ランキングを追�
 | | hit@1 | hit@5 | MRR |
 | --- | ---: | ---: | ---: |
 | Exa | 16/20 | 19/20 | 0.867 |
-| **RustXNG（関連度 4.0）** | 15/20 | **19/20（同率）** | 0.838 |
-| RustXNG（従来） | 14/20 | 16/20 | 0.750 |
+| **searBxng（関連度 4.0）** | 15/20 | **19/20（同率）** | 0.838 |
+| searBxng（従来） | 14/20 | 16/20 | 0.750 |
 | Tavily | 4/20 | 13/20 | 0.394 |
 
 ### Tests
@@ -1150,9 +1150,9 @@ Exa（意味検索の商用 API）に対抗する関連度ランキングを追�
 
 ### Added
 
-- **3 者直接比較**（`docs/BENCHMARK.md`）— 同じ 20 問・同じ gold URL で RustXNG / SearXNG / Tavily を測定
-  - URL 中率: RustXNG MRR 0.750 / SearXNG 0.650 / Tavily 0.415（RustXNG が Tavily の 1.8 倍）
-  - 内容: RustXNG raw 付 4,158 字 vs Tavily 1,248 字（gold 記述度 1.000 で同等）
+- **3 者直接比較**（`docs/BENCHMARK.md`）— 同じ 20 問・同じ gold URL で searBxng / SearXNG / Tavily を測定
+  - URL 中率: searBxng MRR 0.750 / SearXNG 0.650 / Tavily 0.415（searBxng が Tavily の 1.8 倍）
+  - 内容: searBxng raw 付 4,158 字 vs Tavily 1,248 字（gold 記述度 1.000 で同等）
 - **Ollama Web Search の状況を記録** — API キー認証は成功するが、このアカウントは利用クレジット無しで HTTP 402。クレジット追加で 4 者比較に拡張可能（`tools/collect_commercial.py` 対応済み）
 
 ### ツール
@@ -1177,7 +1177,7 @@ Tavily を全次元で上回る推奨設定を既定に組み込んだリリー�
 
 ### 実測（20 問ベンチ・Tavily 比較）
 
-| 次元 | RustXNG（推奨） | Tavily |
+| 次元 | searBxng（推奨） | Tavily |
 | --- | --- | --- |
 | URL 品質 MRR | **0.837** | 0.415 |
 | 内容 / 件（raw 付） | **4,001 字** | 1,248 字 |
@@ -1196,9 +1196,9 @@ Tavily を全次元で上回る推奨設定を既定に組み込んだリリー�
 
 ### 実測
 
-- RustXNG parallel（既定）: hit@1 80%、hit@5 85%、MRR@10 0.837、中央値 929 ms、応答 7.6 KB
+- searBxng parallel（既定）: hit@1 80%、hit@5 85%、MRR@10 0.837、中央値 929 ms、応答 7.6 KB
 - SearXNG 1.4.2: hit@1 60%、hit@5 85%、MRR@10 0.707、中央値 1,321 ms、応答 34.9 KB
-- RustXNG staged: hit@5 70%、MRR 0.574、2,004 ms（品質よりコールドスタートの待ち時間を優先する戦略）
+- searBxng staged: hit@5 70%、MRR 0.574、2,004 ms（品質よりコールドスタートの待ち時間を優先する戦略）
 
 測定環境では上位エンジンの多くが IP ブロックされていたため、品質は下限値です。
 
@@ -1241,8 +1241,8 @@ Tavily を全次元で上回る推奨設定を既定に組み込んだリリー�
 
 - ビルド済みバイナリの配布: Linux（glibc / 静的 musl）、macOS（arm64 / x86_64）、
   Windows（x86_64）をタグ push で自動ビルドし、`.sha256` とともに Release に添付
-  （`.github/workflows/release.yml`）。資産名は `rustxng-<tag>-<target>` で、
-  rustdsh の `rdsh rustxng install` がこの名前で選ぶ
+  （`.github/workflows/release.yml`）。資産名は `searbxng-<tag>-<target>` で、
+  rustdsh の `rdsh searbxng install` がこの名前で選ぶ
 - CI を Linux・macOS・Windows の matrix に拡張し、clippy `-D warnings`、
   `--no-default-features` ビルド、Docker イメージの `/healthz` 起動確認を追加
 

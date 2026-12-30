@@ -15,11 +15,11 @@ use http_body_util::BodyExt;
 use tempfile::TempDir;
 use tower::ServiceExt;
 
-use rustxng::aggregator::Searcher;
-use rustxng::settings::{EngineConfig, Settings};
-use rustxng::web::{AppState, router_with_body_read_timeout};
+use searbxng::aggregator::Searcher;
+use searbxng::settings::{EngineConfig, Settings};
+use searbxng::web::{AppState, router_with_body_read_timeout};
 
-const BIN: &str = env!("CARGO_BIN_EXE_rustxng-index");
+const BIN: &str = env!("CARGO_BIN_EXE_searbxng-index");
 const MWMBL_RESPONSE: &str = r#"[
   {
     "url": "https://example.com/rust",
@@ -247,7 +247,7 @@ async fn template_fields_render_request_overrides_without_cookie_injection() {
     assert!(body.contains("var remoteEnabled = false"));
 }
 
-/// A `rustxng` process that is killed when the test ends.
+/// A `searbxng` process that is killed when the test ends.
 struct Server {
     process: std::process::Child,
     address: SocketAddr,
@@ -275,11 +275,11 @@ impl Server {
              [mcp]\nhttp = true\n",
         )
         .unwrap();
-        let mut process = Command::new(env!("CARGO_BIN_EXE_rustxng"))
+        let mut process = Command::new(env!("CARGO_BIN_EXE_searbxng"))
             .args(["--port", "0", "--config"])
             .arg(&settings)
             .env("RUST_LOG", "info")
-            .env("RUSTXNG_IDLE_TIMEOUT", idle_timeout.to_string())
+            .env("SEARBXNG_IDLE_TIMEOUT", idle_timeout.to_string())
             .stderr(std::process::Stdio::piped())
             .spawn()
             .unwrap();
@@ -396,9 +396,9 @@ fn loopback_clients_are_exempt_from_the_connection_cap() {
 
 fn rust_index() -> TempDir {
     let directory = tempfile::tempdir().unwrap();
-    let index = rustxng::localindex::LocalIndex::open_for_write(directory.path()).unwrap();
+    let index = searbxng::localindex::LocalIndex::open_for_write(directory.path()).unwrap();
     index
-        .add(&rustxng::localindex::Page {
+        .add(&searbxng::localindex::Page {
             url: "https://docs.example/rust",
             title: "Rust",
             body: "Notes on rust.",
@@ -434,7 +434,7 @@ fn run(args: &[&str]) -> Output {
     Command::new(BIN)
         .args(args)
         .output()
-        .expect("rustxng-index must run")
+        .expect("searbxng-index must run")
 }
 
 fn ok(args: &[&str]) -> String {
@@ -464,7 +464,7 @@ fn search(index: &Path, query: &str) -> String {
 }
 
 #[test]
-fn rustxng_index_lifecycle_survives_the_full_mutation_sequence() {
+fn searbxng_index_lifecycle_survives_the_full_mutation_sequence() {
     let dir = TempDir::new().unwrap();
     let index = dir.path().join("index");
     let backup = dir.path().join("backup");

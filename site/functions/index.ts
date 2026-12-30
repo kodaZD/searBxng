@@ -3,7 +3,7 @@ interface PagesContext {
   next: () => Promise<Response>;
 }
 
-const LANG_COOKIE = 'rustxng_lang';
+const LANG_COOKIE = 'searbxng_lang';
 const BOT_RE =
   /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|twitterbot|discordbot|slackbot|linkedinbot|whatsapp|telegrambot|applebot/i;
 

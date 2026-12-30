@@ -203,7 +203,7 @@ fn bench_dot_suite(label: &str, count: usize, dim: usize, rounds: usize) {
     let mut times: [Vec<f64>; 5] = std::array::from_fn(|_| Vec::with_capacity(rounds));
     let names = [
         "Rust scalar (8-lane)",
-        "Rust AVX2 (rustxng)",
+        "Rust AVX2 (searbxng)",
         "Rust AVX2+FMA (4x8)",
         "C11 AVX2+FMA (4x8)",
         "ASM x86_64 AVX2+FMA",

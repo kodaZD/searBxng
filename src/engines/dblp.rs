@@ -29,7 +29,7 @@ const PAGE_SIZE: u32 = 10;
 /// The API serves only the first 10_000 hits (`f` must stay below this).
 const MAX_FIRST_HIT: u32 = 10_000;
 /// Self-identification raises the anonymous quota to 2 req/s with no daily cap.
-const APP: &str = concat!("rustxng_", env!("CARGO_PKG_VERSION"));
+const APP: &str = concat!("searbxng_", env!("CARGO_PKG_VERSION"));
 
 /// DBLP Publication Search API.
 pub struct Dblp {
@@ -183,7 +183,7 @@ mod tests {
             "format=json",
             "h=10",
             "f=0&",
-            "app=rustxng_",
+            "app=searbxng_",
         ] {
             assert!(
                 request.url.contains(part),

@@ -211,7 +211,7 @@ class StreamingClientTests(unittest.TestCase):
 
     def test_python_separates_json_from_event_streams(self) -> None:
         module = exec_module(PYTHON_CLIENT, "streaming_client")
-        client = module.RustxngClient(self.fake.url)
+        client = module.SearBxngClient(self.fake.url)
         for report in (client.get_research(q="q"), client.post_research({"question": "q"})):
             self.assertIsInstance(report, module.ResearchReport)
             self.assertEqual(report.question, "q")
@@ -244,8 +244,8 @@ class StreamingClientTests(unittest.TestCase):
         if node is None:
             self.skipTest("node is not available")
         script = """
-import { RustxngClient } from "./client.ts";
-const client = new RustxngClient({ baseUrl: process.argv[2] });
+import { SearBxngClient } from "./client.ts";
+const client = new SearBxngClient({ baseUrl: process.argv[2] });
 const collect = async (events) => { const all = []; for await (const e of events) all.push(e); return all; };
 const refused = await client.postResearch({ question: "q", stream: true }).catch((e) => e.message);
 console.log(JSON.stringify({
@@ -290,11 +290,11 @@ class PythonClientTests(unittest.TestCase):
         classes = {node.name for node in tree.body if isinstance(node, ast.ClassDef)}
         for name in SCHEMAS:
             self.assertIn(name, classes)
-        self.assertIn("RustxngClient", classes)
+        self.assertIn("SearBxngClient", classes)
         methods = {
             member.name
             for node in ast.walk(tree)
-            if isinstance(node, ast.ClassDef) and node.name == "RustxngClient"
+            if isinstance(node, ast.ClassDef) and node.name == "SearBxngClient"
             for member in node.body
             if isinstance(member, ast.FunctionDef)
         }
@@ -328,7 +328,7 @@ class PythonClientTests(unittest.TestCase):
         self.assertIsInstance(report.results[0], module.SearchResult)
         self.assertIsInstance(report.results[0].score_breakdown, module.ScoreBreakdown)
         self.assertIsInstance(report.suspended_engines[0], module.SuspendedEngine)
-        snapshots = module.RustxngClient().get_stats_errors
+        snapshots = module.SearBxngClient().get_stats_errors
         self.assertTrue(snapshots.__doc__ is None or callable(snapshots))
 
     def test_http_contract_is_respected(self) -> None:
@@ -343,7 +343,7 @@ class PythonClientTests(unittest.TestCase):
         self.assertIn("accepted=[503]", PYTHON_CLIENT)
         # /mcp header parameters travel as HTTP headers, never query strings.
         module = exec_module(PYTHON_CLIENT, "header_client")
-        client = module.RustxngClient("http://127.0.0.1:29483")
+        client = module.SearBxngClient("http://127.0.0.1:29483")
         request = client._prepare(
             "POST",
             "/mcp",
@@ -415,9 +415,9 @@ class TypeScriptClientTests(unittest.TestCase):
     def test_built_in_type_names_are_never_shadowed(self) -> None:
         # `interface Record` would break every `Record<string, ...>` in the
         # file, so the component name is reserved instead.
-        self.assertIn("export interface RustxngRecord ", TYPESCRIPT_CLIENT)
+        self.assertIn("export interface SearBxngRecord ", TYPESCRIPT_CLIENT)
         self.assertNotIn("export interface Record ", TYPESCRIPT_CLIENT)
-        self.assertIn("records?: Array<RustxngRecord>", TYPESCRIPT_CLIENT)
+        self.assertIn("records?: Array<SearBxngRecord>", TYPESCRIPT_CLIENT)
 
     def test_client_exposes_one_method_per_operation(self) -> None:
         for item in generate_clients.operations(SPEC):
@@ -454,7 +454,7 @@ class TypeScriptClientTests(unittest.TestCase):
 
     def test_hostile_spec_is_sanitized(self) -> None:
         # Reserved names, dash/digit-leading fields and `*/` in doc comments.
-        self.assertIn("export interface RustxngRecord {", HOSTILE_TYPESCRIPT)
+        self.assertIn("export interface SearBxngRecord {", HOSTILE_TYPESCRIPT)
         self.assertIn("* /", HOSTILE_TYPESCRIPT)
         self.assertIn('"x-rate-limit"?: number;', HOSTILE_TYPESCRIPT)
         self.assertIn('"123search": string;', HOSTILE_TYPESCRIPT)
@@ -497,8 +497,8 @@ class SchemaMappingTests(unittest.TestCase):
         )
 
     def test_reserved_type_names_get_a_prefix(self) -> None:
-        self.assertEqual(generate_clients.typescript_type_name("Record"), "RustxngRecord")
-        self.assertEqual(generate_clients.typescript_type_name("Error"), "RustxngError")
+        self.assertEqual(generate_clients.typescript_type_name("Record"), "SearBxngRecord")
+        self.assertEqual(generate_clients.typescript_type_name("Error"), "SearBxngError")
         self.assertEqual(generate_clients.typescript_type_name("ScrapeResult"), "ScrapeResult")
 
     def test_python_identifiers_are_sanitized(self) -> None:
@@ -550,7 +550,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_out_writes_the_client(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / "nested" / "rustxng.py"
+            target = Path(directory) / "nested" / "searbxng.py"
             code, out, err = self.run_cli(
                 ["--spec", str(SPEC_PATH), "--lang", "python", "--out", str(target)]
             )

@@ -1,4 +1,4 @@
-#include "rxng_native.h"
+#include "sbxng_native.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -66,7 +66,7 @@ uint64_t c_url_hash64(const uint8_t *data, size_t len) {
     return mul_mix(a, b);
 }
 
-void rxng_ascii_lower(const uint8_t *src, uint8_t *dst, size_t len) {
+void sbxng_ascii_lower(const uint8_t *src, uint8_t *dst, size_t len) {
 #if defined(__x86_64__) && defined(__linux__)
     if (c_cpu_has_avx2_fma()) {
         asm_ascii_lower(src, dst, len);
@@ -99,7 +99,7 @@ static size_t collapse_ws_scalar(const uint8_t *src, size_t len, uint8_t *dst) {
     return out;
 }
 
-size_t rxng_collapse_ws(const uint8_t *src, size_t len, uint8_t *dst) {
+size_t sbxng_collapse_ws(const uint8_t *src, size_t len, uint8_t *dst) {
 #if defined(__x86_64__) && defined(__linux__)
     if (c_cpu_has_avx2_fma()) {
         return asm_collapse_ws(src, len, dst);
@@ -121,7 +121,7 @@ static size_t html_scan_structural_scalar(const uint8_t *buf, size_t len, size_t
     return len;
 }
 
-size_t rxng_html_scan_structural(const uint8_t *buf, size_t len, size_t pos) {
+size_t sbxng_html_scan_structural(const uint8_t *buf, size_t len, size_t pos) {
 #if defined(__x86_64__) && defined(__linux__)
     if (c_cpu_has_avx2_fma()) {
         return asm_html_scan_structural(buf, len, pos);
@@ -158,7 +158,7 @@ static ptrdiff_t memmem_ci_scalar(const uint8_t *hay, size_t hay_len,
     return -1;
 }
 
-ptrdiff_t rxng_memmem_ci(const uint8_t *hay, size_t hay_len,
+ptrdiff_t sbxng_memmem_ci(const uint8_t *hay, size_t hay_len,
                          const uint8_t *needle_lower, size_t needle_len) {
 #if defined(__x86_64__) && defined(__linux__)
     if (c_cpu_has_avx2_fma()) {
@@ -168,7 +168,7 @@ ptrdiff_t rxng_memmem_ci(const uint8_t *hay, size_t hay_len,
     return memmem_ci_scalar(hay, hay_len, needle_lower, needle_len);
 }
 
-uint64_t rxng_url_hash64(const uint8_t *data, size_t len) {
+uint64_t sbxng_url_hash64(const uint8_t *data, size_t len) {
 #if defined(__x86_64__) && defined(__linux__)
     return asm_url_hash64(data, len);
 #else
@@ -176,16 +176,16 @@ uint64_t rxng_url_hash64(const uint8_t *data, size_t len) {
 #endif
 }
 
-uint64_t rxng_hash64_fast(const uint8_t *data, size_t len) {
+uint64_t sbxng_hash64_fast(const uint8_t *data, size_t len) {
 #if defined(__x86_64__) && defined(__linux__)
     if (c_cpu_has_sse42_popcnt()) {
         return asm_crc32c_hash64(data, len);
     }
 #endif
-    return rxng_url_hash64(data, len);
+    return sbxng_url_hash64(data, len);
 }
 
-uint32_t rxng_simhash_hamming_256(const uint64_t a[4], const uint64_t b[4]) {
+uint32_t sbxng_simhash_hamming_256(const uint64_t a[4], const uint64_t b[4]) {
 #if defined(__x86_64__) && defined(__linux__)
     if (c_cpu_has_sse42_popcnt()) {
         return asm_simhash_hamming_256(a, b);
@@ -198,7 +198,7 @@ uint32_t rxng_simhash_hamming_256(const uint64_t a[4], const uint64_t b[4]) {
     return dist;
 }
 
-double rxng_jaccard_u64(const uint64_t *a, size_t a_len,
+double sbxng_jaccard_u64(const uint64_t *a, size_t a_len,
                        const uint64_t *b, size_t b_len) {
     size_t i = 0;
     size_t j = 0;
@@ -244,7 +244,7 @@ double rxng_jaccard_u64(const uint64_t *a, size_t a_len,
     return (double)inter / (double)uni;
 }
 
-uint32_t rxng_term_hits_mask(const uint8_t *hay, size_t hay_len,
+uint32_t sbxng_term_hits_mask(const uint8_t *hay, size_t hay_len,
                              const uint8_t *const *needles_lower,
                              const size_t *needle_lens, size_t count) {
     if (count > 32) {
@@ -257,7 +257,7 @@ uint32_t rxng_term_hits_mask(const uint8_t *hay, size_t hay_len,
         if (!needle || needle_len == 0 || !hay) {
             continue;
         }
-        if (rxng_memmem_ci(hay, hay_len, needle, needle_len) >= 0) {
+        if (sbxng_memmem_ci(hay, hay_len, needle, needle_len) >= 0) {
             mask |= 1u << i;
         }
     }
@@ -424,7 +424,7 @@ static size_t decode_entity_at(const uint8_t *s, size_t len, uint32_t *out_cp) {
     return 0;
 }
 
-size_t rxng_decode_entities(const uint8_t *src, size_t len, uint8_t *dst, size_t dst_cap) {
+size_t sbxng_decode_entities(const uint8_t *src, size_t len, uint8_t *dst, size_t dst_cap) {
     if (!dst || dst_cap == 0 || !src || len == 0) {
         return 0;
     }
@@ -625,14 +625,14 @@ static size_t skip_raw_element(const uint8_t *src, size_t len, size_t from,
     return len;
 }
 
-size_t rxng_html_to_text(const uint8_t *src, size_t len, uint8_t *dst, size_t dst_cap) {
+size_t sbxng_html_to_text(const uint8_t *src, size_t len, uint8_t *dst, size_t dst_cap) {
     if (!dst || dst_cap == 0 || !src || len == 0) {
         return 0;
     }
     TextSink sink = {dst, dst_cap, 0, 0, 0};
     size_t i = 0;
     while (i < len && !sink.full) {
-        size_t next = rxng_html_scan_structural(src, len, i);
+        size_t next = sbxng_html_scan_structural(src, len, i);
         if (next > i) {
             for (size_t k = i; k < next && !sink.full; ++k) {
                 sink_append_text_byte(&sink, src[k]);
@@ -1223,7 +1223,7 @@ static int host_is_unsafe(const char *url, size_t host_start, size_t host_len) {
     return 0;
 }
 
-int rxng_is_safe_url(const char *url, size_t len) {
+int sbxng_is_safe_url(const char *url, size_t len) {
     if (!url || len == 0) {
         return 0;
     }
@@ -1620,7 +1620,7 @@ static int copy_trim(const char *src, size_t len, size_t *out_s, size_t *out_e) 
     return e > s;
 }
 
-int rxng_url_normalize(const char *raw, size_t raw_len,
+int sbxng_url_normalize(const char *raw, size_t raw_len,
                        char *out_url, size_t url_cap, size_t *out_url_len,
                        char *out_dedup, size_t dedup_cap, size_t *out_dedup_len,
                        char *out_domain, size_t domain_cap, size_t *out_domain_len,
@@ -1793,7 +1793,7 @@ int rxng_url_normalize(const char *raw, size_t raw_len,
         pos += qlen_clean;
     }
     size_t url_len = pos;
-    if (!rxng_is_safe_url(tmp, url_len)) {
+    if (!sbxng_is_safe_url(tmp, url_len)) {
         return 0;
     }
 
@@ -1847,7 +1847,7 @@ int rxng_url_normalize(const char *raw, size_t raw_len,
         out_dedup[dedup_len] = '\0';
     }
     *out_dedup_len = dedup_len;
-    *out_hash = rxng_url_hash64((const uint8_t *)out_dedup, dedup_len);
+    *out_hash = sbxng_url_hash64((const uint8_t *)out_dedup, dedup_len);
     return 1;
 }
 
@@ -2610,7 +2610,7 @@ static int parse_date_prefix(const char *s, size_t len, int64_t now_sec, DateMat
     return 0;
 }
 
-int rxng_date_normalize(const char *raw, size_t len, int64_t now_sec,
+int sbxng_date_normalize(const char *raw, size_t len, int64_t now_sec,
                         char out_iso[32], size_t *out_iso_len) {
     if (!raw || !out_iso || !out_iso_len) {
         return 0;
@@ -2655,7 +2655,7 @@ int rxng_date_normalize(const char *raw, size_t len, int64_t now_sec,
     return 1;
 }
 
-int rxng_date_take_leading(const char *snippet, size_t len, int64_t now_sec,
+int sbxng_date_take_leading(const char *snippet, size_t len, int64_t now_sec,
                            char out_iso[16], size_t *out_rest_offset) {
     if (!snippet || !out_iso || !out_rest_offset) {
         return 0;
@@ -2710,7 +2710,7 @@ int rxng_date_take_leading(const char *snippet, size_t len, int64_t now_sec,
     return 1;
 }
 
-int rxng_date_from_url(const char *url, size_t len, char out_iso[16]) {
+int sbxng_date_from_url(const char *url, size_t len, char out_iso[16]) {
     if (!url || !out_iso || len == 0) {
         return 0;
     }

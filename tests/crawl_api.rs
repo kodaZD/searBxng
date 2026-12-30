@@ -11,10 +11,10 @@ use axum::routing::get as axum_get;
 use http_body_util::BodyExt;
 use tower::ServiceExt;
 
-use rustxng::aggregator::Searcher;
-use rustxng::fetch::PageReader;
-use rustxng::settings::Settings;
-use rustxng::web::{AppState, router};
+use searbxng::aggregator::Searcher;
+use searbxng::fetch::PageReader;
+use searbxng::settings::Settings;
+use searbxng::web::{AppState, router};
 
 /// `(path, head, body)` of the fixture site. Link targets exercise the
 /// frontier rules: deduplication, a foreign origin, a `rel`-forbidden link,

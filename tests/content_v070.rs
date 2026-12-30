@@ -7,17 +7,17 @@ use std::time::{Duration, Instant};
 use axum::body::Body;
 use axum::http::{HeaderMap, Response, Uri, header};
 use axum::{Router, routing::get};
-use rustxng::budget::{Tokenizer, count_tokens};
-use rustxng::content::{ChunkKind, chunk_markdown, render_document};
-use rustxng::fetch::cache::{PageCache, ServedPage, ServedPageBody};
-use rustxng::fetch::pdf::extract_document;
-use rustxng::fetch::{PageReader, is_fetchable};
-use rustxng::settings::Outgoing;
+use searbxng::budget::{Tokenizer, count_tokens};
+use searbxng::content::{ChunkKind, chunk_markdown, render_document};
+use searbxng::fetch::cache::{PageCache, ServedPage, ServedPageBody};
+use searbxng::fetch::pdf::extract_document;
+use searbxng::fetch::{PageReader, is_fetchable};
+use searbxng::settings::Outgoing;
 use scraper::Html;
 use tokio::sync::Semaphore;
 
 fn markdown_of(html: &str) -> String {
-    rustxng::content::main_markdown(&Html::parse_document(html), None, usize::MAX)
+    searbxng::content::main_markdown(&Html::parse_document(html), None, usize::MAX)
 }
 
 #[test]
@@ -33,7 +33,7 @@ fn readability_fallback_selects_dense_content_without_semantic_containers() {
         "<a href=\"/nav\">Navigation link</a>".repeat(20)
     );
     let document = Html::parse_document(&html);
-    let text = rustxng::content::main_text_limited(&document, usize::MAX);
+    let text = searbxng::content::main_text_limited(&document, usize::MAX);
     assert!(text.contains("dense explanatory paragraph"), "{text}");
     assert!(text.contains("second paragraph"), "{text}");
     assert!(!text.contains("Navigation link"), "{text}");
@@ -47,7 +47,7 @@ fn density_fallback_can_replace_a_tiny_semantic_container() {
          <div><p>{prose}</p><p>{prose}</p></div></body></html>"
     );
     let document = Html::parse_document(&html);
-    let text = rustxng::content::main_text_limited(&document, usize::MAX);
+    let text = searbxng::content::main_text_limited(&document, usize::MAX);
     assert!(text.contains("Substantial prose"), "{text}");
     assert!(!text.contains("Tiny."), "{text}");
 }
@@ -61,7 +61,7 @@ fn non_article_aside_header_and_complementary_chrome_are_removed() {
          <div><p>{prose}</p><p>{prose}</p></div></body></html>"
     );
     let document = Html::parse_document(&html);
-    let text = rustxng::content::main_text_limited(&document, usize::MAX);
+    let text = searbxng::content::main_text_limited(&document, usize::MAX);
     assert!(text.contains("central explanation"), "{text}");
     for noise in [
         "Site header chrome",
@@ -646,7 +646,7 @@ fn deeply_nested_content_and_tables_remain_readable() {
     let document = Html::parse_document(&nested);
     let start = Instant::now();
     assert_eq!(
-        rustxng::content::main_text_limited(&document, usize::MAX),
+        searbxng::content::main_text_limited(&document, usize::MAX),
         prose.trim()
     );
     assert!(start.elapsed() < Duration::from_secs(3));
@@ -808,7 +808,7 @@ fn xml_entities_atom_href_and_structured_limits_are_preserved() {
 
 #[test]
 fn tokenizer_enum_variants_can_be_imported_through_mcp() {
-    use rustxng::mcp::PayloadTokenizer::*;
+    use searbxng::mcp::PayloadTokenizer::*;
     assert_eq!(Cl100kBase, Tokenizer::Cl100kBase);
     assert_eq!(O200kBase, Tokenizer::O200kBase);
 }
@@ -924,7 +924,7 @@ async fn forbidden_revalidation_and_replacement_evict_the_cached_page() {
 
 #[tokio::test]
 async fn renewed_304_metadata_is_returned_and_controls_freshness() {
-    use rustxng::fetch::{AcceptLanguage, ConditionalHeaders, ServedBody};
+    use searbxng::fetch::{AcceptLanguage, ConditionalHeaders, ServedBody};
 
     let calls = Arc::new(AtomicUsize::new(0));
     let count = calls.clone();

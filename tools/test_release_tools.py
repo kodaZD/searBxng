@@ -60,16 +60,16 @@ class ReleasePolicyTests(unittest.TestCase):
 
     def test_prerelease_notes_and_version_validation(self):
         text = '## [1.0.0-rc.1](url) (2026-12-19)\n\nRelease candidate.\n## [0.95.0]\nPrev.'
-        self.assertEqual(notes(text, 'v1.0.0-rc.1'), '# RustXNG v1.0.0-rc.1\n\nRelease candidate.\n')
+        self.assertEqual(notes(text, 'v1.0.0-rc.1'), '# searBxng v1.0.0-rc.1\n\nRelease candidate.\n')
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root/'Cargo.toml').write_text('[package]\nname="rustxng"\nversion="1.0.0-rc.1"\n')
-            (root/'Cargo.lock').write_text('[[package]]\nname="rustxng"\nversion="1.0.0-rc.1"\n')
+            (root/'Cargo.toml').write_text('[package]\nname="searbxng"\nversion="1.0.0-rc.1"\n')
+            (root/'Cargo.lock').write_text('[[package]]\nname="searbxng"\nversion="1.0.0-rc.1"\n')
             validate_version(root, 'v1.0.0-rc.1')
 
     def test_changelog_heading_is_literal_and_does_not_consume_next_release(self):
         text = '## [Unreleased]\nfuture\n## [0.27.0](url) (date)\n\nFixed.\n## [0.26.0]\nOld.'
-        self.assertEqual(notes(text, 'v0.27.0'), '# RustXNG v0.27.0\n\nFixed.\n')
+        self.assertEqual(notes(text, 'v0.27.0'), '# searBxng v0.27.0\n\nFixed.\n')
         with self.assertRaises(ValueError):
             notes(text, 'v0.28.0')
         with self.assertRaises(ValueError):
@@ -78,8 +78,8 @@ class ReleasePolicyTests(unittest.TestCase):
     def test_versions_must_match_both_cargo_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root/'Cargo.toml').write_text('[package]\nname="rustxng"\nversion="0.27.0"\n')
-            (root/'Cargo.lock').write_text('[[package]]\nname="rustxng"\nversion="0.26.0"\n')
+            (root/'Cargo.toml').write_text('[package]\nname="searbxng"\nversion="0.27.0"\n')
+            (root/'Cargo.lock').write_text('[[package]]\nname="searbxng"\nversion="0.26.0"\n')
             with self.assertRaises(ValueError):
                 validate_version(root, 'v0.27.0')
 
@@ -100,7 +100,7 @@ class ReleasePolicyTests(unittest.TestCase):
             verify_assets(root, 'v0.27.0', targets, 'a'*40)
             with self.assertRaises(ValueError):
                 verify_assets(root, 'v0.27.0', targets, 'b'*40)
-            (root/'rustxng-v0.27.0-x86_64-unknown-linux-gnu').write_bytes(b'changed')
+            (root/'searbxng-v0.27.0-x86_64-unknown-linux-gnu').write_bytes(b'changed')
             with self.assertRaises(ValueError):
                 verify_assets(root, 'v0.27.0', targets)
 
@@ -161,7 +161,7 @@ class ReleasePolicyTests(unittest.TestCase):
             runner_temp.mkdir()
             (dist / 'LICENSE').write_bytes(b'license-body')
             (dist / 'SBOM.cdx.json').write_text('{"bomFormat":"CycloneDX"}\n', encoding='utf-8')
-            (dist / 'rustxng-v0.90.0-x86_64-unknown-linux-gnu').write_bytes(b'binary-bytes')
+            (dist / 'searbxng-v0.90.0-x86_64-unknown-linux-gnu').write_bytes(b'binary-bytes')
             script = (
                 'set -euo pipefail\n'
                 '(cd "$DIST" && find . -maxdepth 1 -type f ! -name SHA256SUMS -printf "%f\\0" '
@@ -181,7 +181,7 @@ class ReleasePolicyTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             entries = (dist / 'SHA256SUMS').read_text(encoding='utf-8').splitlines()
             filenames = [line.split()[-1] for line in entries]
-            self.assertEqual(filenames, ['LICENSE', 'SBOM.cdx.json', 'rustxng-v0.90.0-x86_64-unknown-linux-gnu'])
+            self.assertEqual(filenames, ['LICENSE', 'SBOM.cdx.json', 'searbxng-v0.90.0-x86_64-unknown-linux-gnu'])
             self.assertNotIn('SHA256SUMS', filenames)
             self.assertNotIn('SHA256SUMS.tmp', filenames)
 

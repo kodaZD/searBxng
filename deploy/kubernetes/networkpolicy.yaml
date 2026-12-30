@@ -1,4 +1,4 @@
-# Default-deny NetworkPolicy for the RustXNG pods.
+# Default-deny NetworkPolicy for the searBxng pods.
 #
 # Ingress: only port 29483, and only from the ingress controller namespace
 # (adjust the namespaceSelector label to your controller, e.g. ingress-nginx).
@@ -10,13 +10,13 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: rustxng
+  name: searbxng
   labels:
-    app: rustxng
+    app: searbxng
 spec:
   podSelector:
     matchLabels:
-      app: rustxng
+      app: searbxng
   policyTypes:
     - Ingress
     - Egress

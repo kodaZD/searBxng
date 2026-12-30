@@ -1,6 +1,6 @@
-use rustxng::engine::{EngineHandle, EngineRegistry, EngineResponse, Method};
-use rustxng::query::{Query, TimeRange};
-use rustxng::settings::{EngineConfig, Settings};
+use searbxng::engine::{EngineHandle, EngineRegistry, EngineResponse, Method};
+use searbxng::query::{Query, TimeRange};
+use searbxng::settings::{EngineConfig, Settings};
 
 fn config() -> EngineConfig {
     let mut config = EngineConfig::new("tinysearch", "tinysearch", "tiny", &["general", "web"]);
@@ -8,7 +8,7 @@ fn config() -> EngineConfig {
     config
 }
 fn engine() -> EngineHandle {
-    rustxng::engines::build(&config()).unwrap()
+    searbxng::engines::build(&config()).unwrap()
 }
 fn query(value: &str) -> Query {
     Query::parse(value, &EngineRegistry::default(), &[])
@@ -33,7 +33,7 @@ fn exact_request_uses_get_paging_and_sensitive_key() {
     );
     assert_eq!(request.headers["x-api-key"], "synthetic-tinyfish-key");
     assert!(request.headers["x-api-key"].is_sensitive());
-    assert_eq!(request.headers["x-tf-client-name"], "rustxng");
+    assert_eq!(request.headers["x-tf-client-name"], "searbxng");
     assert!(!request.headers.contains_key("authorization"));
     assert!(request.json.is_none());
     assert!(engine.meta().paging);
@@ -93,12 +93,12 @@ fn rejects_invalid_configuration_without_echoing_values() {
     for key in ["secret\nmalformed", "secret-é"] {
         let mut c = config();
         c.api_key = Some(key.into());
-        let error = rustxng::engines::build(&c).err().unwrap();
+        let error = searbxng::engines::build(&c).err().unwrap();
         assert!(!error.contains("secret"));
     }
     let mut c = config();
     c.api_key = Some("  synthetic-tinyfish-key\n".into());
-    let request = rustxng::engines::build(&c)
+    let request = searbxng::engines::build(&c)
         .unwrap()
         .build_request(&query("rust"), 1)
         .unwrap();
@@ -109,13 +109,13 @@ fn parses_results_dates_empty_and_failure_responses() {
     let response = EngineResponse::new(200, "https://api.search.tinyfish.ai", br#"{"query":"rust","results":[{"position":1,"site_name":"Rust","url":"https://www.rust-lang.org/","title":"<b>Rust</b> Programming Language","snippet":"A <i>language</i> empowering everyone","date":"2026-12-01"},{"position":2,"url":"https://example.com/","snippet":"no title"},{"url":"javascript:bad","title":"bad"},{"title":"missing URL"}],"total_results":4,"page":0}"#.to_vec());
     let items = engine().parse(&response, &query("rust")).unwrap();
     assert_eq!(items.len(), 2);
-    let rustxng::engine::EngineItem::Result(first) = &items[0] else {
+    let searbxng::engine::EngineItem::Result(first) = &items[0] else {
         panic!("result expected")
     };
     assert_eq!(first.title, "Rust Programming Language");
     assert_eq!(first.content, "A language empowering everyone");
     assert_eq!(first.published_date.as_deref(), Some("2026-12-01"));
-    let rustxng::engine::EngineItem::Result(second) = &items[1] else {
+    let searbxng::engine::EngineItem::Result(second) = &items[1] else {
         panic!("result expected")
     };
     assert_eq!(second.title, "https://example.com/");

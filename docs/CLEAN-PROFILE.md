@@ -6,10 +6,10 @@
 ## 構成
 
 ```text
-rustxng-index crawl   →  Tantivy索引（BM25）   ← 自前クロール
-rustxng-wikidump       →  Tantivy索引            ← 公式ダンプから構築（WIKIPEDIA-INDEX.md）
+searbxng-index crawl   →  Tantivy索引（BM25）   ← 自前クロール
+searbxng-wikidump       →  Tantivy索引            ← 公式ダンプから構築（WIKIPEDIA-INDEX.md）
       ↓
-rustxng --profile clean  →  ローカル索引だけを検索
+searbxng --profile clean  →  ローカル索引だけを検索
 ```
 
 - **外部エンジン 0**。`use_default_settings = false` で組み込みのエンジン一覧を置き換え、検索エンジンは走らない
@@ -21,10 +21,10 @@ rustxng --profile clean  →  ローカル索引だけを検索
 
 ```bash
 # 1. 索引を作る（docs/LOCAL-INDEX.md、docs/WIKIPEDIA-INDEX.md）
-rustxng-index crawl --seeds seeds.txt --out ./index-docs --max-pages 5000
+searbxng-index crawl --seeds seeds.txt --out ./index-docs --max-pages 5000
 
 # 2. 起動
-rustxng --profile clean
+searbxng --profile clean
 ```
 
 索引ディレクトリが無ければ、その索引は何も返さない（エラーにはならない）。

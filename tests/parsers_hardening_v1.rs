@@ -14,20 +14,20 @@ use axum::http::{Request, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use http_body_util::BodyExt;
-use rustxng::aggregator::Searcher;
-use rustxng::budget::{Tokenizer, count_tokens};
-use rustxng::content::{
+use searbxng::aggregator::Searcher;
+use searbxng::budget::{Tokenizer, count_tokens};
+use searbxng::content::{
     MAX_HTML_DEPTH, chunk_markdown, main_markdown, main_text_limited, parse_html, render_document,
 };
-use rustxng::engine::xml::{self, XmlDocument};
-use rustxng::engine::xpath::{Node, XPath, XmlNode};
-use rustxng::engine::{Engine, EngineItem, EngineRegistry, EngineResponse};
-use rustxng::engines::arxiv::Arxiv;
-use rustxng::extract::{Record, records_from_document};
-use rustxng::fetch::PageReader;
-use rustxng::query::Query;
-use rustxng::settings::{EngineConfig, Settings};
-use rustxng::web::{AppState, router};
+use searbxng::engine::xml::{self, XmlDocument};
+use searbxng::engine::xpath::{Node, XPath, XmlNode};
+use searbxng::engine::{Engine, EngineItem, EngineRegistry, EngineResponse};
+use searbxng::engines::arxiv::Arxiv;
+use searbxng::extract::{Record, records_from_document};
+use searbxng::fetch::PageReader;
+use searbxng::query::Query;
+use searbxng::settings::{EngineConfig, Settings};
+use searbxng::web::{AppState, router};
 use scraper::Html;
 use tower::ServiceExt;
 
@@ -337,7 +337,7 @@ fn excessive_html_nesting_is_refused_before_it_is_parsed() {
         let error = parse_html(&html).unwrap_err();
         assert!(started.elapsed() < Duration::from_secs(2), "{unit}");
         assert!(error.contains("deeper than 512"), "{unit}: {error}");
-        assert_eq!(rustxng::crawl::error_kind(&error), "body");
+        assert_eq!(searbxng::crawl::error_kind(&error), "body");
     }
     // Few bytes per block, but each reopens all the unclosed formatting.
     let formats: String = (0..400).map(|i| format!("<b id={i}>")).collect();
@@ -354,7 +354,7 @@ fn assert_attribute_bomb_is_refused(label: &str, html: &str) {
     };
     assert!(started.elapsed() < Duration::from_secs(1), "{label}");
     assert!(error.contains("too many attributes"), "{label}: {error}");
-    assert_eq!(rustxng::crawl::error_kind(&error), "body");
+    assert_eq!(searbxng::crawl::error_kind(&error), "body");
 }
 
 #[test]
@@ -754,7 +754,7 @@ fn quoted_csv_whitespace_is_data_in_records_only() {
 
 #[test]
 fn sitemaps_cut_inside_an_element_are_errors() {
-    use rustxng::crawl::sitemap_locations;
+    use searbxng::crawl::sitemap_locations;
     let whole = "<urlset><url><loc>https://example.test/a</loc></url></urlset>";
     assert_eq!(sitemap_locations(whole.as_bytes(), 10).unwrap().1.len(), 1);
     for cut in ["</urlset>", "</url></urlset>", "</loc></url></urlset>"] {
@@ -768,7 +768,7 @@ fn sitemaps_cut_inside_an_element_are_errors() {
 
 #[test]
 fn a_zero_link_limit_returns_no_links() {
-    use rustxng::crawl::{crawlable_links_limited, page_links_limited};
+    use searbxng::crawl::{crawlable_links_limited, page_links_limited};
     let html = Html::parse_document("<a href=/a>a</a><a href=/b>b</a>");
     let base = url::Url::parse("https://example.test/").unwrap();
     for limit in 0..4 {

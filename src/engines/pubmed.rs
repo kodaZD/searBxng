@@ -73,7 +73,7 @@ impl PubMed {
 
     /// NCBI usage guidelines ask E-utilities callers to identify themselves.
     fn eutils_id_params(&self) -> String {
-        let tool = self.meta.opt_str("tool").unwrap_or("rustxng");
+        let tool = self.meta.opt_str("tool").unwrap_or("searbxng");
         let mut params = format!("&tool={}", crate::engine::util::encode(tool));
         if let Some(email) = self.meta.opt_str("email").filter(|email| !email.is_empty()) {
             params.push_str("&email=");
@@ -467,7 +467,7 @@ mod tests {
         let config = EngineConfig::new("pubmed", "pubmed", "pub", &["science"]);
         let engine = PubMed::from_config(&config).expect("engine");
         let url = engine.esearch_url(&query, 1);
-        assert!(url.contains("tool=rustxng"));
+        assert!(url.contains("tool=searbxng"));
         assert!(!url.contains("email="));
 
         let mut config = EngineConfig::new("pubmed", "pubmed", "pub", &["science"]);
@@ -477,7 +477,7 @@ mod tests {
         );
         let engine = PubMed::from_config(&config).expect("engine");
         let url = engine.esearch_url(&query, 1);
-        assert!(url.contains("tool=rustxng"));
+        assert!(url.contains("tool=searbxng"));
         assert!(url.contains("email=contact%40example.com"));
     }
 
@@ -487,7 +487,7 @@ mod tests {
         let engine = PubMed::from_config(&config).expect("engine");
         let url = engine.efetch_url(&["111".to_string(), "222".to_string()]);
         assert!(url.contains("id=111,222"));
-        assert!(url.contains("tool=rustxng"));
+        assert!(url.contains("tool=searbxng"));
         assert!(!url.contains("email="));
 
         let mut config = EngineConfig::new("pubmed", "pubmed", "pub", &["science"]);
@@ -497,7 +497,7 @@ mod tests {
         );
         let engine = PubMed::from_config(&config).expect("engine");
         let url = engine.efetch_url(&["111".to_string()]);
-        assert!(url.contains("tool=rustxng"));
+        assert!(url.contains("tool=searbxng"));
         assert!(url.contains("email=contact%40example.com"));
     }
 

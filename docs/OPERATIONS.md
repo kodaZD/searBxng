@@ -1,7 +1,7 @@
 # Operations runbook
 
 Production deployment, day-2 operations and disaster recovery for a self-hosted
-RustXNG instance. The deployable artifacts live in [../deploy/README.md](../deploy/README.md).
+searBxng instance. The deployable artifacts live in [../deploy/README.md](../deploy/README.md).
 
 ## Deployment
 
@@ -9,7 +9,7 @@ RustXNG instance. The deployable artifacts live in [../deploy/README.md](../depl
 | --- | --- |
 | Docker Compose | [../deploy/docker-compose.yml](../deploy/docker-compose.yml) |
 | Single container (Docker/Podman) | `docker run` in [../deploy/README.md](../deploy/README.md) |
-| systemd | [../deploy/systemd/rustxng.service](../deploy/systemd/rustxng.service) |
+| systemd | [../deploy/systemd/searbxng.service](../deploy/systemd/searbxng.service) |
 | Kubernetes | [../deploy/kubernetes/](../deploy/kubernetes/deployment.yaml) |
 | Public HTTPS endpoint | [../deploy/proxy/nginx.conf](../deploy/proxy/nginx.conf) or [../deploy/proxy/Caddyfile](../deploy/proxy/Caddyfile) |
 
@@ -55,7 +55,7 @@ and keep `/healthz` + `/readyz` available for probes. Behind a proxy, keep
 `SIGTERM` (systemd `KillSignal=SIGTERM`, container stop) stops accepting new
 work and drains in-flight requests for up to `server.shutdown_grace` seconds
 (default 10). systemd waits `TimeoutStopSec=15`; Kubernetes gets
-`terminationGracePeriodSeconds: 20` in the manifests. `RUSTXNG_IDLE_TIMEOUT`
+`terminationGracePeriodSeconds: 20` in the manifests. `SEARBXNG_IDLE_TIMEOUT`
 (seconds, 0 = never) lets an idle sidecar exit on its own.
 
 ## Index maintenance runbook
@@ -64,12 +64,12 @@ Run against the index directory (stop the server first, or use a copy —
 concurrent crawls fail fast with exit code 1 on the write lock):
 
 ```bash
-rustxng-index verify  --index /var/lib/rustxng/index-docs   # JSON report; non-zero when not ok
-rustxng-index backup  --index /var/lib/rustxng/index-docs --out /backups/index-$(date +%F)
-rustxng-index restore --index /var/lib/rustxng/index-docs --from /backups/index-2026-12-19
-rustxng-index compact --index /var/lib/rustxng/index-docs   # merge segments into one
-rustxng-index migrate --index /var/lib/rustxng/index-docs   # rebuild to the current schema (v4)
-rustxng-index stats   --index /var/lib/rustxng/index-docs
+searbxng-index verify  --index /var/lib/searbxng/index-docs   # JSON report; non-zero when not ok
+searbxng-index backup  --index /var/lib/searbxng/index-docs --out /backups/index-$(date +%F)
+searbxng-index restore --index /var/lib/searbxng/index-docs --from /backups/index-2026-12-19
+searbxng-index compact --index /var/lib/searbxng/index-docs   # merge segments into one
+searbxng-index migrate --index /var/lib/searbxng/index-docs   # rebuild to the current schema (v4)
+searbxng-index stats   --index /var/lib/searbxng/index-docs
 ```
 
 - `backup` copies the last commit plus a manifest (document count, schema
@@ -79,7 +79,7 @@ rustxng-index stats   --index /var/lib/rustxng/index-docs
 - `migrate` keeps the original index beside the new one as `v<from>-backup`
   and warns that older schemas only stored snippets — re-crawl to restore
   full-text bodies.
-- Schedule crawls with `rustxng-index crawl --plan crawl-plan.toml --out … --due`
+- Schedule crawls with `searbxng-index crawl --plan crawl-plan.toml --out … --due`
   from cron/systemd timer; state lives in `crawl-schedule.json` inside the
   index directory. See [LOCAL-INDEX.md](LOCAL-INDEX.md).
 
@@ -89,7 +89,7 @@ rustxng-index stats   --index /var/lib/rustxng/index-docs
    re-crawl from seeds if no backup exists.
 2. Redeploy the pinned image digest, then confirm `/healthz` 200 and `/readyz`
    200 before routing traffic.
-3. If the index is lost entirely: `rustxng-index crawl --seeds seeds.txt
+3. If the index is lost entirely: `searbxng-index crawl --seeds seeds.txt
    --out …` rebuilds it; searches fall back to external engines meanwhile.
 
 ## Building and releasing without GitHub

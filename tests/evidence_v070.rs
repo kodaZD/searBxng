@@ -4,8 +4,8 @@
 
 use std::collections::HashMap;
 
-use rustxng::evidence::independence::{ClusterReason, registrable_domain};
-use rustxng::evidence::{
+use searbxng::evidence::independence::{ClusterReason, registrable_domain};
+use searbxng::evidence::{
     ConflictKind, ConsensusLevel, EvidenceBundle, MAX_DOCUMENT_CHARS, MAX_DOCUMENTS,
     MAX_PARAGRAPHS, SourceDocument, SourceTimestamps, VerificationStatus, build_evidence_bundle,
     compare_and_detect_conflicts, evaluate_independence, extract_paragraphs, locate_quotes,
@@ -334,8 +334,8 @@ fn independence_detects_cross_domain_syndicated_reprint() {
 fn compare(
     docs: &[SourceDocument],
 ) -> (
-    Vec<rustxng::evidence::TopicComparison>,
-    Vec<rustxng::evidence::EvidenceConflict>,
+    Vec<searbxng::evidence::TopicComparison>,
+    Vec<searbxng::evidence::EvidenceConflict>,
 ) {
     let mut paragraphs = Vec::new();
     for d in docs {

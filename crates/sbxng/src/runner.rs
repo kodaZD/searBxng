@@ -39,7 +39,7 @@ pub fn resolve_db_path(state_dir: Option<&str>) -> Option<String> {
     {
         return Some(format!("{}/state-v1.sqlite3", dir.trim_end_matches('/')));
     }
-    if let Ok(dir) = std::env::var("RXNG_STATE_DIR")
+    if let Ok(dir) = std::env::var("SBXNG_STATE_DIR")
         && !dir.is_empty()
     {
         return Some(format!("{}/state-v1.sqlite3", dir.trim_end_matches('/')));
@@ -48,7 +48,7 @@ pub fn resolve_db_path(state_dir: Option<&str>) -> Option<String> {
         && !xdg.is_empty()
     {
         return Some(format!(
-            "{}/rxng/state-v1.sqlite3",
+            "{}/sbxng/state-v1.sqlite3",
             xdg.trim_end_matches('/')
         ));
     }
@@ -56,7 +56,7 @@ pub fn resolve_db_path(state_dir: Option<&str>) -> Option<String> {
         && !home.is_empty()
     {
         return Some(format!(
-            "{}/.cache/rxng/state-v1.sqlite3",
+            "{}/.cache/sbxng/state-v1.sqlite3",
             home.trim_end_matches('/')
         ));
     }
@@ -64,7 +64,7 @@ pub fn resolve_db_path(state_dir: Option<&str>) -> Option<String> {
         && !rt.is_empty()
     {
         return Some(format!(
-            "{}/rxng/state-v1.sqlite3",
+            "{}/sbxng/state-v1.sqlite3",
             rt.trim_end_matches('/')
         ));
     }

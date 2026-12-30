@@ -19,10 +19,10 @@ use std::net::{Shutdown, TcpListener};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use libfuzzer_sys::fuzz_target;
-use rustxng::Query;
-use rustxng::engine::Engine;
-use rustxng::engines::valkey_server::ValkeyServer;
-use rustxng::settings::EngineConfig;
+use searbxng::Query;
+use searbxng::engine::Engine;
+use searbxng::engines::valkey_server::ValkeyServer;
+use searbxng::settings::EngineConfig;
 
 /// The reply stream served to the next connection.
 static REPLY: Mutex<Vec<u8>> = Mutex::new(Vec::new());

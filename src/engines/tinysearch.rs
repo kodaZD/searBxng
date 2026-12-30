@@ -90,7 +90,7 @@ impl Engine for TinySearch {
         }
         let mut request = EngineRequest::get(format!("{BASE_URL}?{}", query_string(&pairs)))
             .header("Accept", "application/json")
-            .header("X-TF-Client-Name", "rustxng");
+            .header("X-TF-Client-Name", "searbxng");
         request
             .headers
             .insert(HeaderName::from_static("x-api-key"), self.api_key.clone());

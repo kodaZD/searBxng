@@ -1,9 +1,15 @@
-<h1 align="center">searBxng</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="static/logo-wordmark-light.png">
+    <img src="static/logo-wordmark.png" alt="searBxng" width="340">
+  </picture>
+</h1>
 
 <p align="center">
-  Fork of <a href="https://github.com/RustXNG/RustXNG">RustXNG</a> with its core
-  component replaced by a Blood implementation. Self-hosted metasearch and web
-  extraction server for humans and AI agents, based on SearXNG.
+  Self-hosted metasearch and web extraction server for humans and AI agents.
+  The active core is written in <a href="https://blood-lang.org">Blood</a>;
+  searBxng is a fork of RustXNG (see <a href="NOTICE">NOTICE</a> for upstream
+  attribution and licence terms).
 </p>
 
 <p align="center">
@@ -24,8 +30,8 @@ surface used by `hahuy-searchapi`:
 - `POST /search` — form-encoded search (`format=json`)
 
 The Dockerfile builds and runs this Blood core (`/usr/local/bin/searbxng`) and
-listens on port `29483` (`PORT`/`SEARXNG_PORT` configurable). The legacy Rust
-source tree from upstream RustXNG remains in this fork for reference and
+listens on port `29483` (`PORT`/`SEARBXNG_PORT` configurable). The legacy Rust
+source tree from the upstream fork remains in this repository for reference and
 attribution (AGPL-3.0-or-later); it is not the active server component.
 
 ```bash
@@ -40,17 +46,51 @@ curl 'http://127.0.0.1:29483/search?q=openai&format=json&count=3'
 > **Caveat:** Blood 0.0.28 is pre-alpha and its TLS/cryptography packages are
 > unaudited. The Blood core uses `tls.Unaudited` for HTTPS upstream requests.
 
-## Legacy upstream RustXNG documentation
+
+## Three-way benchmark (RustXNG vs SearXNG vs searBxng)
+
+Measured on 2026-12-30 on the same Linux host, using
+[`bench/benchmark_three.py`](bench/benchmark_three.py) (Python standard library
+only) and the raw results in
+[`bench/results/three-way-2026-12-30.json`](bench/results/three-way-2026-12-30.json).
+All servers were queried from localhost over HTTP with a fresh connection per
+request. `/healthz` ran 200 requests across 8 workers after 3 warm-up requests.
+Search ran 10 fixed queries (`openai`, `tokio runtime`, `python asyncio`, …)
+sequentially against the JSON API.
+
+| Server | Version / image | Engines | `/healthz` median | `/healthz` p95 | `/healthz` req/s | Search median | Search p95 | Avg results |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **searBxng** (Blood core) | this repo, `blood-core` | Bing HTML (1) | 1.1 ms | 2.5 ms | 5,915 | 205.6 ms | 222.3 ms | 9.7 |
+| **RustXNG** | `ghcr.io/rustxng/rustxng:1.9.1` | 34 ready | 1.2 ms | 1.9 ms | 5,692 | 1,122.8 ms | 1,358.9 ms | 102.3 |
+| **SearXNG** | `searxng/searxng:latest` (2026.9.25) | defaults + JSON | 4.7 ms | 5.1 ms | 1,654 | 327.0 ms | 433.4 ms | 20.0 |
+
+All runs returned 10/10 HTTP 200 search responses and 0 health failures.
+**Caveat:** this is an indicative latency test, not an apples-to-apples quality
+benchmark. The three servers use different engine sets, result counts, ranking
+logic, and upstream rate limits; searBxng currently queries Bing only and
+returns ~10 results per query, while RustXNG merged ~102 and SearXNG ~20. Search
+latency is dominated by upstream search-engine round trips and external network
+conditions. Reproduce with:
+
+```bash
+python3 bench/benchmark_three.py \
+  --searbxng http://127.0.0.1:18082 \
+  --rustxng  http://127.0.0.1:18083 \
+  --searxng  http://127.0.0.1:18081 \
+  --output bench/results/three-way-2026-12-30.json
+```
+
+## Legacy Rust server documentation (reference)
 
 ### AI Setup Prompt
 
-Paste this prompt into an AI coding assistant to install and configure RustXNG automatically:
+Paste this prompt into an AI coding assistant to install and configure searBxng automatically:
 
 ```text
-Set up RustXNG (https://github.com/RustXNG/RustXNG) for search on this machine following docs/AGENT-SETUP.md:
-1. Check if a RustXNG server is already running (http://127.0.0.1:29483/healthz and /config) or installed (`rustxng --version`). If not, install via `cargo install rustxng --locked` or a checksum-verified release binary.
-2. Run `rustxng setup --json` to validate readiness and generate the exact serve command, optional BYOK API key status (Exa, Perplexity, Tavily, Serper, Firecrawl, DeepSeek, Linkup, etc. are skipped automatically when unset), and MCP config.
-3. Configure MCP (`rustxng mcp`) or start the loopback HTTP server (`127.0.0.1:29483`), verify `/readyz` and a sample JSON `/search` request, and report the active endpoint.
+Set up searBxng (https://github.com/kodaZD/searBxng) for search on this machine following docs/AGENT-SETUP.md:
+1. Check if a searBxng server is already running (http://127.0.0.1:29483/healthz and /config) or installed (`searbxng --version`). If not, install via `cargo install searbxng --locked` or a checksum-verified release binary.
+2. Run `searbxng setup --json` to validate readiness and generate the exact serve command, optional BYOK API key status (Exa, Perplexity, Tavily, Serper, Firecrawl, DeepSeek, Linkup, etc. are skipped automatically when unset), and MCP config.
+3. Configure MCP (`searbxng mcp`) or start the loopback HTTP server (`127.0.0.1:29483`), verify `/readyz` and a sample JSON `/search` request, and report the active endpoint.
 ```
 
 ## Examples
@@ -92,9 +132,9 @@ curl -sG 'http://127.0.0.1:29483/search' \
 #### Python ([`sdk/python`](sdk/python/README.md))
 
 ```python
-from rustxng import RustXNGClient
+from searbxng import SearBxngClient
 
-with RustXNGClient("http://127.0.0.1:29483") as client:
+with SearBxngClient("http://127.0.0.1:29483") as client:
     res = client.search("tokio runtime", language="en", max_results=5)
     for item in res.results:
         print(item.title, item.url)
@@ -103,9 +143,9 @@ with RustXNGClient("http://127.0.0.1:29483") as client:
 #### TypeScript ([`sdk/typescript`](sdk/typescript/README.md))
 
 ```ts
-import { RustXNGClient } from "rustxng";
+import { SearBxngClient } from "searbxng";
 
-const client = new RustXNGClient({ baseUrl: "http://127.0.0.1:29483" });
+const client = new SearBxngClient({ baseUrl: "http://127.0.0.1:29483" });
 const res = await client.search("tokio runtime", { language: "en" });
 console.log(res.results.map((r) => [r.title, r.url]));
 ```
@@ -183,8 +223,8 @@ Stdio configuration:
 ```json
 {
   "mcpServers": {
-    "rustxng": {
-      "command": "rustxng",
+    "searbxng": {
+      "command": "searbxng",
       "args": ["mcp"]
     }
   }
@@ -223,17 +263,17 @@ Fetches validate the destination and every redirect against non-public IP ranges
 
 ## Install
 
-- **Binary:** Download from [Releases](https://github.com/RustXNG/RustXNG/releases) (Linux, macOS, Windows) and verify the `.sha256` sidecar before running.
-- **Cargo** (Rust 1.89+ and a C toolchain): `cargo install rustxng --locked`. Add `--features db-engines` for PostgreSQL, MySQL, MariaDB, SQLite, MongoDB, and Valkey ([docs/LIGHTWEIGHT.md](docs/LIGHTWEIGHT.md)).
-- **Docker** (Linux AMD64 / ARM64, [GHCR](https://github.com/orgs/RustXNG/packages/container/package/rustxng)):
+- **Binary:** Download from [Releases](https://github.com/kodaZD/searBxng/releases) (Linux, macOS, Windows) and verify the `.sha256` sidecar before running.
+- **Cargo** (Rust 1.89+ and a C toolchain): `cargo install searbxng --locked`. Add `--features db-engines` for PostgreSQL, MySQL, MariaDB, SQLite, MongoDB, and Valkey ([docs/LIGHTWEIGHT.md](docs/LIGHTWEIGHT.md)).
+- **Docker** (Linux AMD64 / ARM64, [GHCR](https://github.com/orgs/kodaZD/packages/container/package/searbxng)):
 
   <!-- x-release-please-start-version -->
-  Use `latest` for stable releases, or pin a version tag such as `ghcr.io/rustxng/rustxng:1.9.1`:
+  Use `latest` for stable releases, or pin a version tag such as `ghcr.io/kodaZD/searbxng:1.9.1`:
   <!-- x-release-please-end -->
 
   ```bash
   docker run --rm -p 127.0.0.1:29483:29483 \
-    ghcr.io/rustxng/rustxng:latest \
+    ghcr.io/kodaZD/searbxng:latest \
     --bind 0.0.0.0 --port 29483
   ```
 
@@ -249,9 +289,9 @@ curl --fail --get 'http://127.0.0.1:29483/search' \
 
 ## Search Sources
 
-`rustxng` runs the unified provider set out of the box—no `--profile` flag is required:
+`searbxng` runs the unified provider set out of the box—no `--profile` flag is required:
 
-- **Default (`rustxng`)**: Shipped web engines, specialist developer/academic/reference APIs, built-in documentation catalog & identifier resolver, optional BYOK search APIs (Exa, Perplexity, Tavily, Serper, Firecrawl, DeepSeek, Linkup, Kagi, Context.dev, TinySearch — skipped automatically until keys are set), and local Tantivy indexes when present.
+- **Default (`searbxng`)**: Shipped web engines, specialist developer/academic/reference APIs, built-in documentation catalog & identifier resolver, optional BYOK search APIs (Exa, Perplexity, Tavily, Serper, Firecrawl, DeepSeek, Linkup, Kagi, Context.dev, TinySearch — skipped automatically until keys are set), and local Tantivy indexes when present.
 - **Compatibility**: Legacy `--profile full` and `--profile standard` flags remain accepted as aliases to the unified default. `--profile clean` remains supported for local-index-only operation (no external search requests; see [docs/CLEAN-PROFILE.md](docs/CLEAN-PROFILE.md)). See [docs/PROVIDERS.md](docs/PROVIDERS.md) for provider details.
 
 ### Search profile in the web UI
@@ -274,7 +314,7 @@ Open **Preferences → Search profile** to raise or lower any of six topics. For
 | `GET /healthz`, `/readyz` | Liveness and readiness (`503` when no source is configured) |
 | `GET /stats`, `/metrics` | Runtime metrics |
 
-Client SDKs: [Rust (`RustXngClient`)](src/client.rs) · [Python](sdk/python/README.md) · [TypeScript](sdk/typescript/README.md) · [Agent examples](examples/agent/README.md)
+Client SDKs: [Rust (`SearBxngClient`)](src/client.rs) · [Python](sdk/python/README.md) · [TypeScript](sdk/typescript/README.md) · [Agent examples](examples/agent/README.md)
 
 <details>
 <summary>Query parameters, configuration, and operations</summary>
@@ -299,11 +339,11 @@ idle_timeout = 600
 ```
 
 ```bash
-rustxng --config my-settings.toml
+searbxng --config my-settings.toml
 ```
 
-- `rustxng --check-config`: validates settings and builds engines without opening a socket.
-- `rustxng --check-engines`: probes each enabled engine once (`--json`, `--query`, `--timeout`). A blocked status indicates upstream blocking.
+- `searbxng --check-config`: validates settings and builds engines without opening a socket.
+- `searbxng --check-engines`: probes each enabled engine once (`--json`, `--query`, `--timeout`). A blocked status indicates upstream blocking.
 - `--check-update` / `--update`: check and update standalone binary installs.
 - Stops on `SIGTERM` and Ctrl-C after in-flight requests complete.
 
@@ -320,7 +360,7 @@ Recorded from one maintainer environment (reference-page retrieval, not answer a
 
 The datasets differ and cannot be ranked against each other or compared directly with single-index APIs such as Exa or Tavily. Reproduction steps are in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
-Note: the Docs 100 gold pages overlap with the official documentation sites covered by the built-in doc catalog (and, when a local index is built, with its crawl seeds), which favors RustXNG's own sources. See the caveat in [the comparison record](docs/COMPARISON-2026-11-04.md).
+Note: the Docs 100 gold pages overlap with the official documentation sites covered by the built-in doc catalog (and, when a local index is built, with its crawl seeds), which favors searBxng's own sources. See the caveat in [the comparison record](docs/COMPARISON-2026-11-04.md).
 
 ### MCP compact payload vs raw HTTP JSON
 
@@ -346,4 +386,4 @@ Median across 100 frozen queries with all 1,000 source URLs retained (excludes J
 
 [AGPL-3.0-or-later](LICENSE). Based on SearXNG's design and engine behavior; upstream and third-party attribution is in [NOTICE](NOTICE). This license does not grant permission to collect or redistribute data from external search providers.
 
-[Issues](https://github.com/RustXNG/RustXNG/issues) · [Discussions](https://github.com/RustXNG/RustXNG/discussions) · [GOVERNANCE.md](GOVERNANCE.md) · [MAINTAINERS.md](MAINTAINERS.md)
+[Issues](https://github.com/kodaZD/searBxng/issues) · [Discussions](https://github.com/kodaZD/searBxng/discussions) · [GOVERNANCE.md](GOVERNANCE.md) · [MAINTAINERS.md](MAINTAINERS.md)

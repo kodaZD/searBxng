@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-//! Model Context Protocol server (`rustxng mcp`).
+//! Model Context Protocol server (`searbxng mcp`).
 //!
 //! Exposes search as MCP tools over stdio, built on the official Rust SDK
 //! (`rmcp`). It shares the `Searcher` with the HTTP API, so settings, engines,
@@ -453,7 +453,7 @@ impl McpServer {
 
     /// Search the configured sources and return ranked snippets.
     #[tool(
-        description = "Search RustXNG's configured sources and return ranked results \
+        description = "Search searBxng's configured sources and return ranked results \
                        (URL, title, snippet). Set include_raw_content for page highlights or \
                        call read_page with a result URL. Use offset to continue. Responses are bounded \
                        by max_payload_chars and max_payload_bytes. Specify tokenizer and max_payload_tokens \
@@ -880,7 +880,7 @@ fn is_stateless_peer(peer: &Peer<RoleServer>) -> bool {
 impl ServerHandler for McpServer {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
-            .with_server_info(Implementation::new("rustxng", VERSION))
+            .with_server_info(Implementation::new("searbxng", VERSION))
             .with_instructions(server_instructions(&self.searcher))
     }
 }

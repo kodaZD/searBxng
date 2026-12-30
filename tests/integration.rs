@@ -12,11 +12,11 @@ use axum::routing::get;
 use http_body_util::BodyExt;
 use tower::ServiceExt;
 
-use rustxng::aggregator::Searcher;
-use rustxng::engine::FailureKind;
-use rustxng::fetch::PageReader;
-use rustxng::settings::{CircuitSettings, EngineConfig, LimiterSettings, Settings};
-use rustxng::web::{AppState, router};
+use searbxng::aggregator::Searcher;
+use searbxng::engine::FailureKind;
+use searbxng::fetch::PageReader;
+use searbxng::settings::{CircuitSettings, EngineConfig, LimiterSettings, Settings};
+use searbxng::web::{AppState, router};
 
 /// The JSON payload the fake Mwmbl engine answers with.
 const MWMBL_RESPONSE: &str = r#"[
@@ -227,7 +227,7 @@ async fn json_search_explains_the_ranking_only_on_request() {
         assert_eq!(body.remove("fallback_used").unwrap(), false);
         for result in json["results"].as_array_mut().unwrap() {
             let score = result["score"].as_f64().unwrap();
-            let breakdown: rustxng::results::ScoreBreakdown = serde_json::from_value(
+            let breakdown: searbxng::results::ScoreBreakdown = serde_json::from_value(
                 result
                     .as_object_mut()
                     .unwrap()
@@ -533,7 +533,7 @@ async fn research_returns_evidence_without_an_llm() {
 async fn staged_strategy_returns_the_same_results() {
     let base_url = start_fake_engine().await;
     let mut settings = settings_for(&base_url);
-    settings.search.strategy = rustxng::settings::SearchStrategy::Staged;
+    settings.search.strategy = searbxng::settings::SearchStrategy::Staged;
     settings.search.staged_tier = 1;
     settings.search.staged_min_results = 1;
     let app = app(settings);
@@ -1131,7 +1131,7 @@ async fn image_proxy_refuses_unsigned_and_private_urls() {
     // A correctly signed private address is still refused (SSRF guard), which
     // is stricter than upstream.
     let url = "http://127.0.0.1:9/secret";
-    let signature = rustxng::web::image_proxy::signature("test-secret", url);
+    let signature = searbxng::web::image_proxy::signature("test-secret", url);
     let uri = format!(
         "/image_proxy?url={}&h={signature}",
         url.replace(':', "%3A").replace('/', "%2F")
@@ -1679,7 +1679,7 @@ async fn metrics_endpoint_reports_readiness_cache_and_limiter() {
 /// keys and the like) are allowed, panics are not.
 #[test]
 fn every_configured_engine_builds_requests_within_the_page_limit() {
-    use rustxng::query::Query;
+    use searbxng::query::Query;
 
     let searcher = Searcher::new(Settings::defaults()).expect("searcher");
     let query = Query::parse("rust ownership", &searcher.registry, &[]);
@@ -2136,7 +2136,7 @@ categories = ["general"]
 "#,
     )
     .unwrap();
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_rustxng"))
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_searbxng"))
         .args(["--check-config", "--config"])
         .arg(config)
         .output()
@@ -2192,7 +2192,7 @@ async fn mcp_over_http_is_off_by_default_and_answers_when_enabled() {
         response.status()
     );
     let text = body_text(response).await;
-    assert!(text.contains("rustxng"), "server info is missing: {text}");
+    assert!(text.contains("searbxng"), "server info is missing: {text}");
 }
 
 /// A forward proxy that counts and drops every outbound connection.
@@ -2222,9 +2222,9 @@ async fn get_with_cookie(app: &Router, uri: &str, cookie: &str) -> (StatusCode, 
 /// A local index holding one page that matches "rust".
 fn rust_index() -> tempfile::TempDir {
     let directory = tempfile::tempdir().unwrap();
-    let index = rustxng::localindex::LocalIndex::open_for_write(directory.path()).unwrap();
+    let index = searbxng::localindex::LocalIndex::open_for_write(directory.path()).unwrap();
     index
-        .add(&rustxng::localindex::Page {
+        .add(&searbxng::localindex::Page {
             url: "https://docs.example/rust",
             title: "Rust",
             body: "Notes on rust.",
@@ -2249,7 +2249,7 @@ async fn local_only_instances_never_request_remote_suggestions() {
     let mut engineless = base.clone();
     engineless.engines.clear();
     let mut by_setting = base.clone();
-    by_setting.search.mode = Some(rustxng::settings::SearchMode::LocalOnly);
+    by_setting.search.mode = Some(searbxng::settings::SearchMode::LocalOnly);
 
     for settings in [engineless, by_setting] {
         let app = app(settings);
@@ -2355,7 +2355,7 @@ async fn enabled_engines_cannot_widen_a_local_only_instance() {
     let index = rust_index();
     let mut settings = settings_for("http://127.0.0.1:1");
     settings.search.local_index_path = index.path().display().to_string();
-    settings.search.mode = Some(rustxng::settings::SearchMode::LocalOnly);
+    settings.search.mode = Some(searbxng::settings::SearchMode::LocalOnly);
     settings.outgoing.proxies.insert("all".into(), trap);
 
     let uri = "/search?q=rust&format=json&enabled_engines=mwmbl&mode=hybrid";

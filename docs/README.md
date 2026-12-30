@@ -1,6 +1,6 @@
 # Documentation index
 
-RustXNG's docs are organized by purpose. Start with the root [README.md](../README.md)
+searBxng's docs are organized by purpose. Start with the root [README.md](../README.md)
 for a quick start, then use this index.
 
 ## Stability, architecture and operations
@@ -10,7 +10,7 @@ for a quick start, then use this index.
 - [OPERATIONS.md](OPERATIONS.md): deployment, security checklist, monitoring, index runbook, graceful shutdown, disaster recovery, building and releasing without GitHub
 - [MAINTAINING.md](MAINTAINING.md): repository maintainer runbook (workflows, Mergify, automated releases, security baseline, recovery)
 - [SUPPORT.md](SUPPORT.md): platform and runtime support matrix (what is locally verified vs CI/release verified)
-- [CLI.md](CLI.md): full reference for `rustxng`, `rustxng-index`, `rustxng-wikidump` — flags, profiles, environment variables, exit codes
+- [CLI.md](CLI.md): full reference for `searbxng`, `searbxng-index`, `searbxng-wikidump` — flags, profiles, environment variables, exit codes
 - [MIGRATION.md](MIGRATION.md): upgrading from 0.x (0.40–0.70) to 1.0.0
 
 ## Deployment

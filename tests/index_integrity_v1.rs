@@ -1,9 +1,9 @@
 //! Cross-component data-integrity regressions for indexes, vectors and checkpoints.
 
-use rustxng::crawler::frontier::{PriorityFrontier, scoped_frontier_file, seed_scope_digest};
-use rustxng::localindex::schedule::{lock_schedule, schedule_lock_path};
-use rustxng::localindex::vector::{VectorStore, embedding_input, input_fingerprint};
-use rustxng::localindex::{LocalIndex, Page};
+use searbxng::crawler::frontier::{PriorityFrontier, scoped_frontier_file, seed_scope_digest};
+use searbxng::localindex::schedule::{lock_schedule, schedule_lock_path};
+use searbxng::localindex::vector::{VectorStore, embedding_input, input_fingerprint};
+use searbxng::localindex::{LocalIndex, Page};
 use tempfile::TempDir;
 
 fn page<'a>(url: &'a str, title: &'a str, body: &'a str) -> Page<'a> {

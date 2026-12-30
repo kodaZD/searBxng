@@ -3,7 +3,7 @@
 
 Retrieval-augmented answers fail in one of two ways: the context did not fit, or
 a quote was not in the page. This example shows both checks against a live
-`rustxng`: `/research` (or `--url`) picks the sources, `/scrape` returns the
+`searbxng`: `/research` (or `--url`) picks the sources, `/scrape` returns the
 text, chunks are consumed until the budget is spent, and each citation is
 matched back against the fetched text before it is printed.
 
@@ -256,7 +256,7 @@ def run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="running rustxng instance")
+    parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="running searbxng instance")
     parser.add_argument("--url", action="append", help="source URL to fetch (repeatable)")
     parser.add_argument("--query", default="rust ownership", help="topic for /research")
     parser.add_argument("--max-queries", type=int, default=2, help="/research sub-queries")

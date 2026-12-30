@@ -1,13 +1,13 @@
 //! Paired offline release measurement through the production staged search path.
 use std::sync::{Arc, Mutex};
 
-use rustxng::categories::{CODE, GENERAL, NEWS, SCIENCE};
-use rustxng::engine::{
+use searbxng::categories::{CODE, GENERAL, NEWS, SCIENCE};
+use searbxng::engine::{
     Engine, EngineDefaults, EngineError, EngineItem, EngineMeta, EngineRequest, EngineResponse,
 };
-use rustxng::results::SearchResult;
-use rustxng::settings::{EngineConfig, SearchStrategy};
-use rustxng::{EngineRegistry, Query, SearchRequest, Searcher, Settings};
+use searbxng::results::SearchResult;
+use searbxng::settings::{EngineConfig, SearchStrategy};
+use searbxng::{EngineRegistry, Query, SearchRequest, Searcher, Settings};
 
 // Each group has one gold source per category and one query per language.
 // Gold labels describe the fixture's coverage and never consult the classifier.

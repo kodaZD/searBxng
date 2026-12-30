@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproducible benchmark and regression gate for `rxng` and `rustxng` (Linux).
+"""Reproducible benchmark and regression gate for `sbxng` and `searbxng` (Linux).
 
 `--mode quick` needs no search provider: binary size, `--help` cold start, idle
 RSS and threads, and the native SIMD tests. `--mode full` adds a live
@@ -33,13 +33,13 @@ from reference_urls import first_hit_rank  # noqa: E402
 
 # Override with --threshold NAME=VALUE.
 THRESHOLDS = {
-    "max_binary_mib.rxng": 2.0,
-    "max_binary_mib.rustxng": 32.0,
+    "max_binary_mib.sbxng": 2.0,
+    "max_binary_mib.searbxng": 32.0,
     "max_help_ms": 100.0,
-    "max_idle_rss_mib.rxng": 8.0,
-    "max_idle_rss_mib.rustxng": 64.0,
-    "max_idle_threads.rxng": 8,
-    "max_idle_threads.rustxng": 64,
+    "max_idle_rss_mib.sbxng": 8.0,
+    "max_idle_rss_mib.searbxng": 64.0,
+    "max_idle_threads.sbxng": 8,
+    "max_idle_threads.searbxng": 64,
     "min_hit1_rate": 0.40,
     "min_mrr": 0.50,
     "min_unique_domains": 4.0,
@@ -57,7 +57,7 @@ DIVERSITY_QUERIES = (
     "量子コンピュータとは",
 )
 
-SERVER_ARGS = {"rxng": ["serve"], "rustxng": ["--profile", "standard"]}
+SERVER_ARGS = {"sbxng": ["serve"], "searbxng": ["--profile", "standard"]}
 
 
 class Gate:
@@ -78,7 +78,7 @@ class Gate:
 
 def clean_env() -> dict:
     """Drops preloads and instance settings that would change the measurement."""
-    drop = ("LD_PRELOAD", "SEARXNG_", "RUSTXNG_", "RXNG_")
+    drop = ("LD_PRELOAD", "SEARXNG_", "SEARBXNG_", "SBXNG_")
     return {k: v for k, v in os.environ.items() if not k.startswith(drop)}
 
 
@@ -112,7 +112,7 @@ def server(tool: str, binary: str):
         port = probe.getsockname()[1]
     with tempfile.TemporaryDirectory(prefix="ci-gate-") as state:
         command = [binary, *SERVER_ARGS[tool], "--bind", "127.0.0.1", "--port", str(port)]
-        if tool == "rxng":
+        if tool == "sbxng":
             command += ["--state-dir", state]
         process = subprocess.Popen(
             command,
@@ -278,8 +278,8 @@ def parse_thresholds(overrides: list[str]) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--mode", choices=("quick", "full"), default="quick")
-    parser.add_argument("--rxng", help="path to the rxng binary")
-    parser.add_argument("--rustxng", help="path to the rustxng binary")
+    parser.add_argument("--sbxng", help="path to the sbxng binary")
+    parser.add_argument("--searbxng", help="path to the searbxng binary")
     parser.add_argument("--report", action="append", default=[], metavar="LABEL=PATH")
     parser.add_argument("--questions", action="append", default=[], help="live question set JSON")
     parser.add_argument("--pause", type=float, default=1.0, help="seconds between live queries")
@@ -291,11 +291,11 @@ def main() -> int:
 
     binaries = {
         tool: str(pathlib.Path(path).resolve())
-        for tool, path in (("rxng", args.rxng), ("rustxng", args.rustxng))
+        for tool, path in (("sbxng", args.sbxng), ("searbxng", args.searbxng))
         if path
     }
     if not binaries:
-        parser.error("give --rxng and/or --rustxng")
+        parser.error("give --sbxng and/or --searbxng")
     if args.mode == "quick" and (args.report or args.questions):
         parser.error("--report and --questions need --mode full")
     if args.help_runs < 1:

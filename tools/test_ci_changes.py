@@ -60,7 +60,7 @@ class CiChangesTests(unittest.TestCase):
             "README.id.md",
             "docs/openapi.yaml",
             "sdk/python/pyproject.toml",
-            "sdk/python/rustxng/__init__.py",
+            "sdk/python/searbxng/__init__.py",
             "sdk/typescript/package.json",
             "sdk/typescript/package-lock.json",
         ]

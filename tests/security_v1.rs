@@ -1,10 +1,10 @@
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
-use rustxng::aggregator::Searcher;
-use rustxng::engine::EngineRegistry;
-use rustxng::query::Query;
-use rustxng::settings::Settings;
-use rustxng::web::{AppState, preferences::Preferences};
+use searbxng::aggregator::Searcher;
+use searbxng::engine::EngineRegistry;
+use searbxng::query::Query;
+use searbxng::settings::Settings;
+use searbxng::web::{AppState, preferences::Preferences};
 use tower::ServiceExt;
 
 #[test]
@@ -49,7 +49,7 @@ async fn invalid_search_locale_returns_a_json_bad_request() {
     settings.search.wikipedia_index_path.clear();
     settings.search.local_index_path.clear();
     settings.server.secret_key = "security-test".into();
-    let app = rustxng::web::router(AppState::new(Searcher::new(settings).unwrap()));
+    let app = searbxng::web::router(AppState::new(Searcher::new(settings).unwrap()));
     let response = app
         .oneshot(
             Request::builder()
@@ -68,7 +68,7 @@ async fn invalid_search_locale_returns_a_json_bad_request() {
 #[test]
 fn config_check_reports_the_schema_version_and_redacts_parse_errors() {
     let check_config = |path: &std::path::Path| {
-        std::process::Command::new(env!("CARGO_BIN_EXE_rustxng"))
+        std::process::Command::new(env!("CARGO_BIN_EXE_searbxng"))
             .args(["--profile", "clean", "--check-config", "--config"])
             .arg(path)
             .output()
@@ -99,7 +99,7 @@ fn config_check_reports_the_schema_version_and_redacts_parse_errors() {
 fn clean_profile_remains_local_only_with_full_settings_overlay() {
     let empty_workdir = tempfile::tempdir().unwrap();
     let full_settings = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("settings.toml");
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_rustxng"))
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_searbxng"))
         .current_dir(empty_workdir.path())
         .args(["--profile", "clean", "--config"])
         .arg(&full_settings)
@@ -120,7 +120,7 @@ fn clean_profile_remains_local_only_with_full_settings_overlay() {
 #[test]
 fn legacy_full_profile_flag_starts_cleanly() {
     let empty_workdir = tempfile::tempdir().unwrap();
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_rustxng"))
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_searbxng"))
         .current_dir(empty_workdir.path())
         .args(["--check-config", "--profile", "full"])
         .output()

@@ -1,5 +1,5 @@
-use rustxng::engine::EngineItem;
-use rustxng::results::{ResultContainer, SearchResult};
+use searbxng::engine::EngineItem;
+use searbxng::results::{ResultContainer, SearchResult};
 
 fn result(url: &str, title: &str) -> EngineItem {
     EngineItem::Result(SearchResult::new(url, title))

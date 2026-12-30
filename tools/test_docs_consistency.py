@@ -69,8 +69,8 @@ class DocumentationConsistencyTests(unittest.TestCase):
                 self.assertIn("docs/CLEAN-PROFILE.md", readme)
 
         clean = (ROOT / "docs/CLEAN-PROFILE.md").read_text(encoding="utf-8")
-        self.assertIn("rustxng-wikidump", clean)
-        self.assertNotIn("rustxng-index wiki", clean)
+        self.assertIn("searbxng-wikidump", clean)
+        self.assertNotIn("searbxng-index wiki", clean)
         self.assertIn("外部エンジン 0", clean)
 
     def test_compatibility_does_not_advertise_old_default_engine_count(self) -> None:
@@ -106,7 +106,7 @@ class DocumentationConsistencyTests(unittest.TestCase):
             readme = (ROOT / filename).read_text(encoding="utf-8")
             self.assertIn("static/logo-wordmark.png", readme, filename)
             self.assertIn("static/logo-wordmark-light.png", readme, filename)
-            self.assertIn('alt="RustXNG"', readme, filename)
+            self.assertIn('alt="searBxng"', readme, filename)
 
     def test_release_please_blocks_exclude_ip_addresses_and_versions_agree(self) -> None:
         # Generic x-release-please blocks rewrite any X.Y.Z substring inside them,
@@ -130,7 +130,7 @@ class DocumentationConsistencyTests(unittest.TestCase):
         pyproject = tomllib.loads((ROOT / "sdk/python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
         py_init = re.search(
             r'^__version__\s*=\s*"([^"]+)"',
-            (ROOT / "sdk/python/rustxng/__init__.py").read_text(encoding="utf-8"),
+            (ROOT / "sdk/python/searbxng/__init__.py").read_text(encoding="utf-8"),
             re.M,
         )
         ts_pkg = json.loads((ROOT / "sdk/typescript/package.json").read_text(encoding="utf-8"))["version"]

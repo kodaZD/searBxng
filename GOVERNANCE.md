@@ -1,6 +1,6 @@
 # Governance and maintainer participation
 
-RustXNG is an open-source project based on SearXNG, licensed AGPL-3.0-or-later.
+searBxng is an open-source project based on SearXNG, licensed AGPL-3.0-or-later.
 Participation is open; repository access is granted explicitly, not by popularity, payment, or automated scoring.
 
 ## Current responsibility
@@ -17,17 +17,17 @@ Participation is open; repository access is granted explicitly, not by popularit
 | --- | --- | --- |
 | Contributor | Reports, documentation, fixtures, benchmarks, code | Forks and PRs; no invitation required |
 | Reviewer | Reproduce reports, inspect diffs, suggest tests and priorities | Public reviews; no write access required |
-| Maintainer | Sustain areas, review and merge changes, triage work, run releases | Explicit `maintain` access (or `@RustXNG/maintainers` team) |
+| Maintainer | Sustain areas, review and merge changes, triage work, run releases | Explicit `maintain` access (or `@searBxng/maintainers` team) |
 | Owner | Access management, org/repo policy, secrets rotation, sensitive escalation | Owner/admin; not granted through the application form |
 
 These project roles are not a promise of equivalent GitHub permission names.
-The repository belongs to the RustXNG organization, so Triage, Write and Maintain roles are available.
+The repository belongs to the searBxng organization, so Triage, Write and Maintain roles are available.
 Grant the narrowest role that fits the agreed work.
 See [GitHub's organization repository roles](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization).
 
 ## Apply to maintain an area
 
-Use the [maintainer application form](https://github.com/RustXNG/RustXNG/issues/new?template=maintainer_application.yml).
+Use the [maintainer application form](https://github.com/kodaZD/searBxng/issues/new?template=maintainer_application.yml).
 Include your GitHub account, proposed area, relevant contributions or experience, review interests,
 and realistic availability. Experience from other projects counts; commit counts are not a ranking system.
 Do not put private contact information, credentials, or employment information in a public application.

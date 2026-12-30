@@ -27,5 +27,5 @@ jobs:
       - name: Check scheduled runs and engine health
         env:
           GH_TOKEN: ${{ github.token }}
-          METRICS_URL: ${{ secrets.RUSTXNG_METRICS_URL }}
+          METRICS_URL: ${{ secrets.SEARBXNG_METRICS_URL }}
         run: python3 tools/maintenance.py

@@ -1,15 +1,15 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "http_multi.h"
-#include "rxng_native.h"
+#include "sbxng_native.h"
 
 #include <arpa/inet.h>
-#if !defined(RXNG_FORCE_CURL_ABI_FALLBACK) && defined(__has_include)
+#if !defined(SBXNG_FORCE_CURL_ABI_FALLBACK) && defined(__has_include)
 #if __has_include(<curl/curl.h>)
-#define RXNG_SYSTEM_CURL
+#define SBXNG_SYSTEM_CURL
 #endif
 #endif
-#ifdef RXNG_SYSTEM_CURL
+#ifdef SBXNG_SYSTEM_CURL
 #define CURL_DISABLE_TYPECHECK
 #include <curl/curl.h>
 #else
@@ -29,11 +29,11 @@
 
 /* curl.h declares the *_STR protocol options and CURLUE_NO_ZONEID as enum
  * constants, which #ifdef cannot see; alias them when the header has them. */
-#if (!defined(RXNG_SYSTEM_CURL) || LIBCURL_VERSION_NUM >= 0x075500) && !defined(CURLOPT_PROTOCOLS_STR)
+#if (!defined(SBXNG_SYSTEM_CURL) || LIBCURL_VERSION_NUM >= 0x075500) && !defined(CURLOPT_PROTOCOLS_STR)
 #define CURLOPT_PROTOCOLS_STR CURLOPT_PROTOCOLS_STR
 #define CURLOPT_REDIR_PROTOCOLS_STR CURLOPT_REDIR_PROTOCOLS_STR
 #endif
-#if (!defined(RXNG_SYSTEM_CURL) || LIBCURL_VERSION_NUM >= 0x076500) && !defined(CURLUE_NO_ZONEID)
+#if (!defined(SBXNG_SYSTEM_CURL) || LIBCURL_VERSION_NUM >= 0x076500) && !defined(CURLUE_NO_ZONEID)
 #define CURLUE_NO_ZONEID CURLUE_NO_ZONEID
 #endif
 
@@ -51,7 +51,7 @@ enum {
     MAX_SHARE_LOCKS = CURL_LOCK_DATA_LAST > 32 ? CURL_LOCK_DATA_LAST : 32,
 };
 
-struct rxng_http_pool {
+struct sbxng_http_pool {
     pthread_mutex_t idle_lock;
     pthread_mutex_t multi_lock;
     pthread_mutex_t slab_lock;
@@ -81,12 +81,12 @@ typedef struct {
 #define ECDHE_CHACHA ":ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305"
 
 static const identity_profile_t profiles[] = {
-    [RXNG_ID_API] = {
-        "rustxng/1.6 (+https://github.com/RustXNG/RustXNG)",
+    [SBXNG_ID_API] = {
+        "searbxng/1.6 (+https://github.com/kodaZD/searBxng)",
         "Accept: application/json, application/xml, text/xml, */*;q=0.8",
         NULL, NULL,
     },
-    [RXNG_ID_CHROME] = {
+    [SBXNG_ID_CHROME] = {
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
         "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,"
@@ -94,13 +94,13 @@ static const identity_profile_t profiles[] = {
         "application/signed-exchange;v=b3;q=0.7",
         TLS_AES128 TLS_AES256 TLS_CHACHA, ECDHE_AES128 ECDHE_AES256 ECDHE_CHACHA,
     },
-    [RXNG_ID_FIREFOX] = {
+    [SBXNG_ID_FIREFOX] = {
         "Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0",
         "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,"
         "image/avif,image/webp,image/png,image/svg+xml,*/*;q=0.8",
         TLS_AES128 TLS_CHACHA TLS_AES256, ECDHE_AES128 ECDHE_CHACHA ECDHE_AES256,
     },
-    [RXNG_ID_SAFARI] = {
+    [SBXNG_ID_SAFARI] = {
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
         "(KHTML, like Gecko) Version/26.0 Safari/605.1.15",
         "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -113,8 +113,8 @@ static const identity_profile_t profiles[] = {
 typedef enum { METHOD_GET, METHOD_POST, METHOD_HEAD } request_method_t;
 
 typedef struct {
-    const rxng_http_req_t *req;
-    rxng_http_resp_t *resp;
+    const sbxng_http_req_t *req;
+    sbxng_http_resp_t *resp;
     CURL *easy;
     CURLU *url;
     struct curl_slist *headers;
@@ -246,7 +246,7 @@ static void lock_share(CURL *easy, curl_lock_data data, curl_lock_access access,
 {
     (void)easy;
     (void)access;
-    rxng_http_pool_t *pool = ctx;
+    sbxng_http_pool_t *pool = ctx;
     /* Unknown lock data from a newer runtime must never index past the array. */
     if ((unsigned)data < MAX_SHARE_LOCKS)
         pthread_mutex_lock(&pool->share_locks[data]);
@@ -255,7 +255,7 @@ static void lock_share(CURL *easy, curl_lock_data data, curl_lock_access access,
 static void unlock_share(CURL *easy, curl_lock_data data, void *ctx)
 {
     (void)easy;
-    rxng_http_pool_t *pool = ctx;
+    sbxng_http_pool_t *pool = ctx;
     if ((unsigned)data < MAX_SHARE_LOCKS)
         pthread_mutex_unlock(&pool->share_locks[data]);
 }
@@ -268,7 +268,7 @@ static bool configure_multi(CURLM *multi)
            curl_api.curl_multi_setopt(multi, CURLMOPT_MAX_TOTAL_CONNECTIONS, 32L) == CURLM_OK;
 }
 
-static uint8_t *slab_take(rxng_http_pool_t *pool, size_t *capacity)
+static uint8_t *slab_take(sbxng_http_pool_t *pool, size_t *capacity)
 {
     pthread_mutex_lock(&pool->slab_lock);
     uint8_t *buffer = NULL;
@@ -283,7 +283,7 @@ static uint8_t *slab_take(rxng_http_pool_t *pool, size_t *capacity)
     return buffer;
 }
 
-static void slab_return(rxng_http_pool_t *pool, uint8_t *buffer, size_t capacity)
+static void slab_return(sbxng_http_pool_t *pool, uint8_t *buffer, size_t capacity)
 {
     if (!buffer)
         return;
@@ -304,13 +304,13 @@ static void slab_return(rxng_http_pool_t *pool, uint8_t *buffer, size_t capacity
         free(buffer);
 }
 
-rxng_http_pool_t *rxng_http_pool_new(uint32_t max_idle_handles)
+sbxng_http_pool_t *sbxng_http_pool_new(uint32_t max_idle_handles)
 {
     if (pthread_once(&curl_once, ensure_curl_loaded) != 0 || !curl_loaded ||
         curl_init_result != CURLE_OK)
         return NULL;
 
-    rxng_http_pool_t *pool = calloc(1, sizeof(*pool));
+    sbxng_http_pool_t *pool = calloc(1, sizeof(*pool));
     if (!pool)
         return NULL;
     size_t limit = max_idle_handles ? max_idle_handles : DEFAULT_IDLE_HANDLES;
@@ -356,7 +356,7 @@ fail_pool:
     return NULL;
 }
 
-void rxng_http_pool_free(rxng_http_pool_t *pool)
+void sbxng_http_pool_free(sbxng_http_pool_t *pool)
 {
     if (!pool)
         return;
@@ -376,7 +376,7 @@ void rxng_http_pool_free(rxng_http_pool_t *pool)
     free(pool);
 }
 
-static CURL *take_easy(rxng_http_pool_t *pool)
+static CURL *take_easy(sbxng_http_pool_t *pool)
 {
     pthread_mutex_lock(&pool->idle_lock);
     CURL *easy = pool->idle_count ? pool->idle[--pool->idle_count] : NULL;
@@ -384,7 +384,7 @@ static CURL *take_easy(rxng_http_pool_t *pool)
     return easy ? easy : curl_api.curl_easy_init();
 }
 
-static void release_easy(rxng_http_pool_t *pool, CURL *easy, bool reusable)
+static void release_easy(sbxng_http_pool_t *pool, CURL *easy, bool reusable)
 {
     if (reusable && curl_api.curl_easy_setopt(easy, CURLOPT_SHARE, NULL) == CURLE_OK) {
         curl_api.curl_easy_reset(easy);
@@ -416,7 +416,7 @@ static void zero_free(char *data, size_t len)
     }
 }
 
-void rxng_http_resp_free(rxng_http_resp_t *resp)
+void sbxng_http_resp_free(sbxng_http_resp_t *resp)
 {
     if (!resp)
         return;
@@ -495,7 +495,7 @@ static curl_socket_t open_socket(void *ctx, curlsocktype purpose, struct curl_so
 
 static bool safe_url_string(const char *url)
 {
-    return url && rxng_is_safe_url(url, strlen(url));
+    return url && sbxng_is_safe_url(url, strlen(url));
 }
 
 static bool safe_parsed_url(CURLU *url)
@@ -623,12 +623,12 @@ static CURLcode extra_headers(struct curl_slist **headers, const char *line)
 
 static CURLcode make_headers(transfer_t *transfer, const identity_profile_t *profile)
 {
-    const rxng_http_req_t *req = transfer->req;
+    const sbxng_http_req_t *req = transfer->req;
     struct curl_slist **headers = &transfer->headers;
     if (!append_header(headers, profile->accept))
         return CURLE_OUT_OF_MEMORY;
 
-    if (req->identity != RXNG_ID_API) {
+    if (req->identity != SBXNG_ID_API) {
         const char *site = "Sec-Fetch-Site: none";
         if (req->referer && *req->referer) {
             CURLU *referer = curl_api.curl_url();
@@ -643,11 +643,11 @@ static CURLcode make_headers(transfer_t *transfer, const identity_profile_t *pro
             !append_header(headers, "Sec-Fetch-Mode: navigate") ||
             !append_header(headers, site))
             return CURLE_OUT_OF_MEMORY;
-        if (req->identity != RXNG_ID_SAFARI &&
+        if (req->identity != SBXNG_ID_SAFARI &&
             (!append_header(headers, "Sec-Fetch-User: ?1") ||
              !append_header(headers, "Upgrade-Insecure-Requests: 1")))
             return CURLE_OUT_OF_MEMORY;
-        if (req->identity == RXNG_ID_CHROME &&
+        if (req->identity == SBXNG_ID_CHROME &&
             (!append_header(headers, "Sec-CH-UA: \"Not_A Brand\";v=\"99\", "
                                       "\"Chromium\";v=\"144\", \"Google Chrome\";v=\"144\"") ||
              !append_header(headers, "Sec-CH-UA-Mobile: ?0") ||
@@ -759,7 +759,7 @@ static bool bad_connection_status(long status)
 static size_t read_header(char *line, size_t size, size_t count, void *ctx)
 {
     transfer_t *transfer = ctx;
-    rxng_http_resp_t *resp = transfer->resp;
+    sbxng_http_resp_t *resp = transfer->resp;
     size_t len = size * count;
     if (len >= 5 && memcmp(line, "HTTP/", 5) == 0) {
         free(resp->location);
@@ -834,10 +834,10 @@ static bool host_prefers_http3(CURLU *url)
 }
 #endif
 
-static rxng_http_err_t prepare_hop(transfer_t *transfer, CURLSH *share,
+static sbxng_http_err_t prepare_hop(transfer_t *transfer, CURLSH *share,
                                   uint64_t start, const char **detail)
 {
-    const rxng_http_req_t *req = transfer->req;
+    const sbxng_http_req_t *req = transfer->req;
     const identity_profile_t *profile = &profiles[req->identity];
     CURL *easy = transfer->easy;
     bool proxy = req->proxy_url && *req->proxy_url;
@@ -850,7 +850,7 @@ static rxng_http_err_t prepare_hop(transfer_t *transfer, CURLSH *share,
         uint64_t elapsed = monotonic_ms() - start;
         if (elapsed >= timeout) {
             *detail = "Request deadline exceeded";
-            return RXNG_HTTP_TIMEOUT;
+            return SBXNG_HTTP_TIMEOUT;
         }
         timeout -= elapsed;
         if (timeout > LONG_MAX)
@@ -896,7 +896,7 @@ static rxng_http_err_t prepare_hop(transfer_t *transfer, CURLSH *share,
     if (transfer->resolving_proxy_origin) {
         SETOPT(CURLOPT_CONNECT_ONLY, 1L);
         SETOPT(CURLOPT_FRESH_CONNECT, 1L);
-        return RXNG_HTTP_OK;
+        return SBXNG_HTTP_OK;
     }
 
     SETOPT(CURLOPT_TCP_NODELAY, 1L);
@@ -958,26 +958,26 @@ static rxng_http_err_t prepare_hop(transfer_t *transfer, CURLSH *share,
     SETOPT(CURLOPT_HEADERDATA, transfer);
 #undef SETOPT
 
-    return RXNG_HTTP_OK;
+    return SBXNG_HTTP_OK;
 
 failed:
     *detail = curl_api.curl_easy_strerror(code);
-    return code == CURLE_BAD_FUNCTION_ARGUMENT ? RXNG_HTTP_INVALID_REQ : RXNG_HTTP_NETWORK;
+    return code == CURLE_BAD_FUNCTION_ARGUMENT ? SBXNG_HTTP_INVALID_REQ : SBXNG_HTTP_NETWORK;
 }
 
-static rxng_http_err_t attach_transfer(CURLM *multi, CURLSH *share, transfer_t *transfer,
+static sbxng_http_err_t attach_transfer(CURLM *multi, CURLSH *share, transfer_t *transfer,
                                        uint64_t start, const char **detail)
 {
-    rxng_http_err_t err = prepare_hop(transfer, share, start, detail);
-    if (err != RXNG_HTTP_OK)
+    sbxng_http_err_t err = prepare_hop(transfer, share, start, detail);
+    if (err != SBXNG_HTTP_OK)
         return err;
     CURLMcode code = curl_api.curl_multi_add_handle(multi, transfer->easy);
     if (code != CURLM_OK) {
         *detail = curl_api.curl_multi_strerror(code);
-        return RXNG_HTTP_NETWORK;
+        return SBXNG_HTTP_NETWORK;
     }
     transfer->attached = true;
-    return RXNG_HTTP_OK;
+    return SBXNG_HTTP_OK;
 }
 
 static bool reset_transfer(CURLM *multi, transfer_t *transfer, const char **detail)
@@ -993,16 +993,16 @@ static bool reset_transfer(CURLM *multi, transfer_t *transfer, const char **deta
     return true;
 }
 
-static rxng_http_err_t start_transfer(rxng_http_pool_t *pool, CURLM *multi, CURLSH *share,
+static sbxng_http_err_t start_transfer(sbxng_http_pool_t *pool, CURLM *multi, CURLSH *share,
                                       transfer_t *transfer, uint64_t start, const char **detail)
 {
-    const rxng_http_req_t *req = transfer->req;
+    const sbxng_http_req_t *req = transfer->req;
     if (!req->url || !*req->url ||
-        req->identity < RXNG_ID_API || req->identity > RXNG_ID_SAFARI ||
+        req->identity < SBXNG_ID_API || req->identity > SBXNG_ID_SAFARI ||
         !valid_optional_header(req->referer) || !valid_optional_header(req->cookie) ||
         !valid_optional_header(req->accept_language)) {
         *detail = "Invalid HTTP request fields";
-        return RXNG_HTTP_INVALID_REQ;
+        return SBXNG_HTTP_INVALID_REQ;
     }
     if (!req->method || strcmp(req->method, "GET") == 0) {
         transfer->method = METHOD_GET;
@@ -1013,30 +1013,30 @@ static rxng_http_err_t start_transfer(rxng_http_pool_t *pool, CURLM *multi, CURL
         transfer->method = METHOD_POST;
     } else {
         *detail = "Invalid HTTP method or POST payload";
-        return RXNG_HTTP_INVALID_REQ;
+        return SBXNG_HTTP_INVALID_REQ;
     }
     if (req->proxy_url && *req->proxy_url && !valid_proxy_url(req->proxy_url)) {
         *detail = "Invalid proxy URL";
-        return RXNG_HTTP_INVALID_REQ;
+        return SBXNG_HTTP_INVALID_REQ;
     }
     if (!safe_url_string(req->url)) {
         *detail = "Request URL rejected by the URL guard";
-        return RXNG_HTTP_SSRF_BLOCKED;
+        return SBXNG_HTTP_SSRF_BLOCKED;
     }
     transfer->url = curl_api.curl_url();
     if (!transfer->url) {
         *detail = "Could not allocate a URL handle";
-        return RXNG_HTTP_NETWORK;
+        return SBXNG_HTTP_NETWORK;
     }
     if (curl_api.curl_url_set(transfer->url, CURLUPART_URL, req->url, CURLU_DISALLOW_USER) != CURLUE_OK ||
         !safe_parsed_url(transfer->url)) {
         *detail = "Request URL rejected by the URL guard";
-        return RXNG_HTTP_SSRF_BLOCKED;
+        return SBXNG_HTTP_SSRF_BLOCKED;
     }
     transfer->easy = take_easy(pool);
     if (!transfer->easy) {
         *detail = "Could not allocate an HTTP handle";
-        return RXNG_HTTP_NETWORK;
+        return SBXNG_HTTP_NETWORK;
     }
     transfer->forward_headers = true;
     transfer->body_limit = req->max_body_bytes ? req->max_body_bytes : DEFAULT_BODY_LIMIT;
@@ -1054,7 +1054,7 @@ static bool redirect_status(long status)
     return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
 }
 
-static rxng_http_err_t follow_redirect(CURLM *multi, CURLSH *share, transfer_t *transfer,
+static sbxng_http_err_t follow_redirect(CURLM *multi, CURLSH *share, transfer_t *transfer,
                                        long status, uint64_t start, const char **detail)
 {
     char *destination = NULL;
@@ -1062,7 +1062,7 @@ static rxng_http_err_t follow_redirect(CURLM *multi, CURLSH *share, transfer_t *
     CURLU *target = curl_api.curl_url_dup(transfer->url);
     if (!target) {
         *detail = "Could not allocate a redirect URL";
-        return RXNG_HTTP_NETWORK;
+        return SBXNG_HTTP_NETWORK;
     }
     const char *location = destination ? destination : transfer->resp->location;
     if ((destination && !safe_url_string(destination)) ||
@@ -1070,17 +1070,17 @@ static rxng_http_err_t follow_redirect(CURLM *multi, CURLSH *share, transfer_t *
         !safe_parsed_url(target)) {
         curl_api.curl_url_cleanup(target);
         *detail = "Redirect URL rejected by the URL guard";
-        return RXNG_HTTP_SSRF_BLOCKED;
+        return SBXNG_HTTP_SSRF_BLOCKED;
     }
     if (transfer->redirects == MAX_REDIRECTS) {
         curl_api.curl_url_cleanup(target);
         *detail = curl_api.curl_easy_strerror(CURLE_TOO_MANY_REDIRECTS);
-        return RXNG_HTTP_NETWORK;
+        return SBXNG_HTTP_NETWORK;
     }
 
     if (!reset_transfer(multi, transfer, detail)) {
         curl_api.curl_url_cleanup(target);
-        return RXNG_HTTP_NETWORK;
+        return SBXNG_HTTP_NETWORK;
     }
     if (transfer->forward_headers)
         transfer->forward_headers = same_origin(transfer->url, target);
@@ -1099,42 +1099,42 @@ static rxng_http_err_t follow_redirect(CURLM *multi, CURLSH *share, transfer_t *
     return attach_transfer(multi, share, transfer, start, detail);
 }
 
-static rxng_http_err_t transfer_result(transfer_t *transfer, CURLcode code, const char **detail)
+static sbxng_http_err_t transfer_result(transfer_t *transfer, CURLcode code, const char **detail)
 {
     if (transfer->too_large) {
         *detail = "Response body exceeds its limit";
-        return RXNG_HTTP_TOO_LARGE;
+        return SBXNG_HTTP_TOO_LARGE;
     }
     if (code == CURLE_COULDNT_CONNECT && transfer->denied_address &&
         !transfer->tried_public_address) {
         *detail = "Host resolves to a non-public address";
-        return RXNG_HTTP_SSRF_BLOCKED;
+        return SBXNG_HTTP_SSRF_BLOCKED;
     }
     if (code != CURLE_OK) {
         *detail = transfer->curl_error[0] ? transfer->curl_error : curl_api.curl_easy_strerror(code);
-        return code == CURLE_OPERATION_TIMEDOUT ? RXNG_HTTP_TIMEOUT : RXNG_HTTP_NETWORK;
+        return code == CURLE_OPERATION_TIMEDOUT ? SBXNG_HTTP_TIMEOUT : SBXNG_HTTP_NETWORK;
     }
     char *effective = NULL;
     curl_api.curl_easy_getinfo(transfer->easy, CURLINFO_EFFECTIVE_URL, &effective);
     if (!safe_url_string(effective)) {
         *detail = "Effective URL rejected by the URL guard";
-        return RXNG_HTTP_SSRF_BLOCKED;
+        return SBXNG_HTTP_SSRF_BLOCKED;
     }
-    return RXNG_HTTP_OK;
+    return SBXNG_HTTP_OK;
 }
 
-static void finish_transfer(rxng_http_pool_t *pool, CURLM *multi, transfer_t *transfer,
-                            uint64_t start, rxng_http_err_t err, long status, const char *detail)
+static void finish_transfer(sbxng_http_pool_t *pool, CURLM *multi, transfer_t *transfer,
+                            uint64_t start, sbxng_http_err_t err, long status, const char *detail)
 {
-    rxng_http_resp_t *resp = transfer->resp;
-    if (err == RXNG_HTTP_OK) {
+    sbxng_http_resp_t *resp = transfer->resp;
+    if (err == SBXNG_HTTP_OK) {
         char *effective = NULL;
         curl_api.curl_easy_getinfo(transfer->easy, CURLINFO_EFFECTIVE_URL, &effective);
         if (transfer->req->follow_redirects != 1 && resp->location)
             effective = resp->location;
         resp->effective_url = effective ? strdup(effective) : strdup("");
         if (!resp->effective_url) {
-            err = RXNG_HTTP_NETWORK;
+            err = SBXNG_HTTP_NETWORK;
             detail = "Could not copy the effective URL";
         } else {
             resp->status_code = (int32_t)status;
@@ -1156,11 +1156,11 @@ static void finish_transfer(rxng_http_pool_t *pool, CURLM *multi, transfer_t *tr
 
     if (transfer->easy) {
         if (transfer->attached) {
-            if (err != RXNG_HTTP_OK)
+            if (err != SBXNG_HTTP_OK)
                 curl_api.curl_easy_setopt(transfer->easy, CURLOPT_FORBID_REUSE, 1L);
             curl_api.curl_multi_remove_handle(multi, transfer->easy);
         }
-        release_easy(pool, transfer->easy, err == RXNG_HTTP_OK && !bad_connection_status(status));
+        release_easy(pool, transfer->easy, err == SBXNG_HTTP_OK && !bad_connection_status(status));
     }
     free_easy_options(transfer);
     if (transfer->url)
@@ -1171,8 +1171,8 @@ static void finish_transfer(rxng_http_pool_t *pool, CURLM *multi, transfer_t *tr
     transfer->finished = true;
 }
 
-static void notify_done(batch_clock_t *clock, rxng_http_on_done_fn on_done,
-                        const rxng_http_resp_t *resp, void *user_ctx)
+static void notify_done(batch_clock_t *clock, sbxng_http_on_done_fn on_done,
+                        const sbxng_http_resp_t *resp, void *user_ctx)
 {
     if (!on_done)
         return;
@@ -1187,9 +1187,9 @@ static void notify_done(batch_clock_t *clock, rxng_http_on_done_fn on_done,
     }
 }
 
-int rxng_http_exec_batch(rxng_http_pool_t *pool, const rxng_http_req_t *reqs, size_t count,
-                         uint32_t batch_deadline_ms, rxng_http_on_done_fn on_done,
-                         void *user_ctx, rxng_http_resp_t *out_resps)
+int sbxng_http_exec_batch(sbxng_http_pool_t *pool, const sbxng_http_req_t *reqs, size_t count,
+                         uint32_t batch_deadline_ms, sbxng_http_on_done_fn on_done,
+                         void *user_ctx, sbxng_http_resp_t *out_resps)
 {
     if (!pool || (count && (!reqs || !out_resps)) || count > SIZE_MAX / sizeof(transfer_t))
         return -1;
@@ -1201,12 +1201,12 @@ int rxng_http_exec_batch(rxng_http_pool_t *pool, const rxng_http_req_t *reqs, si
     transfer_t *transfers = calloc(count, sizeof(*transfers));
     if (!transfers) {
         for (size_t i = 0; i < count; ++i) {
-            out_resps[i] = (rxng_http_resp_t){.tag = reqs[i].tag, .err = RXNG_HTTP_NETWORK};
+            out_resps[i] = (sbxng_http_resp_t){.tag = reqs[i].tag, .err = SBXNG_HTTP_NETWORK};
         }
         return -1;
     }
     for (size_t i = 0; i < count; ++i) {
-        out_resps[i] = (rxng_http_resp_t){.tag = reqs[i].tag};
+        out_resps[i] = (sbxng_http_resp_t){.tag = reqs[i].tag};
         transfers[i].req = &reqs[i];
         transfers[i].resp = &out_resps[i];
     }
@@ -1224,8 +1224,8 @@ int rxng_http_exec_batch(rxng_http_pool_t *pool, const rxng_http_req_t *reqs, si
     size_t pending = 0;
     for (size_t i = 0; multi && i < count && monotonic_ms() < clock.deadline; ++i) {
         const char *failure = NULL;
-        rxng_http_err_t err = start_transfer(pool, multi, share, &transfers[i], clock.start, &failure);
-        if (err == RXNG_HTTP_OK) {
+        sbxng_http_err_t err = start_transfer(pool, multi, share, &transfers[i], clock.start, &failure);
+        if (err == SBXNG_HTTP_OK) {
             ++pending;
         } else {
             finish_transfer(pool, multi, &transfers[i], clock.start, err, 0, failure);
@@ -1254,22 +1254,22 @@ int rxng_http_exec_batch(rxng_http_pool_t *pool, const rxng_http_req_t *reqs, si
             CURLcode transfer_code = message->data.result;
             long status = 0;
             curl_api.curl_easy_getinfo(transfer->easy, CURLINFO_RESPONSE_CODE, &status);
-            rxng_http_err_t err;
+            sbxng_http_err_t err;
             if (transfer->resolving_proxy_origin && transfer->proxy_origin[0] &&
                 transfer_code == CURLE_COULDNT_CONNECT) {
                 err = reset_transfer(multi, transfer, &failure)
                     ? attach_transfer(multi, share, transfer, clock.start, &failure)
-                    : RXNG_HTTP_NETWORK;
-                if (err == RXNG_HTTP_OK) {
+                    : SBXNG_HTTP_NETWORK;
+                if (err == SBXNG_HTTP_OK) {
                     resubmitted = true;
                     continue;
                 }
             } else {
                 err = transfer_result(transfer, transfer_code, &failure);
-                if (err == RXNG_HTTP_OK && transfer->req->follow_redirects == 1 &&
+                if (err == SBXNG_HTTP_OK && transfer->req->follow_redirects == 1 &&
                     redirect_status(status) && transfer->resp->location && *transfer->resp->location) {
                     err = follow_redirect(multi, share, transfer, status, clock.start, &failure);
-                    if (err == RXNG_HTTP_OK) {
+                    if (err == SBXNG_HTTP_OK) {
                         resubmitted = true;
                         continue;
                     }
@@ -1294,8 +1294,8 @@ int rxng_http_exec_batch(rxng_http_pool_t *pool, const rxng_http_req_t *reqs, si
         }
     }
 
-    rxng_http_err_t unfinished = result != 0 ? RXNG_HTTP_NETWORK :
-                                 clock.early_stop ? RXNG_HTTP_CANCELLED : RXNG_HTTP_TIMEOUT;
+    sbxng_http_err_t unfinished = result != 0 ? SBXNG_HTTP_NETWORK :
+                                 clock.early_stop ? SBXNG_HTTP_CANCELLED : SBXNG_HTTP_TIMEOUT;
     if (!detail)
         detail = clock.early_stop ? "Batch stopped by the completion callback" : "Batch deadline exceeded";
     for (size_t i = 0; i < count; ++i) {
@@ -1310,7 +1310,7 @@ int rxng_http_exec_batch(rxng_http_pool_t *pool, const rxng_http_req_t *reqs, si
     return result;
 }
 
-int rxng_http_exec_one(rxng_http_pool_t *pool, const rxng_http_req_t *req, rxng_http_resp_t *out_resp)
+int sbxng_http_exec_one(sbxng_http_pool_t *pool, const sbxng_http_req_t *req, sbxng_http_resp_t *out_resp)
 {
-    return rxng_http_exec_batch(pool, req, 1, 0, NULL, NULL, out_resp);
+    return sbxng_http_exec_batch(pool, req, 1, 0, NULL, NULL, out_resp);
 }

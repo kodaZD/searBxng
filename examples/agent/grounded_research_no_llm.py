@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""An LLM-free agent loop over the RustXNG HTTP API.
+"""An LLM-free agent loop over the searBxng HTTP API.
 
 The shape a grounded answer needs: search, pick sources, fetch each one, and
 report what the page actually said with its URL and retrieval time. No model is
-involved, so every field below is either served by `rustxng` or measured here.
+involved, so every field below is either served by `searbxng` or measured here.
 
     /search?format=json  -> ranked URLs and snippets
     /scrape?url=...      -> one page as Markdown plus metadata
@@ -164,7 +164,7 @@ def render_text(query: str, base_url: str, findings: list[dict], started_at: str
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="running rustxng instance")
+    parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="running searbxng instance")
     parser.add_argument("--query", default=DEFAULT_QUERY, help="search query")
     parser.add_argument("--max-sources", type=int, default=3, help="pages to fetch (1-10)")
     parser.add_argument("--max-chars", type=int, default=2000, help="markdown characters per page")

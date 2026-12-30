@@ -33,7 +33,7 @@ mod ffi {
             count: usize,
             out: *mut f32,
         );
-        pub(crate) fn rxng_rrf_score_batch_f64(
+        pub(crate) fn sbxng_rrf_score_batch_f64(
             ranks: *const u32,
             weights: *const f64,
             mults: *const f64,
@@ -41,28 +41,28 @@ mod ffi {
             n: usize,
             out: *mut f64,
         );
-        pub(crate) fn rxng_html_to_text(
+        pub(crate) fn sbxng_html_to_text(
             src: *const u8,
             len: usize,
             dst: *mut u8,
             dst_cap: usize,
         ) -> usize;
-        pub(crate) fn rxng_memmem_ci(
+        pub(crate) fn sbxng_memmem_ci(
             hay: *const u8,
             hay_len: usize,
             needle_lower: *const u8,
             needle_len: usize,
         ) -> isize;
-        pub(crate) fn rxng_url_hash64(data: *const u8, len: usize) -> u64;
-        pub(crate) fn rxng_hash64_fast(data: *const u8, len: usize) -> u64;
-        pub(crate) fn rxng_simhash_hamming_256(a: *const u64, b: *const u64) -> u32;
-        pub(crate) fn rxng_jaccard_u64(
+        pub(crate) fn sbxng_url_hash64(data: *const u8, len: usize) -> u64;
+        pub(crate) fn sbxng_hash64_fast(data: *const u8, len: usize) -> u64;
+        pub(crate) fn sbxng_simhash_hamming_256(a: *const u64, b: *const u64) -> u32;
+        pub(crate) fn sbxng_jaccard_u64(
             a: *const u64,
             a_len: usize,
             b: *const u64,
             b_len: usize,
         ) -> f64;
-        pub(crate) fn rxng_rank_fuse_batch_f64(
+        pub(crate) fn sbxng_rank_fuse_batch_f64(
             base: *const f64,
             authority: *const f64,
             bonus: *const f64,
@@ -70,14 +70,14 @@ mod ffi {
             n: usize,
             out: *mut f64,
         );
-        pub(crate) fn rxng_term_hits_mask(
+        pub(crate) fn sbxng_term_hits_mask(
             hay: *const u8,
             hay_len: usize,
             needles_lower: *const *const u8,
             needle_lens: *const usize,
             count: usize,
         ) -> u32;
-        pub(crate) fn rxng_sha256_pow_solve(
+        pub(crate) fn sbxng_sha256_pow_solve(
             prefix: *const u8,
             prefix_len: usize,
             difficulty: u32,
@@ -232,7 +232,7 @@ pub fn rrf_score_batch_f64(ranks: &[u32], weights: &[f64], mults: &[f64], k: f64
     }
     // SAFETY: all four slices have at least `n` elements.
     unsafe {
-        ffi::rxng_rrf_score_batch_f64(
+        ffi::sbxng_rrf_score_batch_f64(
             ranks.as_ptr(),
             weights.as_ptr(),
             mults.as_ptr(),
@@ -251,7 +251,7 @@ pub fn html_to_text(html: &str, max_bytes: usize) -> String {
     let cap = html.len().min(max_bytes) + 16;
     let mut buf = vec![0u8; cap];
     // SAFETY: `html` and `buf` are valid for their respective lengths.
-    let n = unsafe { ffi::rxng_html_to_text(html.as_ptr(), html.len(), buf.as_mut_ptr(), cap) };
+    let n = unsafe { ffi::sbxng_html_to_text(html.as_ptr(), html.len(), buf.as_mut_ptr(), cap) };
     buf.truncate(n.min(max_bytes));
     while !buf.is_empty() && std::str::from_utf8(&buf).is_err() {
         buf.pop();
@@ -269,7 +269,7 @@ pub fn memmem_ci(hay: &[u8], needle_lower: &[u8]) -> Option<usize> {
     }
     // SAFETY: both slices are valid for their lengths.
     let pos = unsafe {
-        ffi::rxng_memmem_ci(
+        ffi::sbxng_memmem_ci(
             hay.as_ptr(),
             hay.len(),
             needle_lower.as_ptr(),
@@ -282,7 +282,7 @@ pub fn memmem_ci(hay: &[u8], needle_lower: &[u8]) -> Option<usize> {
 /// Fast 64-bit canonical URL hash using x86_64 128-bit multiply mixing.
 pub fn url_hash64(data: &[u8]) -> u64 {
     // SAFETY: `data` is valid for `data.len()` bytes.
-    unsafe { ffi::rxng_url_hash64(data.as_ptr(), data.len()) }
+    unsafe { ffi::sbxng_url_hash64(data.as_ptr(), data.len()) }
 }
 
 #[cfg(test)]
@@ -304,7 +304,7 @@ pub fn hash64_fast(data: &[u8]) -> u64 {
         return url_hash64(data);
     }
     // SAFETY: `data` is valid for `data.len()` bytes.
-    unsafe { ffi::rxng_hash64_fast(data.as_ptr(), data.len()) }
+    unsafe { ffi::sbxng_hash64_fast(data.as_ptr(), data.len()) }
 }
 
 /// Number of differing bits between two 256-bit fingerprints.
@@ -313,7 +313,7 @@ pub fn simhash_hamming_256(a: &[u64; 4], b: &[u64; 4]) -> u32 {
         return a.iter().zip(b).map(|(x, y)| (x ^ y).count_ones()).sum();
     }
     // SAFETY: both arrays hold the four words the kernel reads.
-    unsafe { ffi::rxng_simhash_hamming_256(a.as_ptr(), b.as_ptr()) }
+    unsafe { ffi::sbxng_simhash_hamming_256(a.as_ptr(), b.as_ptr()) }
 }
 
 /// Jaccard similarity of two ascending slices as sets; 0.0 when both are empty.
@@ -329,7 +329,7 @@ pub fn jaccard_u64(a: &[u64], b: &[u64]) -> f64 {
         };
     }
     // SAFETY: each pointer is valid for its own length.
-    unsafe { ffi::rxng_jaccard_u64(a.as_ptr(), a.len(), b.as_ptr(), b.len()) }
+    unsafe { ffi::sbxng_jaccard_u64(a.as_ptr(), a.len(), b.as_ptr(), b.len()) }
 }
 
 /// Writes `fma(base, authority, bonus) * decay` over the shortest slice.
@@ -355,7 +355,7 @@ pub fn rank_fuse_batch_f64(
     }
     // SAFETY: all five slices have at least `n` elements.
     unsafe {
-        ffi::rxng_rank_fuse_batch_f64(
+        ffi::sbxng_rank_fuse_batch_f64(
             base.as_ptr(),
             authority.as_ptr(),
             bonus.as_ptr(),
@@ -395,7 +395,7 @@ pub fn term_hits_mask(hay: &[u8], needles_lower: &[&[u8]]) -> u32 {
     }
     // SAFETY: the first `count` entries borrow live slices with matching lengths.
     unsafe {
-        ffi::rxng_term_hits_mask(
+        ffi::sbxng_term_hits_mask(
             hay.as_ptr(),
             hay.len(),
             pointers.as_ptr(),
@@ -416,7 +416,7 @@ pub fn sha256_pow_solve(
     let mut hex = [0u8; 65];
     // SAFETY: `prefix`, `nonce`, and `hex` (65 bytes) satisfy the C ABI contract.
     let ok = unsafe {
-        ffi::rxng_sha256_pow_solve(
+        ffi::sbxng_sha256_pow_solve(
             prefix.as_ptr(),
             prefix.len(),
             difficulty,
@@ -808,12 +808,12 @@ mod tests {
         );
         assert_eq!(cleaned, "Hello Rust & ASM 世界!");
 
-        assert_eq!(memmem_ci(b"Hello RustXNG World", b"rustxng"), Some(6));
+        assert_eq!(memmem_ci(b"Hello searBxng World", b"searbxng"), Some(6));
         assert_eq!(memmem_ci(b"Hello World", b"missing"), None);
         assert_eq!(url_hash64(b"example.com/a"), url_hash64(b"example.com/a"));
         assert_ne!(url_hash64(b"example.com/a"), url_hash64(b"example.com/b"));
 
-        let (nonce, hex) = sha256_pow_solve(b"rustxng-test-challenge", 3, 0, 200_000).unwrap();
+        let (nonce, hex) = sha256_pow_solve(b"searbxng-test-challenge", 3, 0, 200_000).unwrap();
         assert!(hex.starts_with("000"), "hex={hex} nonce={nonce}");
         assert_eq!(hex.len(), 64);
     }

@@ -1,6 +1,6 @@
 # 自前インデックス
 
-`rustxng-index` は、指定したサイトをクロールし、Tantivy の全文検索インデックスを作ります。
+`searbxng-index` は、指定したサイトをクロールし、Tantivy の全文検索インデックスを作ります。
 外部検索で見つからない文書を補う用途や、取得済みの文書だけを検索する用途に使えます。
 検索できる範囲は収録したページに限られます。ページ数を増やしただけで検索精度が上がるわけではありません。
 
@@ -14,12 +14,12 @@ https://docs.python.org/3/library/
 ```
 
 ```bash
-rustxng-index crawl --seeds seeds.txt --out ./index-docs \
+searbxng-index crawl --seeds seeds.txt --out ./index-docs \
   --max-pages 5000 --max-depth 3 --max-per-host 1000 --workers 4 \
   --sitemaps --within-seed-path --contact ops@example.org
 
-rustxng-index stats --index ./index-docs
-rustxng-index search --index ./index-docs "python dict get" --limit 5
+searbxng-index stats --index ./index-docs
+searbxng-index search --index ./index-docs "python dict get" --limit 5
 ```
 
 同じコマンドを再実行すると、今回取得したURLの文書を置き換えます。
@@ -38,11 +38,11 @@ rustxng-index search --index ./index-docs "python dict get" --limit 5
 
 ```bash
 # 何が消えるかを先に確認する（索引は変更しない）
-rustxng-index crawl --seeds seeds.txt --out ./index-docs --sitemaps \
+searbxng-index crawl --seeds seeds.txt --out ./index-docs --sitemaps \
   --prune-missing --dry-run
 
 # 実際に削除する。削除したURLは1件ずつ表示する
-rustxng-index crawl --seeds seeds.txt --out ./index-docs --sitemaps \
+searbxng-index crawl --seeds seeds.txt --out ./index-docs --sitemaps \
   --prune-missing
 ```
 
@@ -64,7 +64,7 @@ rustxng-index crawl --seeds seeds.txt --out ./index-docs --sitemaps \
 新しく登録済みの文書は取得せず、その文書のリンクも辿りません。`--sitemaps` が必要です。
 
 ```bash
-rustxng-index crawl --seeds seeds.txt --out ./index-docs --sitemaps \
+searbxng-index crawl --seeds seeds.txt --out ./index-docs --sitemaps \
   --since 2026-11-01T00:00:00Z
 ```
 
@@ -98,14 +98,14 @@ within_seed_path = true
 
 ```bash
 # 期限が来たサイトだけを巡回する（cron からはこれを呼ぶ）
-rustxng-index crawl --plan crawl-plan.toml --out ./index-data --due \
+searbxng-index crawl --plan crawl-plan.toml --out ./index-data --due \
   --contact ops@example.org
 
 # 期限に関係なく全サイトを巡回する（手動の再取得）
-rustxng-index crawl --plan crawl-plan.toml --out ./index-data
+searbxng-index crawl --plan crawl-plan.toml --out ./index-data
 
 # 記録された状態を見る（巡回しない）
-rustxng-index schedule --index ./index-data
+searbxng-index schedule --index ./index-data
 ```
 
 - `interval` は `30s` / `15m` / `6h` / `7d` / `1w`、または秒数の整数です。0 はエラーです。
@@ -172,7 +172,7 @@ cron の起動間隔は、計画のいちばん短い `interval` より短くし
 現在のスキーマ版は **v4** です（`MIN_SCHEMA_VERSION = 3`）。
 
 - **v3 の索引**: そのまま読めます（検索・`verify` はスキーマ版を報告に含めます）。
-  `rustxng-index migrate --index ./index-data` で v4 に作り直せます。移行元は
+  `searbxng-index migrate --index ./index-data` で v4 に作り直せます。移行元は
   `v3-backup` として隣に残ります。v3 は本文を保存していないため、移行後は
   警告に従って再クロールすると全文一致が復ります。
 - **v2 以前の索引**: `indexed_at` を持たないため開けず、「古いバージョンで作られた索引」
@@ -200,7 +200,7 @@ local_index_merge = true
 
 `local_index_merge = true` は、検索元を指定していない一般検索に索引の結果を混ぜます。
 `false` にしても、索引を明示指定した検索は利用できます。
-Wikipediaの索引は、別の [`rustxng-wikidump`](WIKIPEDIA-INDEX.md) コマンドで作成します。
+Wikipediaの索引は、別の [`searbxng-wikidump`](WIKIPEDIA-INDEX.md) コマンドで作成します。
 
 ### 意味スコアの併用（任意）
 
@@ -231,8 +231,8 @@ embedding_topk = 25
 
 ```bash
 # {"url": "https://...", "title": "...", "body": "...", "lang": "ja", "snippet": "..."}
-rustxng-index import pages.jsonl --index ./index-docs
-rustxng-index embed --index ./index-docs --embedding-url http://127.0.0.1:8081/v1/embeddings \
+searbxng-index import pages.jsonl --index ./index-docs
+searbxng-index embed --index ./index-docs --embedding-url http://127.0.0.1:8081/v1/embeddings \
   --embedding-model qwen3-embedding-0.6b --allow-private-embedding-url
 ```
 
@@ -255,7 +255,7 @@ rerank_model = "bge-reranker-v2-m3"
 - 接続先は `/v1/rerank` 形式（llama.cpp の `llama-server --reranking` など）です。
 
 ```bash
-rustxng --profile clean --config local-settings.toml
+searbxng --profile clean --config local-settings.toml
 
 # 自前クロールの索引だけを検索する
 curl --fail --get 'http://127.0.0.1:29483/search' \

@@ -4,7 +4,7 @@
 use std::process::Command;
 
 fn binary() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_rustxng"))
+    Command::new(env!("CARGO_BIN_EXE_searbxng"))
 }
 
 fn json_stdout(output: &std::process::Output) -> serde_json::Value {
@@ -180,7 +180,7 @@ fn start_server<T>(settings: &std::path::Path, configure: impl FnOnce(u16) -> T)
         binary()
             .args(["--config", settings.to_str().expect("utf-8 path")])
             .env("RUST_LOG", "error")
-            .env("RUSTXNG_IDLE_TIMEOUT", "0")
+            .env("SEARBXNG_IDLE_TIMEOUT", "0")
             .spawn()
             .expect("start the server"),
     );

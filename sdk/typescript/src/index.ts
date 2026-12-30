@@ -1,5 +1,5 @@
 /**
- * RustXNG TypeScript SDK: a zero-dependency client for the RustXNG HTTP API.
+ * searBxng TypeScript SDK: a zero-dependency client for the searBxng HTTP API.
  */
 
 export {
@@ -7,10 +7,10 @@ export {
   DEFAULT_TIMEOUT_MS,
   MAX_SSE_EVENT_CHARS,
   MAX_SSE_LINE_CHARS,
-  RustXNGClient,
-  RustXNGError,
-  RustXNGHttpError,
-  RustXNGTimeoutError,
+  SearBxngClient,
+  SearBxngError,
+  SearBxngHttpError,
+  SearBxngTimeoutError,
 } from "./client.js";
 
 export type {

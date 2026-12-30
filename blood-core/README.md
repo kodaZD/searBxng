@@ -1,7 +1,7 @@
 # searBxng Blood core
 
 `blood-core/` is the Blood (`0.0.28`) implementation of searBxng's core HTTP
-service. It replaces the former RustXNG Rust core binary as the Docker entrypoint
+service. It replaces the former Rust core binary as the Docker entrypoint
 and speaks the subset of the SearXNG-compatible API that `hahuy-searchapi`
 consumes:
 
@@ -13,8 +13,8 @@ consumes:
 
 The core performs the lookup itself against Bing's HTML endpoint, extracts the
 result blocks, and returns the standard result fields (`title`, `url`, `content`,
-`engine`, `engines`, `publishedDate`, etc.). It listens on `PORT` or
-`SEARXNG_PORT` (default `29483`) on all interfaces.
+`engine`, `engines`, `publishedDate`, etc.). It listens on `SEARBXNG_PORT` (or `PORT`; legacy `SEARXNG_PORT` is also accepted;
+default `29483`) on all interfaces.
 
 ## Build and test
 

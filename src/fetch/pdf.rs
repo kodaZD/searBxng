@@ -16,7 +16,7 @@ const MAX_EXTRACT_TIMEOUT_SECS: u64 = 300;
 const MAX_WORD_CHARS: usize = 64;
 
 fn extract_timeout() -> Duration {
-    parse_extract_timeout(std::env::var("RUSTXNG_PDF_TIMEOUT_SECS").ok().as_deref())
+    parse_extract_timeout(std::env::var("SEARBXNG_PDF_TIMEOUT_SECS").ok().as_deref())
 }
 
 fn parse_extract_timeout(value: Option<&str>) -> Duration {
@@ -448,7 +448,7 @@ mod tests {
     fn output_child(mode: &str) -> Child {
         Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "fetch::pdf::tests::child_output", "--nocapture"])
-            .env("RUSTXNG_PDF_TEST_CHILD", mode)
+            .env("SEARBXNG_PDF_TEST_CHILD", mode)
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .kill_on_drop(true)
@@ -458,7 +458,7 @@ mod tests {
 
     #[test]
     fn child_output() {
-        let Ok(mode) = std::env::var("RUSTXNG_PDF_TEST_CHILD") else {
+        let Ok(mode) = std::env::var("SEARBXNG_PDF_TEST_CHILD") else {
             return;
         };
         if mode == "output" {

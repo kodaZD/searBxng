@@ -8,11 +8,11 @@ the way and what to do when upgrading.
 
 1. Read the release notes (`CHANGELOG.md`) for the target version.
 2. Back up settings and the local index:
-   `rustxng-index backup --index <dir> --out <backup-dir>`.
+   `searbxng-index backup --index <dir> --out <backup-dir>`.
 3. Start the new binary with `--check-config` and confirm `ready: true`
    (and the expected engine count) before switching traffic.
 4. Migrate the local index if it is older than schema v4:
-   `rustxng-index migrate --index <dir>` (see below).
+   `searbxng-index migrate --index <dir>` (see below).
 5. Verify: `GET /healthz` 200, `GET /readyz` 200, one `/search?format=json`
    against your usual query, and for MCP clients one `tools/list`.
 6. Roll back by restoring the backup and starting the previous binary.
@@ -45,7 +45,7 @@ the way and what to do when upgrading.
   minor releases, and any removed or reinterpreted key will be announced one
   minor cycle ahead and documented here.
 - Local index schema v4: indexes at schema v3 keep working read-only and are
-  upgraded with `rustxng-index migrate` (the original is kept as
+  upgraded with `searbxng-index migrate` (the original is kept as
   `v3-backup`; older schemas stored only snippets, so re-crawl afterwards to
   restore full-text bodies). Indexes at schema v2 or older cannot be opened —
   rebuild them by crawling again. See [LOCAL-INDEX.md](LOCAL-INDEX.md).
@@ -53,7 +53,7 @@ the way and what to do when upgrading.
 ## Compatibility with SearXNG
 
 `/search?format=json` remains SearXNG-compatible, and `/config` keeps the
-upstream field set so existing SearXNG clients work. RustXNG's own extensions
+upstream field set so existing SearXNG clients work. searBxng's own extensions
 (`mode`, `explain`, `max_results`, `include_raw_content`, `include_evidence`,
 `max_tokens`, `tokenizer`, and the `/map` `/extract` `/scrape` `/crawl`
 `/research` `/mcp` routes) are additive and documented in

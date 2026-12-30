@@ -2,14 +2,14 @@
 
 ## Private reporting
 
-Please report vulnerabilities through [GitHub private vulnerability reporting](https://github.com/RustXNG/RustXNG/security/advisories/new),
+Please report vulnerabilities through [GitHub private vulnerability reporting](https://github.com/kodaZD/searBxng/security/advisories/new),
 not a public Issue or Discussion. This feature is enabled for the repository.
 Include the affected version, configuration, minimal reproduction and expected impact, without real credentials or private data.
 The owner coordinates investigation and disclosure; no response-time guarantee is currently offered.
 
 ## Current limitations
 
-RustXNG retrieves untrusted upstream information. Local hosting and a successful health check do not establish safety.
+searBxng retrieves untrusted upstream information. Local hosting and a successful health check do not establish safety.
 The [2026-11-02 audit](docs/AUDIT-2026-11-02.md) records findings against commit fef998b, including DNS/IPv6/redirect
 SSRF gaps, unsafe result URL schemes, response-size limits, cache identity and research API resource limits.
 Read that report and the current fixes before exposing the service or enabling untrusted page fetching.
@@ -53,7 +53,7 @@ Decoded engine response bodies are cut while streaming at
 8 MiB (previously unbounded), so one hostile or compromised upstream cannot
 inflate the process by the size of its reply.
 
-`server.secret_key` defaults to empty. At startup RustXNG replaces an empty key
+`server.secret_key` defaults to empty. At startup searBxng replaces an empty key
 or the historical `ultrasecretkey` example with 32 cryptographically random bytes.
 The generated key lasts for that Searcher instance; signed media links expire on
 restart. For multiple workers or stable links, set your own shared random secret
@@ -89,17 +89,17 @@ see [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) for the policy and the process 
 
 The 2026-11-02 audit found `ctutils 0.4.2` / RUSTSEC-2026-0385 and unsoundness advisories for `lru 0.12.5`,
 plus maintenance warnings. The PostgreSQL and MySQL dependency chains now require the optional `db-engines`
-feature. See the [recorded advisory output](https://github.com/RustXNG/RustXNG/blob/c0666d2efa13d7e4be79cb45e5196e74b20dc21b/docs/audit/2026-11-02/dependencies.json).
+feature. See the [recorded advisory output](https://github.com/kodaZD/searBxng/blob/c0666d2efa13d7e4be79cb45e5196e74b20dc21b/docs/audit/2026-11-02/dependencies.json).
 
-The [2026-11-03 audit comparison](https://github.com/RustXNG/RustXNG/blob/b49fe4c35d4f8672c653db4196586ba15526a2dc/docs/audit/2026-11-03/dependencies-summary.json) records an update to
+The [2026-11-03 audit comparison](https://github.com/kodaZD/searBxng/blob/b49fe4c35d4f8672c653db4196586ba15526a2dc/docs/audit/2026-11-03/dependencies-summary.json) records an update to
 ctutils 0.4.4 for RUSTSEC-2026-0385. The vulnerability section is then empty, but two `lru 0.12.5`
 unsoundness advisories through MySQL and three maintenance warnings remain. They are tracked in
-[issue #64](https://github.com/RustXNG/RustXNG/issues/64); this is not an advisory-free dependency tree.
+[issue #64](https://github.com/kodaZD/searBxng/issues/64); this is not an advisory-free dependency tree.
 
 The [subsequent dependency update](docs/DEPENDENCY-SECURITY-2026-11-03.md) removes
 the affected `lru` version and updates `serde_with` for GHSA-7gcf-g7xr-8hxj.
 That dated RustSec scan found no vulnerabilities or unsoundness findings, but **at that time** three
-maintenance warnings remained under [issue #79](https://github.com/RustXNG/RustXNG/issues/79). Those three packages have since been removed from the current lockfile.
+maintenance warnings remained under [issue #79](https://github.com/kodaZD/searBxng/issues/79). Those three packages have since been removed from the current lockfile.
 
 Updates require review of actual usage, a locked dependency check, tests and platform/MSRV verification.
 Do not silently suppress a security advisory or present a clean normal CI run as a security audit.
@@ -114,7 +114,7 @@ No application, PR, social-media reply, or AI recommendation automatically grant
 
 The CI and daily security workflow record the complete RustSec report. Vulnerabilities always fail.
 One maintenance finding is accepted in `.github/security-baseline.json`, tracked in
-[issue #158](https://github.com/RustXNG/RustXNG/issues/158): `RUSTSEC-2026-0543` for `chrono`, an
+[issue #158](https://github.com/kodaZD/searBxng/issues/158): `RUSTSEC-2026-0543` for `chrono`, an
 unmaintained crate that `rmcp` and `schemars` declare as a non-optional dependency. It is recorded with an
 exit condition (an `rmcp` release without `chrono`, or withdrawal of the advisory).
 New warnings or vulnerabilities, invalid reports, and an expired nonempty baseline fail the check.

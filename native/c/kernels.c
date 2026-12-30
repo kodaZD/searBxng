@@ -4,7 +4,7 @@
  * products multiply and add in separate statements so the compiler cannot
  * contract them into a fused multiply-add. */
 
-#include "rxng_native.h"
+#include "sbxng_native.h"
 #if defined(__x86_64__) && defined(__linux__)
 #include <cpuid.h>
 #include <immintrin.h>
@@ -188,7 +188,7 @@ BASELINE void c_rrf_score_batch_f64(const uint32_t *ranks, const double *weights
     }
 }
 
-BASELINE void rxng_rrf_score_batch_f64(const uint32_t *ranks, const double *weights,
+BASELINE void sbxng_rrf_score_batch_f64(const uint32_t *ranks, const double *weights,
                                        const double *mults, double k, size_t n, double *out) {
 #if defined(__x86_64__) && defined(__linux__)
     if (c_cpu_has_avx2_fma()) {
@@ -204,7 +204,7 @@ BASELINE void rxng_rrf_score_batch_f64(const uint32_t *ranks, const double *weig
     c_rrf_score_batch_f64(ranks, weights, mults, k, n, out);
 }
 
-BASELINE void rxng_rank_fuse_batch_f64(const double *base, const double *authority,
+BASELINE void sbxng_rank_fuse_batch_f64(const double *base, const double *authority,
                                        const double *bonus, const double *decay,
                                        size_t n, double *out) {
 #if defined(__x86_64__) && defined(__linux__)

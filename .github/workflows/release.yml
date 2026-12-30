@@ -213,7 +213,7 @@ jobs:
           import hashlib, os, shutil
           from pathlib import Path
           target, artifact, tag = (os.environ[key] for key in ('TARGET', 'ARTIFACT', 'RELEASE_TAG'))
-          name = f'rustxng-{tag}-{target}' + ('.exe' if artifact.endswith('.exe') else '')
+          name = f'searbxng-{tag}-{target}' + ('.exe' if artifact.endswith('.exe') else '')
           Path('dist').mkdir(exist_ok=True)
           path = Path('dist') / name
           shutil.copyfile(Path('source/target') / target / 'release' / artifact, path)
@@ -346,7 +346,7 @@ jobs:
             exit 0
           fi
           if ! jq -e '.isDraft != null' "$RUNNER_TEMP/release.json" > /dev/null; then
-            gh release create "$RELEASE_TAG" --draft --target "$SOURCE_SHA" --title "RustXNG $RELEASE_TAG" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release create "$RELEASE_TAG" --draft --target "$SOURCE_SHA" --title "searBxng $RELEASE_TAG" --notes-file "$RUNNER_TEMP/notes.md"
             upload_flags=()
           elif jq -e '.isDraft' "$RUNNER_TEMP/release.json" > /dev/null; then
             upload_flags=(--clobber)
@@ -360,7 +360,7 @@ jobs:
           if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --silent 2>/dev/null; then
             target=(--target "$SOURCE_SHA")
           fi
-          gh release edit "$RELEASE_TAG" "${target[@]}" --title "RustXNG $RELEASE_TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release edit "$RELEASE_TAG" "${target[@]}" --title "searBxng $RELEASE_TAG" --notes-file "$RUNNER_TEMP/notes.md"
           downloaded=$(mktemp -d)
           gh release upload "$RELEASE_TAG" dist/* "${upload_flags[@]}"
           gh release download "$RELEASE_TAG" --dir "$downloaded"
@@ -505,7 +505,7 @@ jobs:
           # Assemble the .crate without re-running the build (CI already ran
           # the full test suite on this exact commit).
           cargo package --locked --no-verify
-          test -s "target/package/rustxng-$version.crate"
+          test -s "target/package/searbxng-$version.crate"
       - name: Publish the release commit to crates.io
         working-directory: source
         env:
@@ -517,8 +517,8 @@ jobs:
             exit 0
           fi
           version="${RELEASE_TAG#v}"
-          if curl -fsS -A 'rustxng-release-workflow' "https://crates.io/api/v1/crates/rustxng/$version" > /dev/null; then
-            echo "rustxng $version is already on crates.io; nothing to publish." >&2
+          if curl -fsS -A 'searbxng-release-workflow' "https://crates.io/api/v1/crates/searbxng/$version" > /dev/null; then
+            echo "searbxng $version is already on crates.io; nothing to publish." >&2
             exit 0
           fi
           cargo publish --locked

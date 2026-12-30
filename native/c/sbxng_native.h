@@ -1,5 +1,5 @@
-#ifndef RXNG_NATIVE_H
-#define RXNG_NATIVE_H
+#ifndef SBXNG_NATIVE_H
+#define SBXNG_NATIVE_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -78,41 +78,41 @@ uint32_t asm_simhash_hamming_256(const uint64_t a[4], const uint64_t b[4]);
 #endif
 
 /* Dispatched wrappers (auto-select AVX2/SHA-NI ASM or portable C11 fallback). */
-void rxng_ascii_lower(const uint8_t *src, uint8_t *dst, size_t len);
-size_t rxng_collapse_ws(const uint8_t *src, size_t len, uint8_t *dst);
-size_t rxng_html_scan_structural(const uint8_t *buf, size_t len, size_t pos);
-ptrdiff_t rxng_memmem_ci(const uint8_t *hay, size_t hay_len,
+void sbxng_ascii_lower(const uint8_t *src, uint8_t *dst, size_t len);
+size_t sbxng_collapse_ws(const uint8_t *src, size_t len, uint8_t *dst);
+size_t sbxng_html_scan_structural(const uint8_t *buf, size_t len, size_t pos);
+ptrdiff_t sbxng_memmem_ci(const uint8_t *hay, size_t hay_len,
                          const uint8_t *needle_lower, size_t needle_len);
-uint64_t rxng_url_hash64(const uint8_t *data, size_t len);
-uint64_t rxng_hash64_fast(const uint8_t *data, size_t len);
-uint32_t rxng_simhash_hamming_256(const uint64_t a[4], const uint64_t b[4]);
-double rxng_jaccard_u64(const uint64_t *a, size_t a_len, const uint64_t *b, size_t b_len);
-uint32_t rxng_term_hits_mask(const uint8_t *hay, size_t hay_len,
+uint64_t sbxng_url_hash64(const uint8_t *data, size_t len);
+uint64_t sbxng_hash64_fast(const uint8_t *data, size_t len);
+uint32_t sbxng_simhash_hamming_256(const uint64_t a[4], const uint64_t b[4]);
+double sbxng_jaccard_u64(const uint64_t *a, size_t a_len, const uint64_t *b, size_t b_len);
+uint32_t sbxng_term_hits_mask(const uint8_t *hay, size_t hay_len,
                              const uint8_t *const *needles_lower,
                              const size_t *needle_lens, size_t count);
-void rxng_rrf_score_batch_f64(const uint32_t *ranks, const double *weights,
+void sbxng_rrf_score_batch_f64(const uint32_t *ranks, const double *weights,
                               const double *mults, double k, size_t n, double *out);
-void rxng_rank_fuse_batch_f64(const double *base, const double *authority,
+void sbxng_rank_fuse_batch_f64(const double *base, const double *authority,
                               const double *bonus, const double *decay,
                               size_t n, double *out);
 
 /* Single-pass HTML cleaning, entity decoding, URL canonicalization, date parsing. */
-size_t rxng_decode_entities(const uint8_t *src, size_t len, uint8_t *dst, size_t dst_cap);
-size_t rxng_html_to_text(const uint8_t *src, size_t len, uint8_t *dst, size_t dst_cap);
-int rxng_is_safe_url(const char *url, size_t len);
-int rxng_url_normalize(const char *raw, size_t raw_len,
+size_t sbxng_decode_entities(const uint8_t *src, size_t len, uint8_t *dst, size_t dst_cap);
+size_t sbxng_html_to_text(const uint8_t *src, size_t len, uint8_t *dst, size_t dst_cap);
+int sbxng_is_safe_url(const char *url, size_t len);
+int sbxng_url_normalize(const char *raw, size_t raw_len,
                        char *out_url, size_t url_cap, size_t *out_url_len,
                        char *out_dedup, size_t dedup_cap, size_t *out_dedup_len,
                        char *out_domain, size_t domain_cap, size_t *out_domain_len,
                        uint64_t *out_hash);
-int rxng_date_normalize(const char *raw, size_t len, int64_t now_sec,
+int sbxng_date_normalize(const char *raw, size_t len, int64_t now_sec,
                         char out_iso[32], size_t *out_iso_len);
-int rxng_date_take_leading(const char *snippet, size_t len, int64_t now_sec,
+int sbxng_date_take_leading(const char *snippet, size_t len, int64_t now_sec,
                            char out_iso[16], size_t *out_rest_offset);
-int rxng_date_from_url(const char *url, size_t len, char out_iso[16]);
+int sbxng_date_from_url(const char *url, size_t len, char out_iso[16]);
 
 /* Hardware-accelerated SHA-256 Proof-of-Work solver (Anubis / leading hex zeros). */
-int rxng_sha256_pow_solve(const uint8_t *prefix, size_t prefix_len,
+int sbxng_sha256_pow_solve(const uint8_t *prefix, size_t prefix_len,
                           uint32_t difficulty, uint64_t start_nonce,
                           uint64_t max_iters, uint64_t *out_nonce,
                           char out_hex[65]);
@@ -121,4 +121,4 @@ int rxng_sha256_pow_solve(const uint8_t *prefix, size_t prefix_len,
 }
 #endif
 
-#endif /* RXNG_NATIVE_H */
+#endif /* SBXNG_NATIVE_H */

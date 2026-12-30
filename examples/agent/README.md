@@ -1,13 +1,13 @@
 # AI agent examples
 
-Three runnable examples of using `rustxng` as the retrieval layer for an agent.
+Three runnable examples of using `searbxng` as the retrieval layer for an agent.
 All three run against a local instance and none of them needs an LLM API key:
 the server does search, fetching and extraction, and the script does the rest.
 
 | File | What it shows | Talks to |
 | --- | --- | --- |
 | `grounded_research_no_llm.py` | search → scrape → extract, with source URLs and retrieval times | HTTP `/search`, `/scrape`, `/extract` |
-| `mcp_stdio_agent.py` | a minimal MCP client: handshake, tool list, `tools/call`, token budget | `rustxng mcp` over stdio |
+| `mcp_stdio_agent.py` | a minimal MCP client: handshake, tool list, `tools/call`, token budget | `searbxng mcp` over stdio |
 | `rag_chunk_verify.py` | chunk to a token budget and verify every quote against the fetched text | `/research`, `/scrape` |
 
 Requirements: Python 3.9 or newer and a standard library. No packages, no
@@ -16,8 +16,8 @@ Requirements: Python 3.9 or newer and a standard library. No packages, no
 ## Prepare an instance
 
 ```bash
-cargo build --bin rustxng
-./target/debug/rustxng --port 29483
+cargo build --bin searbxng
+./target/debug/searbxng --port 29483
 ```
 
 The examples default to `http://127.0.0.1:29483`; pass `--base-url` to point at
@@ -34,7 +34,7 @@ python3 examples/agent/grounded_research_no_llm.py \
 
 # 2. The same thing over MCP, with a context budget.
 python3 examples/agent/mcp_stdio_agent.py \
-    --binary ./target/debug/rustxng --query "rust borrow checker" --max-tokens 400
+    --binary ./target/debug/searbxng --query "rust borrow checker" --max-tokens 400
 
 # 3. Chunking and quote verification for a RAG answer.
 python3 examples/agent/rag_chunk_verify.py \
@@ -71,11 +71,11 @@ into typed Python and TypeScript clients, so an agent integration can start from
 the documented contract:
 
 ```bash
-python3 tools/generate_clients.py --lang python --out clients/rustxng.py
-python3 tools/generate_clients.py --lang typescript --out clients/rustxng.ts
+python3 tools/generate_clients.py --lang python --out clients/searbxng.py
+python3 tools/generate_clients.py --lang typescript --out clients/searbxng.ts
 python3 tools/generate_clients.py --lang python --check   # CI gate, writes nothing
 ```
 
 The MCP surface has its own interoperability checks in
 `tools/test_mcp_interop.py`; run them against a build with
-`python3 tools/test_mcp_interop.py --binary ./target/debug/rustxng`.
+`python3 tools/test_mcp_interop.py --binary ./target/debug/searbxng`.

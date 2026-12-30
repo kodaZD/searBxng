@@ -9,8 +9,8 @@ use sha2::{Digest, Sha256};
 use crate::fetch::is_fetchable;
 use crate::network::{CappedReadError, read_capped_body};
 
-const API: &str = "https://api.github.com/repos/RustXNG/RustXNG/releases/latest";
-const DOWNLOAD_PREFIX: &str = "https://github.com/RustXNG/RustXNG/releases/download/";
+const API: &str = "https://api.github.com/repos/kodaZD/searBxng/releases/latest";
+const DOWNLOAD_PREFIX: &str = "https://github.com/kodaZD/searBxng/releases/download/";
 const MAX_BINARY: usize = 256 * 1024 * 1024;
 
 #[derive(Deserialize)]
@@ -33,7 +33,7 @@ fn release_version(tag: &str) -> Result<Version, String> {
 
 fn asset_name(tag: &str) -> String {
     let suffix = if cfg!(windows) { ".exe" } else { "" };
-    format!("rustxng-{tag}-{}{suffix}", env!("RUSTXNG_BUILD_TARGET"))
+    format!("searbxng-{tag}-{}{suffix}", env!("SEARBXNG_BUILD_TARGET"))
 }
 
 fn asset_url<'a>(release: &'a Release, name: &str) -> Result<&'a str, String> {
@@ -115,7 +115,7 @@ pub async fn run(install: bool) -> Result<(), String> {
         .no_proxy()
         .redirect(redirect_policy())
         .dns_resolver(std::sync::Arc::new(crate::fetch::public_resolver()))
-        .user_agent(concat!("rustxng/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("searbxng/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(180))
         .build()
@@ -128,15 +128,15 @@ pub async fn run(install: bool) -> Result<(), String> {
     }
     let current = release_version(env!("CARGO_PKG_VERSION"))?;
     if latest <= current {
-        println!("RustXNG {current} is up to date (latest: {latest}).");
+        println!("searBxng {current} is up to date (latest: {latest}).");
         return Ok(());
     }
     let name = asset_name(&release.tag_name);
     let binary_url = asset_url(&release, &name)?;
     let checksum_url = asset_url(&release, &format!("{name}.sha256"))?;
-    println!("RustXNG {current} -> {latest}");
+    println!("searBxng {current} -> {latest}");
     if !install {
-        println!("Run rustxng --update to install.");
+        println!("Run searbxng --update to install.");
         return Ok(());
     }
     let checksum = download(&client, checksum_url, 4096).await?;
@@ -151,7 +151,7 @@ pub async fn run(install: bool) -> Result<(), String> {
     file.as_file().sync_all().map_err(|e| e.to_string())?;
     self_replace::self_replace(file.path())
         .map_err(|e| format!("could not replace executable: {e}"))?;
-    println!("Installed RustXNG {latest}. Settings were preserved. Restart the server to use it.");
+    println!("Installed searBxng {latest}. Settings were preserved. Restart the server to use it.");
     Ok(())
 }
 
@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn checksum_rejects_corruption_and_wrong_asset() {
-        let name = "rustxng-v1.0.0-test";
+        let name = "searbxng-v1.0.0-test";
         // Fixed external digest also checks that the encoding remains 64 lowercase hex digits.
         let checksum =
             format!("9a3a45d01531a20e89ac6ae10b0b0beb0492acd7216a368aa062d1a5fecaf9cd  {name}\n");
@@ -175,7 +175,7 @@ mod tests {
     fn versions_are_numeric_and_assets_match_release_workflow() {
         assert!(release_version("v0.26.10").unwrap() > release_version("v0.26.9").unwrap());
         assert!(release_version("../../bad").is_err());
-        assert!(asset_name("v1.0.0").contains(env!("RUSTXNG_BUILD_TARGET")));
+        assert!(asset_name("v1.0.0").contains(env!("SEARBXNG_BUILD_TARGET")));
     }
 
     #[test]

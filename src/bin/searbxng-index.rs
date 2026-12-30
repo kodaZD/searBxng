@@ -1,17 +1,17 @@
 //! Crawl a seed list into the local index, query it, and maintain it.
 //!
-//!   rustxng-index crawl --seeds seeds.txt --out ./index-data --max-pages 2000
+//!   searbxng-index crawl --seeds seeds.txt --out ./index-data --max-pages 2000
 //!       [--sitemaps] [--auto-sitemaps] [--resume] [--within-seed-path] [--skip-indexed]
 //!       [--max-per-host N] [--workers N] [--since RFC3339]
 //!       [--prune-missing [--scope PREFIX] [--dry-run]]
-//!   rustxng-index crawl --plan crawl-plan.toml --out ./index-data [--due]
-//!   rustxng-index search --index ./index-data "tokio runtime"
-//!   rustxng-index stats --index ./index-data
-//!   rustxng-index schedule --index ./index-data
-//!   rustxng-index verify|compact|backup DEST|restore FROM|migrate --index ./index-data
-//!   rustxng-index upsert-url URL --title T --body B --index ./index-data
-//!   rustxng-index delete-url URL --index ./index-data
-//!   rustxng-index embed --embedding-url URL --embedding-model MODEL --index ./index-data
+//!   searbxng-index crawl --plan crawl-plan.toml --out ./index-data [--due]
+//!   searbxng-index search --index ./index-data "tokio runtime"
+//!   searbxng-index stats --index ./index-data
+//!   searbxng-index schedule --index ./index-data
+//!   searbxng-index verify|compact|backup DEST|restore FROM|migrate --index ./index-data
+//!   searbxng-index upsert-url URL --title T --body B --index ./index-data
+//!   searbxng-index delete-url URL --index ./index-data
+//!   searbxng-index embed --embedding-url URL --embedding-model MODEL --index ./index-data
 //!
 //! Requests stay on the seed sites, obey robots and page directives, and share
 //! per-host pacing. Downloads, pending URLs, and sitemap traversal are bounded.
@@ -35,21 +35,21 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use rustxng::crawl::{self, ChangeFreq, Directives, Sitemap, SitemapUrl};
-use rustxng::crawler::adaptive::{AdaptivePolicy, StorageBudget, StorageVerdict};
-use rustxng::crawler::frontier::{
+use searbxng::crawl::{self, ChangeFreq, Directives, Sitemap, SitemapUrl};
+use searbxng::crawler::adaptive::{AdaptivePolicy, StorageBudget, StorageVerdict};
+use searbxng::crawler::frontier::{
     CrawlSource, FrontierEntry, PriorityFrontier, legacy_seed_scope_digest, scoped_frontier_file,
     seed_scope_digest,
 };
-use rustxng::crawler::metadata::{ChangeOutcome, UrlMetaStore, bounded_validator};
-use rustxng::crawler::politeness::{HostPermit, HostPoliteness};
-use rustxng::localindex::schedule::{self, CrawlPlan, PlannedSite, Schedule};
-use rustxng::localindex::vector::{
+use searbxng::crawler::metadata::{ChangeOutcome, UrlMetaStore, bounded_validator};
+use searbxng::crawler::politeness::{HostPermit, HostPoliteness};
+use searbxng::localindex::schedule::{self, CrawlPlan, PlannedSite, Schedule};
+use searbxng::localindex::vector::{
     MAX_VECTOR_BYTES, MAX_VECTORS, VECTOR_FILE_BASE_BYTES, VECTORS_FILE, VectorEncoder,
     embedding_input, encoded_v2_entry_bytes, input_fingerprint,
 };
-use rustxng::localindex::{LocalIndex, Page, has_cjk};
-use rustxng::robots::Robots;
+use searbxng::localindex::{LocalIndex, Page, has_cjk};
+use searbxng::robots::Robots;
 use scraper::{Html, Selector};
 use tantivy::{ReloadPolicy, TantivyDocument};
 
@@ -73,7 +73,7 @@ const MAX_BACKOFF: Duration = Duration::from_secs(300);
 
 fn usage() {
     println!(
-        "usage: rustxng-index <command> [options]
+        "usage: searbxng-index <command> [options]
 
 crawl (also --crawl)
   --seeds FILE            seed URLs, one per line (required without --plan)
@@ -138,7 +138,7 @@ import FILE.jsonl        add or replace one page per line, in one commit
 embed (also --embed)     write <index>/vectors.bin from an embeddings endpoint
   --embedding-url URL     OpenAI-compatible /embeddings endpoint (required)
   --embedding-model MODEL model name sent with every batch (required)
-  --embedding-api-key KEY bearer token, or RUSTXNG_EMBEDDING_API_KEY
+  --embedding-api-key KEY bearer token, or SEARBXNG_EMBEDDING_API_KEY
   --allow-private-embedding-url allow a loopback/private operator endpoint
   --batch-size N          texts per request (default 64)
   --index DIR
@@ -157,7 +157,7 @@ fn main() {
         usage();
         return;
     }
-    // Commands work both as `rustxng-index verify` and as `rustxng-index --verify`.
+    // Commands work both as `searbxng-index verify` and as `searbxng-index --verify`.
     let name = command.strip_prefix("--").unwrap_or(&command);
     let result = match name {
         "crawl" | "search" | "stats" | "schedule" | "report-schedule" => {
@@ -703,12 +703,12 @@ fn cmd_embed(
     if !endpoint.username().is_empty() || endpoint.password().is_some() {
         return Err("--embedding-url must not contain credentials".into());
     }
-    if !allow_private && !rustxng::fetch::is_fetchable(&endpoint) {
+    if !allow_private && !searbxng::fetch::is_fetchable(&endpoint) {
         return Err(
             "--embedding-url must be a public HTTP(S) endpoint; pass --allow-private-embedding-url only for an operator-run local service".into()
         );
     }
-    let api_key = embedding_api_key.or_else(|| std::env::var("RUSTXNG_EMBEDDING_API_KEY").ok());
+    let api_key = embedding_api_key.or_else(|| std::env::var("SEARBXNG_EMBEDDING_API_KEY").ok());
     let client = if allow_private {
         reqwest::blocking::Client::builder()
             .no_proxy()
@@ -717,7 +717,7 @@ fn cmd_embed(
             .build()
             .map_err(|_| "could not build embeddings client")?
     } else {
-        rustxng::fetch::public_blocking_client("rustxng-index")?
+        searbxng::fetch::public_blocking_client("searbxng-index")?
     };
     let mut encoder = VectorEncoder::new();
     let mut encoded_size = VECTOR_FILE_BASE_BYTES;
@@ -1098,7 +1098,7 @@ fn bare_host(host: &str) -> &str {
 }
 
 fn build_client(contact: &str) -> Result<reqwest::blocking::Client, String> {
-    rustxng::fetch::public_blocking_client(&crawl::user_agent(contact))
+    searbxng::fetch::public_blocking_client(&crawl::user_agent(contact))
 }
 
 fn same_site(source: &url::Url, target: &url::Url) -> bool {
@@ -1718,7 +1718,7 @@ impl Crawl {
     ) -> Result<reqwest::blocking::Response, FetchError> {
         let original = url.clone();
         for hop in 0..=MAX_REDIRECTS {
-            if !rustxng::fetch::is_fetchable(&url)
+            if !searbxng::fetch::is_fetchable(&url)
                 || !same_site(&original, &url)
                 || (resource == Resource::Page && !self.in_scope(url.as_str()))
             {
@@ -1809,7 +1809,7 @@ fn sitemap_urls(
         let Ok(url) = url::Url::parse(&location) else {
             continue;
         };
-        if same_site(seed, &url) && rustxng::fetch::is_fetchable(&url) {
+        if same_site(seed, &url) && searbxng::fetch::is_fetchable(&url) {
             if scheduled.len() >= options.max_sitemaps && !scheduled.contains(&location) {
                 state.note_discovery_incomplete();
             } else if scheduled.insert(location) {
@@ -1855,7 +1855,7 @@ fn sitemap_urls(
             let Ok(url) = url::Url::parse(&location) else {
                 continue;
             };
-            if !same_site(seed, &url) || !rustxng::fetch::is_fetchable(&url) {
+            if !same_site(seed, &url) || !searbxng::fetch::is_fetchable(&url) {
                 continue;
             }
             if is_index {
@@ -1894,7 +1894,7 @@ fn auto_sitemap_entries(
     match state.request(client, seed.clone(), delay, Resource::Page) {
         Ok(response) if response.status().is_success() => {
             if let Some(bytes) = read_capped(response, MAX_BODY_BYTES) {
-                if let Ok(html) = rustxng::content::parse_html(&String::from_utf8_lossy(&bytes)) {
+                if let Ok(html) = searbxng::content::parse_html(&String::from_utf8_lossy(&bytes)) {
                     html_links = crawl::html_sitemap_links(&html, seed);
                 } else {
                     state.note_discovery_incomplete();
@@ -1914,7 +1914,7 @@ fn auto_sitemap_entries(
         let Ok(url) = url::Url::parse(&location) else {
             continue;
         };
-        if same_site(seed, &url) && rustxng::fetch::is_fetchable(&url) {
+        if same_site(seed, &url) && searbxng::fetch::is_fetchable(&url) {
             if scheduled.len() >= options.max_sitemaps && !scheduled.contains(&location) {
                 state.note_discovery_incomplete();
             } else if scheduled.insert(location.clone()) {
@@ -1962,7 +1962,7 @@ fn auto_sitemap_entries(
             let Ok(url) = url::Url::parse(&entry.url) else {
                 continue;
             };
-            if !same_site(seed, &url) || !rustxng::fetch::is_fetchable(&url) {
+            if !same_site(seed, &url) || !searbxng::fetch::is_fetchable(&url) {
                 continue;
             }
             if is_index {
@@ -2085,7 +2085,7 @@ fn read_seeds(path: &Path) -> Result<Vec<String>, String> {
         }
         if let Some(url) = crawl::normalize_url(line) {
             let parsed = url::Url::parse(&url).map_err(|error| error.to_string())?;
-            if !rustxng::fetch::is_fetchable(&parsed) {
+            if !searbxng::fetch::is_fetchable(&parsed) {
                 return Err(format!("seed is not a public HTTP(S) URL: {url}"));
             }
             seeds.push(url);
@@ -3439,7 +3439,7 @@ fn fetch(
         };
     };
     let body = String::from_utf8_lossy(&bytes).into_owned();
-    let Ok(html) = rustxng::content::parse_html(&body) else {
+    let Ok(html) = searbxng::content::parse_html(&body) else {
         counters.failed.fetch_add(1, Ordering::Relaxed);
         crawl.note_discovery_incomplete();
         return if directives.noindex {
@@ -3465,7 +3465,7 @@ fn fetch(
         }
         let in_scope = |link: &String| {
             url::Url::parse(link)
-                .map(|target| same_site(&base, &target) && rustxng::fetch::is_fetchable(&target))
+                .map(|target| same_site(&base, &target) && searbxng::fetch::is_fetchable(&target))
                 .unwrap_or(false)
         };
         if crawl.prune_missing && !nofollow_links.is_empty() {
@@ -3490,14 +3490,14 @@ fn fetch(
         };
     }
     let title = page_title(&html);
-    let text = rustxng::content::main_text_limited(&html, 20_000);
+    let text = searbxng::content::main_text_limited(&html, 20_000);
     if title.is_empty() && text.is_empty() {
         return Fetch::Links(found);
     }
     let canonical = crawl::canonical_url(&html, &base)
         .or_else(|| crawl::normalize_url(base.as_str()))
         .unwrap_or_else(|| base.to_string());
-    let hash = rustxng::localindex::schema::content_hash(&title, &text);
+    let hash = searbxng::localindex::schema::content_hash(&title, &text);
     let lang = page_language(&html, &title, &text);
     let same_document = crawl::normalize_url(base.as_str()).as_deref() == Some(&canonical);
     Fetch::Page(Fetched {
@@ -4866,7 +4866,7 @@ mod tests {
         );
         for (path, agent) in requests.iter() {
             assert!(
-                agent.starts_with("rustxng-index/") && agent.contains("ops@example.org"),
+                agent.starts_with("searbxng-index/") && agent.contains("ops@example.org"),
                 "{path} was fetched as {agent:?}"
             );
         }
@@ -5547,11 +5547,11 @@ interval = "24h"
     #[cfg(unix)]
     #[test]
     fn interrupted_plan_child() {
-        let Ok(address) = std::env::var("RUSTXNG_TEST_INTERRUPT_ADDRESS") else {
+        let Ok(address) = std::env::var("SEARBXNG_TEST_INTERRUPT_ADDRESS") else {
             return;
         };
         install_interrupt_hook().unwrap();
-        let directory = PathBuf::from(std::env::var_os("RUSTXNG_TEST_INTERRUPT_ROOT").unwrap());
+        let directory = PathBuf::from(std::env::var_os("SEARBXNG_TEST_INTERRUPT_ROOT").unwrap());
         let options = Options {
             plan: Some(directory.join("crawl-plan.toml")),
             index: directory.join("index"),
@@ -5592,8 +5592,8 @@ interval = "24h"
 
             let mut process = Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "tests::interrupted_plan_child", "--nocapture"])
-                .env("RUSTXNG_TEST_INTERRUPT_ADDRESS", server.address.to_string())
-                .env("RUSTXNG_TEST_INTERRUPT_ROOT", directory.path())
+                .env("SEARBXNG_TEST_INTERRUPT_ADDRESS", server.address.to_string())
+                .env("SEARBXNG_TEST_INTERRUPT_ROOT", directory.path())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped())
                 .spawn()

@@ -1571,7 +1571,7 @@ impl PageReader {
                 break;
             }
         }
-        crate::robots::Robots::from_response(status, &String::from_utf8_lossy(&body), "rustxng")
+        crate::robots::Robots::from_response(status, &String::from_utf8_lossy(&body), "searbxng")
     }
 
     /// Fetch through the isolated page cache. Caller-supplied conditional
@@ -2715,7 +2715,7 @@ mod tests {
         listener.set_nonblocking(true).unwrap();
         let address = listener.local_addr().unwrap();
         let resolver = Arc::new(Answers(Mutex::new(VecDeque::from([vec![address]]))));
-        let client = blocking_client_with_resolver("rustxng-index", resolver.clone()).unwrap();
+        let client = blocking_client_with_resolver("searbxng-index", resolver.clone()).unwrap();
         assert!(
             client
                 .get(format!("http://example.test:{}/", address.port()))
@@ -2801,7 +2801,7 @@ mod tests {
             "invalid outgoing.keepalive_expiry"
         );
         outgoing.keepalive_expiry = 5.0;
-        outgoing.ca_bundle = Some("/nonexistent/rustxng-ca.pem".into());
+        outgoing.ca_bundle = Some("/nonexistent/searbxng-ca.pem".into());
         assert!(
             PageReader::new(&outgoing, &[])
                 .err()

@@ -159,7 +159,7 @@ jobs:
             --applied-sha "$APPLIED_SHA" \
             "${extra_args[@]}" > "$body_file"
 
-          marker='<!-- rustxng-dependabot-lint-autofix -->'
+          marker='<!-- searbxng-dependabot-lint-autofix -->'
           existing_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?per_page=100" \
             --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1 || true)
           if [ -n "$existing_id" ]; then

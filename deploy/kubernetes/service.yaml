@@ -1,4 +1,4 @@
-# Cluster-internal Service for the RustXNG Deployment.
+# Cluster-internal Service for the searBxng Deployment.
 # Expose publicly through an Ingress (TLS termination, rate limiting) —
 # see deploy/proxy/ for the proxy-level configuration.
 #
@@ -8,13 +8,13 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: rustxng
+  name: searbxng
   labels:
-    app: rustxng
+    app: searbxng
 spec:
   type: ClusterIP
   selector:
-    app: rustxng
+    app: searbxng
   ports:
     - name: http
       port: 29483

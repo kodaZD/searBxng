@@ -190,7 +190,7 @@ impl LocalIndex {
         maintenance::validate_managed_index(&index)?;
         tokenizer::register(index.tokenizers())?;
         let fields = Fields::resolve(&index.schema()).map_err(|error| {
-            format!("the index at {path:?} was {error}; rebuild it with `rustxng-index crawl`")
+            format!("the index at {path:?} was {error}; rebuild it with `searbxng-index crawl`")
         })?;
         let meta = IndexMeta::load(path)?;
         if let Some(meta) = &meta {

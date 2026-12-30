@@ -171,7 +171,7 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     let target = env::var("TARGET").unwrap();
     let host = env::var("HOST").unwrap_or_default();
-    println!("cargo:rustc-env=RUSTXNG_BUILD_TARGET={target}");
+    println!("cargo:rustc-env=SEARBXNG_BUILD_TARGET={target}");
 
     // The optional linked kernels need C11 plus x86_64 AVX2+FMA or aarch64 NEON assembly.
     if env::var_os("CARGO_FEATURE_NATIVE_KERNELS").is_none() {
@@ -261,7 +261,7 @@ fn main() {
     println!("cargo:rustc-link-search=native={}", out_dir.display());
     println!("cargo:rustc-link-lib=static=native_kernels");
     for source in [
-        "native/c/rxng_native.h",
+        "native/c/sbxng_native.h",
         "native/c/http_multi.h",
         "native/c/curl_abi_fallback.h",
         "native/c/kernels.c",

@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { lang, title, description } = Astro.props;
-const siteOrigin = 'https://xng.sahen.site';
+const siteOrigin = 'https://github.com/kodaZD/searBxng';
 const canonicalUrl = lang === 'en' ? `${siteOrigin}/en/` : `${siteOrigin}/`;
 const ogImageUrl = `${siteOrigin}/logo-wordmark.png`;
 const ogLocale = lang === 'en' ? 'en_US' : 'ja_JP';
@@ -18,15 +18,15 @@ const ogLocaleAlternate = lang === 'en' ? 'ja_JP' : 'en_US';
 const softwareSchema = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'RustXNG',
+  name: 'searBxng',
   applicationCategory: 'DeveloperApplication',
   applicationSubCategory: 'Metasearch engine',
   operatingSystem: 'Linux, macOS, Windows',
   description,
   url: `${siteOrigin}/`,
-  codeRepository: 'https://github.com/RustXNG/RustXNG',
+  codeRepository: 'https://github.com/kodaZD/searBxng',
   license: 'https://www.gnu.org/licenses/agpl-3.0.html',
-  programmingLanguage: 'Rust',
+  programmingLanguage: 'Blood',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   inLanguage: lang,
 };
@@ -44,7 +44,7 @@ const softwareSchema = {
     <link rel="alternate" hreflang="en" href={`${siteOrigin}/en/`} />
     <link rel="alternate" hreflang="x-default" href={`${siteOrigin}/`} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="RustXNG" />
+    <meta property="og:site_name" content="searBxng" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -54,17 +54,17 @@ const softwareSchema = {
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="960" />
     <meta property="og:image:height" content="260" />
-    <meta property="og:image:alt" content="RustXNG wordmark" />
+    <meta property="og:image:alt" content="searBxng wordmark" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="twitter:image:alt" content="RustXNG wordmark" />
+    <meta name="twitter:image:alt" content="searBxng wordmark" />
     <title>{title}</title>
     <script type="application/ld+json" set:html={JSON.stringify(softwareSchema)} />
     <script is:inline>
       (function () {
-        const saved = localStorage.getItem('rustxng-theme');
+        const saved = localStorage.getItem('searbxng-theme');
         document.documentElement.dataset.theme =
           saved === 'light' || saved === 'dark' ? saved : 'dark';
       })();
@@ -82,7 +82,7 @@ const softwareSchema = {
                 ? 'light'
                 : 'dark';
             document.documentElement.dataset.theme = next;
-            localStorage.setItem('rustxng-theme', next);
+            localStorage.setItem('searbxng-theme', next);
           };
         }
         const langLink = document.getElementById('lang-toggle');
@@ -91,7 +91,7 @@ const softwareSchema = {
             const choice = langLink.getAttribute('data-lang-choice');
             if (choice === 'ja' || choice === 'en') {
               document.cookie =
-                'rustxng_lang=' + choice + '; Path=/; Max-Age=31536000; SameSite=Lax';
+                'searbxng_lang=' + choice + '; Path=/; Max-Age=31536000; SameSite=Lax';
             }
           };
           langLink.onpointerdown = persistLang;

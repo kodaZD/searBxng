@@ -1,13 +1,13 @@
-# RustXNG deployment kit
+# searBxng deployment kit
 
-Production deployment options for a self-hosted RustXNG instance. Each runs
-RustXNG as a non-root user and exposes `/healthz` and `/readyz` for probes.
+Production deployment options for a self-hosted searBxng instance. Each runs
+searBxng as a non-root user and exposes `/healthz` and `/readyz` for probes.
 
 | Option | Files | Best for |
 | --- | --- | --- |
 | Docker Compose | [docker-compose.yml](docker-compose.yml) | single host, quickest start |
 | Docker / Podman | `docker run` below | single container without Compose |
-| systemd | [systemd/rustxng.service](systemd/rustxng.service) | bare-metal or VM, no container runtime |
+| systemd | [systemd/searbxng.service](systemd/searbxng.service) | bare-metal or VM, no container runtime |
 | Kubernetes | [kubernetes/](kubernetes/deployment.yaml) | clusters |
 | Reverse proxy | [proxy/nginx.conf](proxy/nginx.conf), [proxy/Caddyfile](proxy/Caddyfile) | public HTTPS endpoint |
 
@@ -56,9 +56,9 @@ to `mcp.allowed_hosts`.
 ## Image versions
 
 Pin an immutable release instead of `latest`. The examples use
-`ghcr.io/rustxng/rustxng:1.6.0`; replace it with the release you deploy. For a
-byte-exact pin use `ghcr.io/rustxng/rustxng@sha256:<digest>`, printed by
-`docker buildx imagetools inspect ghcr.io/rustxng/rustxng:1.6.0`. A release
+`ghcr.io/kodaZD/searbxng:1.6.0`; replace it with the release you deploy. For a
+byte-exact pin use `ghcr.io/kodaZD/searbxng@sha256:<digest>`, printed by
+`docker buildx imagetools inspect ghcr.io/kodaZD/searbxng:1.6.0`. A release
 candidate is published under its version tag only, for example `:1.6.0-rc.1`,
 and never moves `latest`.
 
@@ -80,14 +80,14 @@ secret_key = "replace-with-openssl-rand-hex-32"
 limiter = true
 
 [search]
-local_index_path = "/var/lib/rustxng/index-docs"
+local_index_path = "/var/lib/searbxng/index-docs"
 EOF
 install -d -o 10001 -g 10001 deploy/data      # writable index volume (uid of the image user)
 docker compose -f deploy/docker-compose.yml up -d
 docker compose -f deploy/docker-compose.yml ps   # "healthy" once /healthz answers
 ```
 
-Compose binds RustXNG to `0.0.0.0` inside the container and publishes the port
+Compose binds searBxng to `0.0.0.0` inside the container and publishes the port
 on host loopback at `127.0.0.1:29483:29483`. It mounts the settings
 read-only, keeps the index in `./data`, sets `no-new-privileges:true`, drops
 all capabilities, runs the container read-only (tmpfs `/tmp`), and limits
@@ -97,43 +97,43 @@ resources to 512 MiB / 2 CPUs. The healthcheck runs
 
 ## Docker / Podman single container
 
-Create a minimal `overrides.toml` setting `local_index_path = "/var/lib/rustxng/index-docs"`
+Create a minimal `overrides.toml` setting `local_index_path = "/var/lib/searbxng/index-docs"`
 under `[search]` (and any `[server]` / `[mcp]` overrides) to use the mounted
 data directory without replacing built-in defaults.
 
 ```bash
-install -d -o 10001 -g 10001 ./rustxng-data
-docker run -d --name rustxng \
+install -d -o 10001 -g 10001 ./searbxng-data
+docker run -d --name searbxng \
   --user 10001:10001 \
   --security-opt no-new-privileges:true \
   --cap-drop ALL --read-only --tmpfs /tmp \
   -p 127.0.0.1:29483:29483 \
   -v "$PWD/overrides.toml:/app/settings.toml:ro" \
-  -v "$PWD/rustxng-data:/var/lib/rustxng" \
+  -v "$PWD/searbxng-data:/var/lib/searbxng" \
   -e SEARXNG_SETTINGS_PATH=/app/settings.toml \
   --memory 512m --cpus 2 \
-  ghcr.io/rustxng/rustxng:1.6.0 --bind 0.0.0.0 --port 29483
+  ghcr.io/kodaZD/searbxng:1.6.0 --bind 0.0.0.0 --port 29483
 ```
 
 ## systemd
 
 ```bash
-sudo install -m 0644 deploy/systemd/rustxng.service /etc/systemd/system/
-sudo install -d -m 0750 /etc/rustxng
-sudo install -m 0640 overrides.toml /etc/rustxng/settings.toml
-sudo systemctl daemon-reload && sudo systemctl enable --now rustxng
+sudo install -m 0644 deploy/systemd/searbxng.service /etc/systemd/system/
+sudo install -d -m 0750 /etc/searbxng
+sudo install -m 0640 overrides.toml /etc/searbxng/settings.toml
+sudo systemctl daemon-reload && sudo systemctl enable --now searbxng
 ```
 
 systemd loads the root-owned settings file with `LoadCredential=` and passes
 the service a read-only copy at `%d/settings.toml`. The unit uses
 `DynamicUser=yes`, `ProtectSystem=strict`, `ProtectHome=yes`,
-`PrivateTmp=yes`, `NoNewPrivileges=yes`, and only `/var/lib/rustxng` is
+`PrivateTmp=yes`, `NoNewPrivileges=yes`, and only `/var/lib/searbxng` is
 writable (`ReadWritePaths`). It stops with `SIGTERM` and waits up to 15 s for
 in-flight requests to drain, and caps memory at 512 MiB.
 
 ## Kubernetes
 
-All replicas read one overrides `settings.toml` from the Secret `rustxng-settings`,
+All replicas read one overrides `settings.toml` from the Secret `searbxng-settings`,
 which carries `server.secret_key` and `mcp.auth_token` (if `mcp.http = true`).
 Prepare a minimal private overrides file outside Git with only the keys you
 change (do not copy the entire default `settings.toml`, or `--profile` defaults
@@ -141,19 +141,19 @@ are clobbered). `mcp.auth_token` has no environment variable, so it must be in
 this file.
 
 ```bash
-(umask 077; cat <<'EOF' > "$HOME/rustxng-k8s.toml"
+(umask 077; cat <<'EOF' > "$HOME/searbxng-k8s.toml"
 [server]
 base_url = "https://search.example.org/"
 secret_key = "replace-with-openssl-rand-hex-32"
 
 [search]
-local_index_path = "/var/lib/rustxng/index-docs"
+local_index_path = "/var/lib/searbxng/index-docs"
 EOF
 )
-# edit $HOME/rustxng-k8s.toml
-kubectl create secret generic rustxng-settings \
-  --from-file=settings.toml="$HOME/rustxng-k8s.toml"
-# create a PVC named rustxng-index (writable by uid/gid 10001, see fsGroup in the Deployment)
+# edit $HOME/searbxng-k8s.toml
+kubectl create secret generic searbxng-settings \
+  --from-file=settings.toml="$HOME/searbxng-k8s.toml"
+# create a PVC named searbxng-index (writable by uid/gid 10001, see fsGroup in the Deployment)
 kubectl apply -f deploy/kubernetes/deployment.yaml \
   -f deploy/kubernetes/service.yaml \
   -f deploy/kubernetes/pdb.yaml \

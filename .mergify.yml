@@ -23,11 +23,11 @@ merge_protections_settings:
         - approved-reviews-by = sahenjp
         - approved-reviews-by = RNA4219
         - approved-reviews-by = eightman999
-        - approved-reviews-by = @RustXNG/maintainers
+        - approved-reviews-by = @searBxng/maintainers
         - and:
             - -from-fork
             - author = github-actions[bot]
-            - head ~= ^release-please--branches--main(?:--components--rustxng)?$
+            - head ~= ^release-please--branches--main(?:--components--searbxng)?$
             - "label = autorelease: pending"
 
 merge_protections:
@@ -62,11 +62,11 @@ queue_rules:
           - approved-reviews-by = sahenjp
           - approved-reviews-by = RNA4219
           - approved-reviews-by = eightman999
-          - approved-reviews-by = @RustXNG/maintainers
+          - approved-reviews-by = @searBxng/maintainers
           - and:
               - -from-fork
               - author = github-actions[bot]
-              - head ~= ^release-please--branches--main(?:--components--rustxng)?$
+              - head ~= ^release-please--branches--main(?:--components--searbxng)?$
               - "label = autorelease: pending"
 
 priority_rules:

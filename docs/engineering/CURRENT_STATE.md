@@ -1,18 +1,18 @@
-# CURRENT_STATE — RustXNG
+# CURRENT_STATE — searBxng
 
 基準日 2026-12-19。対象は `v1.0.0`（正式安定版リリース）で、段階リリース（`v0.80.0` → `v0.90.0` → `v0.95.1` → `v1.0.0-rc.4` → `v1.0.0`）の状態を記録する。
 
 ## 何であるか
 
-RustXNG はセルフホスト型のメタ検索エンジンです。外部プロバイダーとローカルの Tantivy 索引の結果を統合し、HTTP API と MCP で検索結果、ページ本文、構造化抽出、根拠付き調査結果を提供します。ローカル索引には、選択したサイトと Wikipedia ダンプを取り込めます。LLM や外部検索サービスを必須にせず、`clean` プロファイルでは外部検索エンジンを使わずにローカル索引だけで検索できます。
+searBxng はセルフホスト型のメタ検索エンジンです。外部プロバイダーとローカルの Tantivy 索引の結果を統合し、HTTP API と MCP で検索結果、ページ本文、構造化抽出、根拠付き調査結果を提供します。ローカル索引には、選択したサイトと Wikipedia ダンプを取り込めます。LLM や外部検索サービスを必須にせず、`clean` プロファイルでは外部検索エンジンを使わずにローカル索引だけで検索できます。
 
 ## 構成
 
 | 項目 | 値 | 確認方法 |
 | --- | --- | --- |
-| パッケージ | `rustxng 1.0.0`、edition 2024、MSRV 1.89。正式安定版 `v1.0.0` | `Cargo.toml` |
+| パッケージ | `searbxng 1.0.0`、edition 2024、MSRV 1.89。正式安定版 `v1.0.0` | `Cargo.toml` |
 | feature | `default = []`。データベース検索元は `--features db-engines` の opt-in | `Cargo.toml` |
-| バイナリ | `rustxng`、`rustxng-index`、`rustxng-wikidump` | `Cargo.toml`、`src/bin/` |
+| バイナリ | `searbxng`、`searbxng-index`、`searbxng-wikidump` | `Cargo.toml`、`src/bin/` |
 | エンジン実装 | `src/engines/` の Rust ファイル 155 件。未検証・使えないアダプター群（計 73 モジュール）を削除済み | `git ls-files 'src/engines/*.rs'` |
 | エンジン設定 | `settings.toml` の 178 エントリ（有効 35、無効 143）。応答しない・壊れた・未検証のスクレイパー群を削除済み | TOML の `engines` 配列、[PROVIDERS.md](../PROVIDERS.md) |
 | 起動時に登録したエンジン | standard 35、full 40（API キーがある場合は `exaapi` が追加）、clean は外部エンジン 0 | `--check-config`、追加の API キーなし |
@@ -62,12 +62,12 @@ MCP ツールは `search`、`read_page`、`scrape_page`、`research` の 4 件�
 
 | 検証 | 結果 |
 | --- | --- |
-| オフラインリリースベンチマーク | `bench/harness/run.py --scenario full --binary target/release/rustxng --check-floors` で 15 件の floor がすべて合格 |
+| オフラインリリースベンチマーク | `bench/harness/run.py --scenario full --binary target/release/searbxng --check-floors` で 15 件の floor がすべて合格 |
 | レイテンシ | p50 / p95 / p99 = `0.57 / 1.25 / 1.47 ms`（EN `0.40/0.96/0.96`、JA `1.00/1.47/1.47`、KO `0.55/0.58/0.58`） |
 | スループット | `1,347 RPS @ C=1`（p95 1.18 ms）、`2,023 RPS @ C=4`（p95 3.31 ms）、`2,411 RPS @ C=16`（p95 6.76 ms）、error / timeout 0.0% |
 | リソース | peak RSS（`VmHWM`）`33,236 KB`（約 32.5 MiB）、CPU `1.204 ms`/request |
 | 品質 | `nDCG@10 0.9173`（EN/JA/KO）、`MRR@10 1.0`、dedup P/R `1.0 / 1.0`、extraction retention `97.4%` / noise `0.0%`、citation / conflict accuracy `1.0 / 1.0` |
-| release バイナリ | `rustxng` は 31.9 MiB（33,434,880 bytes、10進表記では 33.4 MB）。`db-engines` 既定有効時の 41.74 MB から約 8.3 MB（19.9%）削減 |
+| release バイナリ | `searbxng` は 31.9 MiB（33,434,880 bytes、10進表記では 33.4 MB）。`db-engines` 既定有効時の 41.74 MB から約 8.3 MB（19.9%）削減 |
 | 依存関係 | `cargo deny --locked check` は advisories / bans / licenses / sources が ok。`cargo audit` は脆弱性 0 件。`RUSTSEC-2026-0543`（chrono unmaintained）は 2027-05-21 までの期限付きで追跡 |
 
 詳細な測定条件と値は [PERFORMANCE.md](PERFORMANCE.md) に記録しています。オフライン fixture の結果であり、ライブ Web 検索や外部プロバイダーの品質を直接示すものではありません。

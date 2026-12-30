@@ -7,7 +7,7 @@ use axum::{
     routing::get,
 };
 use http_body_util::BodyExt;
-use rustxng::{
+use searbxng::{
     aggregator::Searcher,
     fetch::PageReader,
     settings::Settings,

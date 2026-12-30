@@ -30,7 +30,7 @@ fn env_map(pairs: &[(&str, &str)]) -> impl FnMut(&str) -> Option<String> {
 }
 
 /// Marks a child test process that runs the build script's `main`.
-const RUN_MAIN: &str = "RUSTXNG_TEST_RUN_BUILD_MAIN";
+const RUN_MAIN: &str = "SEARBXNG_TEST_RUN_BUILD_MAIN";
 
 #[test]
 fn build_main_child() {

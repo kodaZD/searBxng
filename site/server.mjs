@@ -71,5 +71,5 @@ function serveStatic(req, res) {
 const server = http.createServer(serveStatic);
 
 server.listen(PORT, HOST, () => {
-  console.log(`RustXNG Astro site listening on http://${HOST}:${PORT}`);
+  console.log(`searBxng Astro site listening on http://${HOST}:${PORT}`);
 });

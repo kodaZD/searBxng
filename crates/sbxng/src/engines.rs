@@ -605,7 +605,7 @@ pub fn build_single_req(
         EngineId::Dblp => {
             let mut s = HttpRequestSpec::get(
                 tag,
-                format!("https://api.dblp.org/v1/search/publ/api?q={enc}&format=json&h=10&c=0&app=rxng"),
+                format!("https://api.dblp.org/v1/search/publ/api?q={enc}&format=json&h=10&c=0&app=sbxng"),
             );
             s.extra_headers = Some("Accept: application/json".to_owned());
             s
@@ -3284,7 +3284,7 @@ fn eval_math_query(query: &str) -> Option<InstantAnswer> {
         kind: "math",
         title: format!("{} = {}", trimmed, formatted),
         value: formatted,
-        source: "rxng calculator".to_owned(),
+        source: "sbxng calculator".to_owned(),
         url: None,
     })
 }
@@ -3469,7 +3469,7 @@ fn eval_unit_query(query: &str) -> Option<InstantAnswer> {
         kind: "unit",
         title: format!("{} → {}", query.trim(), formatted),
         value: formatted,
-        source: "rxng unit converter".to_owned(),
+        source: "sbxng unit converter".to_owned(),
         url: None,
     })
 }

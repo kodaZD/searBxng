@@ -4,8 +4,8 @@
 
 | 用途 | ビルド | インストール |
 | --- | --- | --- |
-| 既定の軽量構成 | `cargo build --release --locked` | `cargo install rustxng --locked` |
-| データベース検索も利用 | `cargo build --release --locked --features db-engines` | `cargo install rustxng --locked --features db-engines` |
+| 既定の軽量構成 | `cargo build --release --locked` | `cargo install searbxng --locked` |
+| データベース検索も利用 | `cargo build --release --locked --features db-engines` | `cargo install searbxng --locked --features db-engines` |
 
 DBエンジンはどちらの構成でも設定上は既定無効です。既存の設定でDBエンジンを有効にしている場合は、`db-engines` 付きのバイナリを使ってください。SQLiteのビルドには同梱ライブラリをコンパイルするためのCツールチェーンが必要です。
 

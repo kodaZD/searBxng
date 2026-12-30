@@ -491,7 +491,7 @@ pub fn csv_response(response: &SearchResponse) -> Response {
         ));
     }
     let disposition = format!(
-        "attachment;Filename=rustxng-{}.csv",
+        "attachment;Filename=searbxng-{}.csv",
         response.search_query.replace(['"', '\r', '\n'], "")
     );
     (

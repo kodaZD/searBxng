@@ -1,3 +1,3 @@
-# Compatibility placeholder: RustXNG now ships the unified full engine set
+# Compatibility placeholder: searBxng now ships the unified full engine set
 # directly in `settings.toml`. `--profile full` and `--profile standard` both
 # load the unified defaults unchanged.

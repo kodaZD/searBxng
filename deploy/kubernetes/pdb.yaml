@@ -4,11 +4,11 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: rustxng
+  name: searbxng
   labels:
-    app: rustxng
+    app: searbxng
 spec:
   maxUnavailable: 1
   selector:
     matchLabels:
-      app: rustxng
+      app: searbxng

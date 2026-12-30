@@ -25,7 +25,7 @@ from reference_urls import matches_reference
 def target(url: str) -> str | None:
     for candidate in (url, url + ".html"):
         try:
-            request = urllib.request.Request(candidate, headers={"User-Agent": "rustxng-quality-eval"})
+            request = urllib.request.Request(candidate, headers={"User-Agent": "searbxng-quality-eval"})
             with urllib.request.urlopen(request, timeout=12) as response:
                 return response.url
         except Exception:  # noqa: BLE001 - unreachable references stay unchanged

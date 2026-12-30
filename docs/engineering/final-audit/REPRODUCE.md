@@ -1,8 +1,8 @@
 # REPRODUCE — 検証手順
 
 ```bash
-git clone https://github.com/RustXNG/RustXNG.git
-cd RustXNG
+git clone https://github.com/kodaZD/searBxng.git
+cd searBxng
 git checkout f7639ce
 # 本セッションの変更を適用した作業ツリー（未コミット）を使う
 
@@ -13,27 +13,27 @@ cargo check --locked --all-targets --no-default-features
 
 cargo test --locked --test extraction   # 本文抽出の回帰コーパス（ネットワーク不要）
 python3 -m unittest discover -s tools -p "test_*.py"
-python3 tools/smoke_agent_setup.py --binary target/debug/rustxng   # HTTP + /readyz + MCP stdio（オフライン）
+python3 tools/smoke_agent_setup.py --binary target/debug/searbxng   # HTTP + /readyz + MCP stdio（オフライン）
 
 # コンテナ相当（上書きだけの settings.toml を置き、索引の無い構成で起動）
 #   printf '# overrides only\n' > /tmp/settings.toml
-#   SEARXNG_SETTINGS_PATH=/tmp/settings.toml target/release/rustxng --bind 127.0.0.1 --port 29577
+#   SEARXNG_SETTINGS_PATH=/tmp/settings.toml target/release/searbxng --bind 127.0.0.1 --port 29577
 #   curl -s http://127.0.0.1:29577/readyz
-#   SEARXNG_SETTINGS_PATH=/tmp/settings.toml target/release/rustxng --check-config
+#   SEARXNG_SETTINGS_PATH=/tmp/settings.toml target/release/searbxng --check-config
 
 # コンテナ（この環境では docker が podman エミュレーション）
-podman build -t rustxng:local .
-podman run --detach --name rustxng-verify --publish 127.0.0.1:29578:29483 rustxng:local
+podman build -t searbxng:local .
+podman run --detach --name searbxng-verify --publish 127.0.0.1:29578:29483 searbxng:local
 curl -s http://127.0.0.1:29578/readyz
-podman exec rustxng-verify rustxng --check-config --profile clean
-podman stop -t 15 rustxng-verify
+podman exec searbxng-verify searbxng --check-config --profile clean
+podman stop -t 15 searbxng-verify
 python3 tools/check_provider_policy.py
 python3 tools/provider_inventory.py --check
 cargo audit --json
 
 # 性能（clean プロファイル、ローカル索引が必要）
-cargo build --release --locked --bin rustxng
-target/release/rustxng --profile clean --bind 127.0.0.1 --port 29558 &
+cargo build --release --locked --bin searbxng
+target/release/searbxng --profile clean --bind 127.0.0.1 --port 29558 &
 python3 tools/eval_quality.py --base http://127.0.0.1:29558 \
   --questions bench/quality-questions-100.json --delay 0 --json /tmp/clean100.json
 ```

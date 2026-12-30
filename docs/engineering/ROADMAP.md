@@ -1,4 +1,4 @@
-# RustXNG Roadmap — v1.0.0
+# searBxng Roadmap — v1.0.0
 
 > v1.0.0 は 2026-12-19 に公開済みです。以下は公開までの計画と記録です。現在の計画は [ROADMAP-V2.md](ROADMAP-V2.md) を参照してください。
 >
@@ -6,7 +6,7 @@
 
 ## 1. ビジョン
 
-RustXNGを単なるSearXNGのRust移植にとどめず、独自の検索技術、ネイティブ索引、クローラー、コンテンツ抽出、根拠管理、AIエージェント向けインターフェースを統合した、独立したオープンソース検索インフラへ発展させる。
+searBxngを単なるSearXNGのRust移植にとどめず、独自の検索技術、ネイティブ索引、クローラー、コンテンツ抽出、根拠管理、AIエージェント向けインターフェースを統合した、独立したオープンソース検索インフラへ発展させる。
 
 LLMや特定の外部検索サービスを必須とせず、低リソース環境でも動作し、性能・検索品質・安全性・信頼性を再現可能な検証によって証明する。
 
@@ -78,7 +78,7 @@ LLMや特定の外部検索サービスを必須とせず、低リソース環�
 - [x] `cargo fmt --all --check` と `cargo clippy --locked --all-targets -- -D warnings` を実行し、警告・エラー 0 件を確認した。
 - [x] 依存関係を監査した。`cookie`（`0.18.3`、RUSTSEC-2026-0594）と `url`（`2.5.9`、RUSTSEC-2026-0592）を更新し、`cargo deny --locked check`（advisories / bans / licenses / sources）と `tools/check_audit.py` が脆弱性 0 件で通過することを確認した。
 - [x] 6 種の fuzz ハーネスを実行し、`resp_reply` で検出された非 ASCII 先頭バイト（`0xd7 0xa0 0x0a`）の文字境界 panic を `src/engines/valkey_server.rs` と `src/cache.rs` の両方で修正・回帰テスト化した。再現条件と結果は [CURRENT_STATE.md](CURRENT_STATE.md) を参照。
-- [x] `v0.32.0..2f70206` の全差分を独立監査し、未参照の `title_dice` の削除、`/crawl` リダイレクト時の `Url::origin()` 呼び出し前の `is_fetchable` 検証、`search.early_stop_grace` の起動時検証、`rustxng-index --prune-missing` の取得失敗時スキップと `--dry-run` の読み取り専用化を修正した。
+- [x] `v0.32.0..2f70206` の全差分を独立監査し、未参照の `title_dice` の削除、`/crawl` リダイレクト時の `Url::origin()` 呼び出し前の `is_fetchable` 検証、`search.early_stop_grace` の起動時検証、`searbxng-index --prune-missing` の取得失敗時スキップと `--dry-run` の読み取り専用化を修正した。
 - [x] API・OpenAPI・MCP・文書・プロバイダー台帳を照合し、`/stats/errors` の OpenAPI 定義追加、`scrape_page` の MCP `outputSchema` 追加、`docs/providers.csv` の再生成を行い、整合テストがすべて通過することを確認した。
 - [x] `/scrape` と `/crawl` の件数・同時実行数・期限、早期打ち切り時のキャンセル、索引の削除同期の失敗時動作を検証した。
 - [x] `--check-engines` を standard で実行した（35 件中 29 件 ok、2 件 blocked、1 件 timeout、1 件 needs_config、2 件 empty）。詳細は [CURRENT_STATE.md](CURRENT_STATE.md) に記載する。
@@ -86,7 +86,7 @@ LLMや特定の外部検索サービスを必須とせず、低リソース環�
 - [x] 取り込み済みの不要ローカルブランチ（`pr-139`〜`pr-156`、`fix/merge-provenance`、`forktest2`、`t3/*`）と `prunable` worktree を確認・整理した。
 - [x] 2026-11-25 に GitHub を確認した。`v0.33.0` のリリース下書きと該当 PR は表示されなかった。
 - [ ] GitHub Actions で統合コミットの全ターゲットのテスト、Clippy、依存関係ポリシー、パッケージとマニフェストのバージョン一致、リリース成果物を検証する。
-- [ ] GitHub に依存しない CI と配布を実行して確認する。ローカルでは `tools/release_tools.py` でリリースノート生成と成果物検証を行え、`rustxng-infra` には GitLab ミラーと restic バックアップの実装がある。
+- [ ] GitHub に依存しない CI と配布を実行して確認する。ローカルでは `tools/release_tools.py` でリリースノート生成と成果物検証を行え、`searbxng-infra` には GitLab ミラーと restic バックアップの実装がある。
 
 **完了条件:** 既存機能について重大な既知の不具合・未対処の重大な脆弱性がなく、最新HEADに対する再現可能な検証結果とリリース成果物が存在すること。
 
@@ -94,7 +94,7 @@ LLMや特定の外部検索サービスを必須とせず、低リソース環�
 
 ## 5. v0.50.0 — Search Intelligence
 
-**目標:** RustXNG独自の検索技術を確立する。
+**目標:** searBxng独自の検索技術を確立する。
 
 ### 5.1 Adaptive Search Routing
 
@@ -166,7 +166,7 @@ flowchart TD
 
 ### 6.1 Native Crawler
 
-`src/crawler/`（`frontier.rs`、`politeness.rs`、`metadata.rs`、`adaptive.rs`）と `src/bin/rustxng-index.rs`、`src/crawl.rs`、`src/localindex/schedule.rs` により、永続優先度フロンティア・ホスト同時接続制限・自動 Sitemap 探索・変更検知・適応再クロール・容量制御を実装した。
+`src/crawler/`（`frontier.rs`、`politeness.rs`、`metadata.rs`、`adaptive.rs`）と `src/bin/searbxng-index.rs`、`src/crawl.rs`、`src/localindex/schedule.rs` により、永続優先度フロンティア・ホスト同時接続制限・自動 Sitemap 探索・変更検知・適応再クロール・容量制御を実装した。
 
 - [x] 永続的なクローラーフロンティア（`PriorityFrontier` と原子チェックポイント `crawl-frontier.json`）
 - [x] クロールキューの優先度管理（シード・Sitemap 優先度・再クロール超過率・深さ・リトライに基づくスコアとホスト公平配分）
@@ -187,11 +187,11 @@ flowchart TD
 - [x] Tantivy索引の高度化（スキーマ v4：`domains` 接尾辞フィールドによる O(1) ドメイン絞込み、`FAST` `indexed_at`/`content_hash`、`title_ja` の不要 `STORED` 削減、`index-meta.json`）
 - [x] 日本語・韓国語のトークナイザー最適化（`plain_v4` の全半角正規化・文字種境界分割と `cjk_v4` の CJK/ハングル連続範囲内バイグラム）
 - [x] 全文検索品質の改善（CJK バイグラム近接加点・鮮度加点・長語バイアス修正。50,000 文書ベンチで known-item Hit@1 100%、p50 5.9ms→0.44ms、ドメイン絞込み p50 7.9ms→0.77ms）
-- [x] ベクトル検索との統合（任意 `vectors.bin` サイドカー、`rustxng-index embed`、純 Rust コサイン類似度＋RRF 統合。未構成時はゼロコスト）
-- [x] インデックス圧縮（`LocalIndex::compact` / `rustxng-index compact` によるセグメント統合と GC）
-- [x] インデックスの整合性検証（`LocalIndex::verify_dir` / `rustxng-index verify` によるチェックサム・セグメント・スキーマ・サイドカー検証）
-- [x] スキーママイグレーション（`LocalIndex::migrate` / `rustxng-index migrate` による v3→v4 ステージング移行とバックアップ保全）
-- [x] オンライン索引更新（`LocalIndex::reload` / `upsert_page` / `delete_url`、`rustxng-index upsert-url`/`delete-url`、`Searcher::reload_local_indexes`）
+- [x] ベクトル検索との統合（任意 `vectors.bin` サイドカー、`searbxng-index embed`、純 Rust コサイン類似度＋RRF 統合。未構成時はゼロコスト）
+- [x] インデックス圧縮（`LocalIndex::compact` / `searbxng-index compact` によるセグメント統合と GC）
+- [x] インデックスの整合性検証（`LocalIndex::verify_dir` / `searbxng-index verify` によるチェックサム・セグメント・スキーマ・サイドカー検証）
+- [x] スキーママイグレーション（`LocalIndex::migrate` / `searbxng-index migrate` による v3→v4 ステージング移行とバックアップ保全）
+- [x] オンライン索引更新（`LocalIndex::reload` / `upsert_page` / `delete_url`、`searbxng-index upsert-url`/`delete-url`、`Searcher::reload_local_indexes`）
 - [x] バックアップ・復元（`backup`/`restore` の SHA-256 マニフェスト検証、`.managed.json` 再生成によるパス逸脱防止、非索引ファイル保全）
 - [x] 大規模ドキュメント集合での検証（`examples/index_scale_bench.rs` により 100,000 文書で約 64,000 docs/s の索引構築・圧縮・検証・バックアップ/破損検知・復元を実証）
 
@@ -263,7 +263,7 @@ Google規模の独自Webインデックスはv1.0の必須要件にしない。
 - [x] MCP相互運用性テスト（`tests/mcp.rs` 20 件・`tests/agent_integration_v070.rs`・`tools/test_mcp_interop.py` 実バイナリ stdio + Streamable HTTP 42 件）
 - [x] Python SDK（`sdk/python/`：外部依存ゼロ、全エンドポイント＋SSE ストリーミング＋50 件テスト）
 - [x] TypeScript SDK（`sdk/typescript/`：外部依存ゼロ、Node >= 20、全エンドポイント＋`AbortSignal`＋SSE＋41 件テスト）
-- [x] Rustクライアント（`src/client.rs`：`RustXngClient`、全エンドポイント＋SSE＋16 件テスト）
+- [x] Rustクライアント（`src/client.rs`：`SearBxngClient`、全エンドポイント＋SSE＋16 件テスト）
 - [x] OpenAPIからのクライアント生成（`docs/openapi.yaml` 全 15 操作 `operationId`・34 スキーマ、`tools/generate_clients.py` Python/TS 生成＋`tsc --noEmit --strict` 検証）
 - [x] AIエージェント向け統合例（`examples/agent/`：LLM 非依存調査・MCP stdio・RAG 引用検証の実行可能例 3 種）
 - [x] LLM非依存モードの維持（全検索・抽出・根拠管理・多段調査・MCP が LLM 設定なしで動作し、`local_only` では LLM 含め外部通信ゼロを保証）
@@ -339,7 +339,7 @@ v0.40.0 には HTTP 接続の再利用、キャッシュ、十分な検索結果
 
 すべての競合を全項目で上回る必要はない。比較できないものを単純な優劣として扱わない。
 
-**完了条件:** 主要な性能・検索品質・リソース消費を再現可能に測定し、RustXNG固有の価値を客観的な結果で説明できること。合否の数値基準はベースライン取得後に決め、最終測定前に固定する。固定 fixture の測定基盤と v1.0.0 候補の値は成立した。競合比較と profiler による残作業は、release gate の判断材料として未完了のまま残す。
+**完了条件:** 主要な性能・検索品質・リソース消費を再現可能に測定し、searBxng固有の価値を客観的な結果で説明できること。合否の数値基準はベースライン取得後に決め、最終測定前に固定する。固定 fixture の測定基盤と v1.0.0 候補の値は成立した。競合比較と profiler による残作業は、release gate の判断材料として未完了のまま残す。
 
 ---
 
@@ -392,7 +392,7 @@ v0.40.0 の `network.rs` と `fetch/direct.rs` には SSRF 対策と公開アド
 - [x] macOS — CI matrix と release artifact（外部 CI の検証）。
 - [x] Docker・Podman — Docker / OCI image は CI と release workflowで検証される。Podman 互換環境での最新再検証は残る。
 - [x] Docker Compose — hardened な `deploy/docker-compose.yml` がある。実ホストへの展開検証は残る。
-- [x] systemd — hardened な `deploy/systemd/rustxng.service` がある。実機 boot / restart 検証は残る。
+- [x] systemd — hardened な `deploy/systemd/searbxng.service` がある。実機 boot / restart 検証は残る。
 - [x] Kubernetes向け構成例 — Deployment、Service、PDB、NetworkPolicy がある。実クラスター検証は残る。
 - [x] リバースプロキシ構成例 — nginx と Caddy の例がある。公開 TLS 終端での検証は残る。
 - [x] 自動ビルド・配布 — release、container、release-please workflow が成果物、checksum、SBOM、attestation を扱う。
@@ -408,7 +408,7 @@ v0.40.0 の `network.rs` と `fetch/direct.rs` には SSRF 対策と公開アド
 - [ ] 独立したCI/CD — 未構築。
 - [ ] 独立したリリース配布経路 — 未構築。
 
-`rustxng-infra` の GitLab ミラーと restic のバックアップ・復元を使い、GitHub が停止した場合の開発・復旧手順を検証する。v0.40.0 ではローカルのリリースツールも利用できる。v1.0.0 候補では [OPERATIONS.md](../OPERATIONS.md) に GitHub 非依存の build / verify 手順を記載したが、実運用証明は外部作業として残る。
+`searbxng-infra` の GitLab ミラーと restic のバックアップ・復元を使い、GitHub が停止した場合の開発・復旧手順を検証する。v0.40.0 ではローカルのリリースツールも利用できる。v1.0.0 候補では [OPERATIONS.md](../OPERATIONS.md) に GitHub 非依存の build / verify 手順を記載したが、実運用証明は外部作業として残る。
 
 **完了条件:** 本番相当の環境で稼働・障害発生・復旧・アップグレード・配布を検証し、未対処の重大な既知の脆弱性がないこと。第三者が文書に従って導入できること。コード側の hardening と配布物は揃ったが、本番相当環境と第三者導入は未完了。
 
@@ -466,7 +466,7 @@ RC1、RC2、RC3と必要に応じて繰り返す。重大な問題が見つか�
 
 ## 12. v1.0.0 — Stable Release
 
-RustXNG 1.0 — Open Search Infrastructure for AI Agents
+searBxng 1.0 — Open Search Infrastructure for AI Agents
 
 ### 12.1 製品としての到達点
 
@@ -542,4 +542,4 @@ RustXNG 1.0 — Open Search Infrastructure for AI Agents
 
 ---
 
-**最終目標:** SearXNGの代替にとどまらず、独自の検索技術と実証された品質を持つ、独立したオープンソース検索インフラとしてRustXNGを確立する。
+**最終目標:** SearXNGの代替にとどまらず、独自の検索技術と実証された品質を持つ、独立したオープンソース検索インフラとしてsearBxngを確立する。

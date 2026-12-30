@@ -1,4 +1,4 @@
-"""Dataclass models for RustXNG API responses.
+"""Dataclass models for searBxng API responses.
 
 Every ``from_dict`` keeps the fields documented in ``docs/openapi.yaml`` and
 parks unknown keys in ``extra``, so responses from newer servers (including the

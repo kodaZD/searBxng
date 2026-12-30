@@ -2,15 +2,15 @@
 
 **履歴資料です。** これは2026年11月4日の旧プロファイル（v0.28.0開発時点）を使った観測であり、**v0.30.0のStandard・ローカル索引専用Clean・現在のFullの性能ではありません**。検索元・既定設定・許可条件は変更されています。現在の構成は[README](../README.ja.md)と[監査記録](PROVIDERS.md)、11月5日の[Standard測定](ISSUE-RESOLUTION-2026-11-05.md)、[現在のCleanの保存測定](CLEAN-PROFILE.md)を参照してください。
 
-同じ質問集・同じ採点で、当時のRustXNGの3構成とExa・Tavilyを並べました。
+同じ質問集・同じ採点で、当時のsearBxngの3構成とExa・Tavilyを並べました。
 
-構成は起動時に `--profile` で切り替えます（環境変数 `RUSTXNG_PROFILE` でも可）。
+構成は起動時に `--profile` で切り替えます（環境変数 `SEARBXNG_PROFILE` でも可）。
 
 | 構成 | 起動 | 中身 |
 | --- | --- | --- |
-| 旧フル版（`full-legacy`） | 当時の `rustxng --profile full`（旧 `settings.full.toml`） | 通常版＋禁止・制限・許諾未確認の検索先（Yahoo、Yahoo! JAPAN、NAVER、Keenable、fynd）。**個人利用でも規約は適用され、適切な許諾なしに禁止された取得方式は利用できない**。現行の `full` はその後エンジン構成・休止制御・BYOK API 群を更新した別構成です（[プロバイダー監査](PROVIDERS.md)） |
-| 通常版（既定） | `rustxng`（`settings.toml`） | キー不要でアクセス拒否の少ない検索先が中心 |
-| 旧クリーン版（`clean-legacy`） | 当時の `rustxng --profile clean`（旧 `settings.clean.toml`） | 公開APIの許可リストと自前クロール索引。**各APIの利用条件・再配布の許諾を一律に保証するものではない**。現在の`clean`は外部APIを使わないローカル索引専用構成で、この構成とは別物です（[CLEAN-PROFILE.md](CLEAN-PROFILE.md)） |
+| 旧フル版（`full-legacy`） | 当時の `searbxng --profile full`（旧 `settings.full.toml`） | 通常版＋禁止・制限・許諾未確認の検索先（Yahoo、Yahoo! JAPAN、NAVER、Keenable、fynd）。**個人利用でも規約は適用され、適切な許諾なしに禁止された取得方式は利用できない**。現行の `full` はその後エンジン構成・休止制御・BYOK API 群を更新した別構成です（[プロバイダー監査](PROVIDERS.md)） |
+| 通常版（既定） | `searbxng`（`settings.toml`） | キー不要でアクセス拒否の少ない検索先が中心 |
+| 旧クリーン版（`clean-legacy`） | 当時の `searbxng --profile clean`（旧 `settings.clean.toml`） | 公開APIの許可リストと自前クロール索引。**各APIの利用条件・再配布の許諾を一律に保証するものではない**。現在の`clean`は外部APIを使わないローカル索引専用構成で、この構成とは別物です（[CLEAN-PROFILE.md](CLEAN-PROFILE.md)） |
 
 **Exa と Tavily は API キーがないため今回は問い合わせていません。** 以前に収集した全問結果（`bench/content-exa.json`・`bench/content-tavily.json`、技術文書 100 問）を、同じ採点器で採点し直した値です。この 2 ファイルは取得環境にのみある保存データで、リポジトリでは `.gitignore` 済みです（`tools/collect_commercial.py` で再取得できます）。取得日が違うため、厳密な同時比較ではありません。
 

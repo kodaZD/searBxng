@@ -1,6 +1,6 @@
-# rustxng (Python)
+# searbxng (Python)
 
-Zero-dependency Python client for the RustXNG HTTP API:
+Zero-dependency Python client for the searBxng HTTP API:
 search, scrape, crawl, map, extract and deep research, using only the Python
 standard library (`urllib.request`, `dataclasses`). Drop it into any agent or
 virtual environment without installing anything.
@@ -13,15 +13,15 @@ Requires Python 3.11+.
 pip install .
 ```
 
-or copy the `rustxng/` package next to your code.
+or copy the `searbxng/` package next to your code.
 
 ## Usage
 
 ```python
-from rustxng import RustXNGClient
+from searbxng import SearBxngClient
 
 # Default endpoint is the loopback bind; supports use as a context manager.
-with RustXNGClient(base_url="http://127.0.0.1:29483", timeout=30.0) as client:
+with SearBxngClient(base_url="http://127.0.0.1:29483", timeout=30.0) as client:
     # Liveness / searchability. readyz() also parses the 503 answer
     # (ready=False with reasons) instead of raising.
     client.healthz()          # -> "OK"
@@ -76,31 +76,31 @@ client works against both current and future servers:
 ## Errors
 
 ```python
-from rustxng import RustXNGError, RustXNGHTTPError, RustXNGTimeoutError
+from searbxng import SearBxngError, SearBxngHTTPError, SearBxngTimeoutError
 
 try:
     client.search("rust")
-except RustXNGHTTPError as error:
+except SearBxngHTTPError as error:
     print(error.status, error.message)   # 429 "rate limited"
     print(error.retry_after)             # Retry-After header, e.g. "7"
-except RustXNGTimeoutError:
+except SearBxngTimeoutError:
     ...                                   # request exceeded the timeout
-except RustXNGError:
+except SearBxngError:
     ...                                   # transport-level failure
 ```
 
-`RustXNGHTTPError.body` keeps the raw response body; `error_kind`
+`SearBxngHTTPError.body` keeps the raw response body; `error_kind`
 (`validation`, `timeout`, `upstream`, ...) can be read from it to decide
 whether a retry makes sense.
 
 ## Redirects and validation
 
 Redirects are not followed by default: a 3xx answer raises
-`RustXNGHTTPError` with the redirect status, so a misconfigured endpoint
+`SearBxngHTTPError` with the redirect status, so a misconfigured endpoint
 cannot silently point the client (and its credentials) somewhere else.
 
 ```python
-client = RustXNGClient(base_url, follow_redirects=True)
+client = SearBxngClient(base_url, follow_redirects=True)
 ```
 
 With `follow_redirects=True`, hops are followed and credential-bearing

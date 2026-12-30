@@ -17,19 +17,19 @@ use std::time::Instant;
 
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
-use rustxng::aggregator::Searcher;
-use rustxng::budget::PayloadTokenizer;
-use rustxng::content;
-use rustxng::engine::EngineItem;
-use rustxng::evidence::{
+use searbxng::aggregator::Searcher;
+use searbxng::budget::PayloadTokenizer;
+use searbxng::content;
+use searbxng::engine::EngineItem;
+use searbxng::evidence::{
     SourceDocument, SourceTimestamps, compare_and_detect_conflicts, evaluate_independence,
     extract_paragraphs, verify_quote,
 };
-use rustxng::fetch::PageReader;
-use rustxng::localindex::LocalIndex;
-use rustxng::results::{ResultContainer, SearchResult, query_terms};
-use rustxng::settings::{LimiterSettings, Settings};
-use rustxng::web::{AppState, router};
+use searbxng::fetch::PageReader;
+use searbxng::localindex::LocalIndex;
+use searbxng::results::{ResultContainer, SearchResult, query_terms};
+use searbxng::settings::{LimiterSettings, Settings};
+use searbxng::web::{AppState, router};
 use serde::Deserialize;
 use tower::ServiceExt;
 
@@ -85,8 +85,8 @@ fn run_quality(path: &str) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-fn status_name(status: &rustxng::evidence::VerificationStatus) -> &'static str {
-    use rustxng::evidence::VerificationStatus::*;
+fn status_name(status: &searbxng::evidence::VerificationStatus) -> &'static str {
+    use searbxng::evidence::VerificationStatus::*;
     match status {
         ExactMatch => "ExactMatch",
         NormalizedMatch => "NormalizedMatch",

@@ -142,7 +142,7 @@ pub struct Settings {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub doi_resolvers: Option<toml::Table>,
     /// The built-in profile this configuration was loaded from. Not a
-    /// settings file field: `--profile` / `RUSTXNG_PROFILE` selects it, and a
+    /// settings file field: `--profile` / `SEARBXNG_PROFILE` selects it, and a
     /// user file only layers on top of it.
     #[serde(skip)]
     pub profile: Profile,
@@ -323,7 +323,7 @@ impl Default for General {
     fn default() -> Self {
         Self {
             debug: false,
-            instance_name: "RustXNG".into(),
+            instance_name: "searBxng".into(),
             contact_url: String::new(),
             donation_url: String::new(),
             privacypolicy_url: String::new(),
@@ -693,7 +693,7 @@ pub struct Search {
     pub local_index_weight: f64,
     /// Merge weight of `wikipedia_index` hits.
     pub wikipedia_index_weight: f64,
-    /// EXPERIMENTAL: directory of an index built by `rustxng-wikidump` (the
+    /// EXPERIMENTAL: directory of an index built by `searbxng-wikidump` (the
     /// opening of every Wikipedia article). Empty keeps it off. It is matched
     /// loosely (one content word is enough, ranking decides) and merged like
     /// any other source; it follows `local_index_merge`.
@@ -953,7 +953,7 @@ pub struct Outgoing {
     pub proxies: BTreeMap<String, String>,
     pub using_tor_proxy: bool,
     /// Announce ourselves honestly: every upstream request carries the fixed
-    /// `rustxng/<version> (+repo; contact)` User-Agent instead of a rotating
+    /// `searbxng/<version> (+repo; contact)` User-Agent instead of a rotating
     /// browser look-alike. API providers (Wikimedia, crates.io, Crossref, ...)
     /// ask for an identifiable client with a contact.
     pub identified_ua: bool,
@@ -1916,7 +1916,7 @@ impl Settings {
 pub enum Profile {
     /// Deprecated alias for the unified default configuration (`settings.toml`).
     Standard,
-    /// Unified default RustXNG configuration (`settings.toml`).
+    /// Unified default searBxng configuration (`settings.toml`).
     #[default]
     Full,
     /// `settings.clean.toml`: search only locally prebuilt crawl and dump indexes.
@@ -1927,7 +1927,7 @@ impl Profile {
     pub const NAMES: &'static str = "default, full, standard, clean";
 
     /// Parse a profile name (`default`, `normal`, `standard`, and `full` all
-    /// resolve to the unified RustXNG default configuration).
+    /// resolve to the unified searBxng default configuration).
     pub fn parse(name: &str) -> Result<Profile, String> {
         match name.trim().to_ascii_lowercase().as_str() {
             "default" | "normal" | "standard" | "full" => Ok(Profile::Full),
@@ -1939,9 +1939,9 @@ impl Profile {
         }
     }
 
-    /// The profile named by `RUSTXNG_PROFILE`, if set.
+    /// The profile named by `SEARBXNG_PROFILE`, if set.
     pub fn from_env() -> Result<Option<Profile>, String> {
-        match std::env::var("RUSTXNG_PROFILE") {
+        match std::env::var("SEARBXNG_PROFILE") {
             Ok(value) if !value.trim().is_empty() => Profile::parse(&value).map(Some),
             _ => Ok(None),
         }
@@ -2600,7 +2600,7 @@ engines:
         let settings = merged_yaml(
             r#"
 general:
-  instance_name: !label "RustXNG 日本語"
+  instance_name: !label "searBxng 日本語"
 server:
   port: !!int "29484"
   secret_key: 000123
@@ -2627,7 +2627,7 @@ engines:
 "#,
         );
 
-        assert_eq!(settings.general.instance_name, "RustXNG 日本語");
+        assert_eq!(settings.general.instance_name, "searBxng 日本語");
         assert_eq!(settings.server.port, 29484);
         assert_eq!(settings.server.secret_key, "000123");
         assert_eq!(settings.outgoing.request_timeout, 1.25);
@@ -3178,7 +3178,7 @@ engines:
 
     #[test]
     fn a_settings_file_is_laid_over_the_profile() {
-        let dir = std::env::temp_dir().join(format!("rustxng-profile-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("searbxng-profile-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("settings.toml");
         std::fs::write(
@@ -3189,7 +3189,7 @@ engines:
         let settings = Settings::load_profile(Some(&path), Profile::Full).unwrap();
         std::fs::remove_dir_all(&dir).ok();
         assert_eq!(settings.server.port, 19999);
-        assert_eq!(settings.general.instance_name, "RustXNG");
+        assert_eq!(settings.general.instance_name, "searBxng");
         assert!(
             !settings
                 .enabled_engines()

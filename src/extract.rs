@@ -1012,7 +1012,7 @@ mod tests {
                 get(|| async {
                     concat!(
                         "<html><head><title>Spec</title>",
-                        r#"<script type="application/ld+json">{"@type":"TechArticle","name":"RustXNG","author":{"name":"Sahen"}}</script>"#,
+                        r#"<script type="application/ld+json">{"@type":"TechArticle","name":"searBxng","author":{"name":"Sahen"}}</script>"#,
                         "</head><body><main><p>Body text.</p></main></body></html>"
                     )
                 }),
@@ -1041,7 +1041,7 @@ mod tests {
         assert_eq!(report.records[0].source, "jsonld");
         assert_eq!(
             report.records[0].fields.get("name").map(String::as_str),
-            Some("RustXNG")
+            Some("searBxng")
         );
         assert_eq!(
             report.records[0]

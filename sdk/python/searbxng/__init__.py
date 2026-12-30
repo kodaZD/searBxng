@@ -1,12 +1,12 @@
-"""RustXNG Python SDK: a zero-dependency client for the RustXNG HTTP API."""
+"""searBxng Python SDK: a zero-dependency client for the searBxng HTTP API."""
 
 from .client import (
     DEFAULT_BASE_URL,
     DEFAULT_TIMEOUT,
-    RustXNGClient,
-    RustXNGError,
-    RustXNGHTTPError,
-    RustXNGTimeoutError,
+    SearBxngClient,
+    SearBxngError,
+    SearBxngHTTPError,
+    SearBxngTimeoutError,
 )
 from .types import (
     BudgetUsage,
@@ -59,10 +59,10 @@ __all__ = [
     "Record",
     "ResearchReport",
     "ResearchSource",
-    "RustXNGClient",
-    "RustXNGError",
-    "RustXNGHTTPError",
-    "RustXNGTimeoutError",
+    "SearBxngClient",
+    "SearBxngError",
+    "SearBxngHTTPError",
+    "SearBxngTimeoutError",
     "ScoreBreakdown",
     "ScrapeBatchReport",
     "ScrapeResult",

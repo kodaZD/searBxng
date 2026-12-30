@@ -1,31 +1,31 @@
-# Hardened systemd unit for RustXNG.
+# Hardened systemd unit for searBxng.
 #
 # Install:
-#   sudo install -m 0644 deploy/systemd/rustxng.service /etc/systemd/system/
-#   sudo install -d -m 0750 -o root -g root /etc/rustxng
-#   sudo install -m 0640 /path/to/settings.toml /etc/rustxng/settings.toml
-#   sudo systemctl daemon-reload && sudo systemctl enable --now rustxng
+#   sudo install -m 0644 deploy/systemd/searbxng.service /etc/systemd/system/
+#   sudo install -d -m 0750 -o root -g root /etc/searbxng
+#   sudo install -m 0640 /path/to/settings.toml /etc/searbxng/settings.toml
+#   sudo systemctl daemon-reload && sudo systemctl enable --now searbxng
 #
-# The binary runs as a dynamic, unprivileged user; only /var/lib/rustxng is
+# The binary runs as a dynamic, unprivileged user; only /var/lib/searbxng is
 # writable (local index and crawl schedule). Point [search].local_index_path
-# in /etc/rustxng/settings.toml at /var/lib/rustxng/index-docs.
+# in /etc/searbxng/settings.toml at /var/lib/searbxng/index-docs.
 
 [Unit]
-Description=RustXNG metasearch server
-Documentation=https://github.com/RustXNG/RustXNG/tree/main/docs
+Description=searBxng metasearch server
+Documentation=https://github.com/kodaZD/searBxng/tree/main/docs
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-LoadCredential=settings.toml:/etc/rustxng/settings.toml
-ExecStart=/usr/local/bin/rustxng --config %d/settings.toml --bind 127.0.0.1 --port 29483
+LoadCredential=settings.toml:/etc/searbxng/settings.toml
+ExecStart=/usr/local/bin/searbxng --config %d/settings.toml --bind 127.0.0.1 --port 29483
 Environment=RUST_LOG=info
 
 # Dynamic, unprivileged runtime user; no lingering processes after stop.
 DynamicUser=yes
-StateDirectory=rustxng
-ReadWritePaths=/var/lib/rustxng
+StateDirectory=searbxng
+ReadWritePaths=/var/lib/searbxng
 
 # Hardening.
 NoNewPrivileges=yes

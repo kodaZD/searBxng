@@ -1421,7 +1421,7 @@ fn request_cache_key(request: &EngineRequest, proxy: Option<&str>) -> Result<Str
     Ok(crate::engine::util::hex_encode(&Sha256::digest(identity)))
 }
 
-/// Documented API hosts where RustXNG uses its identified User-Agent.
+/// Documented API hosts where searBxng uses its identified User-Agent.
 const DOCUMENTED_API_SUFFIXES: &[&str] = &[
     "wikipedia.org",
     "wikidata.org",
@@ -1486,7 +1486,7 @@ pub fn is_documented_api_host(url: &str) -> bool {
 /// The User-Agent of an instance that identifies itself (`identified_ua`).
 pub fn identified_user_agent(contact: &str) -> String {
     let base = format!(
-        "rustxng/{} (+https://github.com/RustXNG/RustXNG",
+        "searbxng/{} (+https://github.com/kodaZD/searBxng",
         env!("CARGO_PKG_VERSION")
     );
     match contact.trim() {
@@ -1497,7 +1497,7 @@ pub fn identified_user_agent(contact: &str) -> String {
 
 /// Returns the product identifier for clients without engine headers.
 pub fn default_user_agent() -> String {
-    format!("rustxng/{}", env!("CARGO_PKG_VERSION"))
+    format!("searbxng/{}", env!("CARGO_PKG_VERSION"))
 }
 
 #[cfg(test)]
@@ -2460,7 +2460,7 @@ mod tests {
         std::fs::write(file.path(), b"not a certificate").unwrap();
         outgoing.ca_bundle = Some(file.path().to_string_lossy().into_owned());
         assert!(build_client(&outgoing, None, reqwest::redirect::Policy::none(), None).is_err());
-        outgoing.ca_bundle = Some("/nonexistent/rustxng-ca.pem".into());
+        outgoing.ca_bundle = Some("/nonexistent/searbxng-ca.pem".into());
         assert!(build_client(&outgoing, None, reqwest::redirect::Policy::none(), None).is_err());
         assert!(outgoing.verify);
     }
@@ -2541,7 +2541,7 @@ mod tests {
         let network = network_with(|_| {});
         let first = network.user_agent();
         assert_eq!(first, network.user_agent());
-        assert!(first.starts_with("rustxng/"), "{first}");
+        assert!(first.starts_with("searbxng/"), "{first}");
         assert!(!first.contains("Mozilla"), "{first}");
     }
 
@@ -2886,11 +2886,11 @@ mod tests {
         });
         let first = network.user_agent();
         assert_eq!(first, network.user_agent());
-        assert!(first.starts_with("rustxng/"), "{first}");
+        assert!(first.starts_with("searbxng/"), "{first}");
         assert!(first.contains("ops@example.org"));
         assert!(!first.contains("Mozilla"));
         // The unconfigured default identifies itself too.
-        assert!(network_with(|_| {}).user_agent().starts_with("rustxng/"));
+        assert!(network_with(|_| {}).user_agent().starts_with("searbxng/"));
     }
 
     #[test]

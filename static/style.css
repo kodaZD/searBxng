@@ -1,4 +1,4 @@
-/* RustXNG default theme — aligned with the wordmark palette (teal / terracotta / slate). */
+/* searBxng default theme — aligned with the wordmark palette (teal / terracotta / slate). */
 :root, [data-theme="simple"] {
   color-scheme: light;
   --bg: #faf9f6;

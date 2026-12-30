@@ -32,7 +32,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent.parent
-AGENT = "rustxng-doc-catalog (+https://github.com/RustXNG/RustXNG)"
+AGENT = "searbxng-doc-catalog (+https://github.com/kodaZD/searBxng)"
 MANIFEST = "https://devdocs.io/docs.json"
 MAX_BYTES = 24 * 1024 * 1024
 DOC_HOST = re.compile(r"^(docs?|developer|devdocs|manual|learn|wiki|api|guides?)\.")

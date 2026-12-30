@@ -2,10 +2,10 @@
 #![cfg(feature = "db-engines")]
 
 use mysql::prelude::Queryable;
-use rustxng::engine::{Engine, EngineItem, EngineRegistry};
-use rustxng::engines::{mariadb_server::MariadbServer, mysql_server::MysqlServer};
-use rustxng::query::Query;
-use rustxng::settings::{EngineConfig, Settings};
+use searbxng::engine::{Engine, EngineItem, EngineRegistry};
+use searbxng::engines::{mariadb_server::MariadbServer, mysql_server::MysqlServer};
+use searbxng::query::Query;
+use searbxng::settings::{EngineConfig, Settings};
 
 #[test]
 #[ignore = "requires an isolated MySQL-compatible server and MYSQL_TEST_PORT"]
@@ -17,8 +17,8 @@ fn mysql_and_mariadb_engines_bind_parameters_and_page_real_rows() {
     let opts = mysql::OptsBuilder::new()
         .ip_or_hostname(Some("127.0.0.1"))
         .tcp_port(port)
-        .db_name(Some("rustxng_test"))
-        .user(Some("rustxng"))
+        .db_name(Some("searbxng_test"))
+        .user(Some("searbxng"))
         .pass(Some("fixture-password"));
     let mut setup = mysql::Conn::new(opts).unwrap();
     let table = format!("fixture_docs_{}", std::process::id());
@@ -29,8 +29,8 @@ fn mysql_and_mariadb_engines_bind_parameters_and_page_real_rows() {
         let mut config = EngineConfig::new("fixture", engine_id, "", &["general"]);
         for (key, value) in [
             ("host", "127.0.0.1".to_string()),
-            ("database", "rustxng_test".into()),
-            ("username", "rustxng".into()),
+            ("database", "searbxng_test".into()),
+            ("username", "searbxng".into()),
             ("password", "fixture-password".into()),
             (
                 "query_str",

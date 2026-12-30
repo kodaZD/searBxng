@@ -5,7 +5,7 @@
 set -euo pipefail
 
 host="${HEALTHCHECK_HOST:-127.0.0.1}"
-port="${SEARXNG_PORT:-29483}"
+port="${SEARBXNG_PORT:-${SEARXNG_PORT:-29483}}"
 
 request() {
   timeout 4 bash -c '

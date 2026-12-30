@@ -1,4 +1,4 @@
-//! `rxng` — Lightweight ASM/C11/Rust metasearch CLI, HTTP server, and MCP server.
+//! `sbxng` — Lightweight ASM/C11/Rust metasearch CLI, HTTP server, and MCP server.
 
 mod doc_catalog;
 mod engines;
@@ -19,15 +19,15 @@ use std::process::ExitCode;
 use crate::runner::SearchContext;
 use crate::types::{EngineId, OutputFormat, SearchRequest, TimeRange};
 
-const VERSION: &str = "rxng 0.1.0 (ASM+C11+Rust)";
+const VERSION: &str = "sbxng 0.1.0 (ASM+C11+Rust)";
 
-const USAGE: &str = "rxng - Lightweight ASM/C11/Rust metasearch CLI, HTTP server, and MCP server
+const USAGE: &str = "sbxng - Lightweight ASM/C11/Rust metasearch CLI, HTTP server, and MCP server
 
 USAGE:
-    rxng search <QUERY> [OPTIONS]
-    rxng serve [--bind 127.0.0.1] [--port 29484] [--state-dir DIR] [--proxy URL]
-    rxng mcp [--state-dir DIR] [--proxy URL]
-    rxng check-engines [--state-dir DIR] [--proxy URL]
+    sbxng search <QUERY> [OPTIONS]
+    sbxng serve [--bind 127.0.0.1] [--port 29484] [--state-dir DIR] [--proxy URL]
+    sbxng mcp [--state-dir DIR] [--proxy URL]
+    sbxng check-engines [--state-dir DIR] [--proxy URL]
 
 SEARCH OPTIONS:
     --format json|jsonl|urls|text   Output format (default: json)
@@ -83,7 +83,7 @@ fn main() -> ExitCode {
 
 fn cmd_search(args: &[String]) -> i32 {
     let mut req = SearchRequest {
-        proxy: std::env::var("RXNG_PROXY").ok().filter(|s| !s.is_empty()),
+        proxy: std::env::var("SBXNG_PROXY").ok().filter(|s| !s.is_empty()),
         ..SearchRequest::default()
     };
     let mut format = OutputFormat::Json;
@@ -251,7 +251,7 @@ fn cmd_serve(args: &[String]) -> i32 {
     let mut bind = "127.0.0.1".to_owned();
     let mut port: u16 = 29484;
     let mut state_dir: Option<String> = None;
-    let mut proxy = std::env::var("RXNG_PROXY").ok().filter(|s| !s.is_empty());
+    let mut proxy = std::env::var("SBXNG_PROXY").ok().filter(|s| !s.is_empty());
 
     let mut i = 0;
     while i < args.len() {
@@ -288,7 +288,7 @@ fn cmd_serve(args: &[String]) -> i32 {
 
 fn cmd_mcp(args: &[String]) -> i32 {
     let mut state_dir: Option<String> = None;
-    let mut proxy = std::env::var("RXNG_PROXY").ok().filter(|s| !s.is_empty());
+    let mut proxy = std::env::var("SBXNG_PROXY").ok().filter(|s| !s.is_empty());
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -312,7 +312,7 @@ fn cmd_mcp(args: &[String]) -> i32 {
 
 fn cmd_check_engines(args: &[String]) -> i32 {
     let mut state_dir: Option<String> = None;
-    let mut proxy = std::env::var("RXNG_PROXY").ok().filter(|s| !s.is_empty());
+    let mut proxy = std::env::var("SBXNG_PROXY").ok().filter(|s| !s.is_empty());
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {

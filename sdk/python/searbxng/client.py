@@ -1,4 +1,4 @@
-"""Zero-dependency HTTP client for the RustXNG API.
+"""Zero-dependency HTTP client for the searBxng API.
 
 The client uses only the Python standard library (``urllib.request``) so it can
 be dropped into any agent environment without installing anything. It speaks
@@ -91,11 +91,11 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         return request
 
 
-class RustXNGError(Exception):
+class SearBxngError(Exception):
     """Base class for every error raised by this client."""
 
 
-class RustXNGHTTPError(RustXNGError):
+class SearBxngHTTPError(SearBxngError):
     """The server answered with a non-2xx status.
 
     ``status`` and ``body`` keep the raw HTTP answer, ``message`` carries the
@@ -118,7 +118,7 @@ class RustXNGHTTPError(RustXNGError):
         self.retry_after = retry_after
 
 
-class RustXNGTimeoutError(RustXNGError):
+class SearBxngTimeoutError(SearBxngError):
     """The server did not answer within the configured timeout."""
 
 
@@ -153,10 +153,10 @@ def _iter_sse_lines(response: HTTPResponse) -> Iterator[str]:
             skip_lf = match.group(0) == "\r" and match.end() == len(buffer)
             line, buffer = buffer[: match.start()], buffer[match.end() :]
             if len(line) > SSE_MAX_LINE_CHARS:
-                raise RustXNGError(f"SSE line exceeds {SSE_MAX_LINE_CHARS} characters")
+                raise SearBxngError(f"SSE line exceeds {SSE_MAX_LINE_CHARS} characters")
             yield line
         if len(buffer) > SSE_MAX_LINE_CHARS:
-            raise RustXNGError(f"SSE line exceeds {SSE_MAX_LINE_CHARS} characters")
+            raise SearBxngError(f"SSE line exceeds {SSE_MAX_LINE_CHARS} characters")
         if not chunk:
             if buffer:
                 yield buffer
@@ -188,7 +188,7 @@ def _parse_sse(response: HTTPResponse) -> Iterator[dict[str, Any]]:
             data: Any = json.loads(payload)
         except ValueError as exc:
             if event in {"stage", "query", "source", "evidence", "warning", "done"}:
-                raise RustXNGError(f"invalid JSON in research {event} event") from exc
+                raise SearBxngError(f"invalid JSON in research {event} event") from exc
             data = payload
         if event == "done" and isinstance(data, dict) and data.get("type") == "done":
             data = data.get("report", data)
@@ -215,7 +215,7 @@ def _parse_sse(response: HTTPResponse) -> Iterator[dict[str, Any]]:
                 payload = payload[1:]
             event_chars += len(payload) + 1
             if event_chars > SSE_MAX_EVENT_CHARS:
-                raise RustXNGError(f"SSE event exceeds {SSE_MAX_EVENT_CHARS} characters")
+                raise SearBxngError(f"SSE event exceeds {SSE_MAX_EVENT_CHARS} characters")
             data_lines.append(payload)
         # ``id:`` and ``retry:`` carry no useful payload for a research stream.
     frame = dispatch()
@@ -223,11 +223,11 @@ def _parse_sse(response: HTTPResponse) -> Iterator[dict[str, Any]]:
         yield frame
 
 
-class RustXNGClient:
-    """Client for the JSON API of a RustXNG instance.
+class SearBxngClient:
+    """Client for the JSON API of a searBxng instance.
 
     Redirects are not followed by default: a 3xx answer raises
-    ``RustXNGHTTPError`` with the redirect status. With
+    ``SearBxngHTTPError`` with the redirect status. With
     ``follow_redirects=True`` redirects are followed, but ``Authorization``
     and other credential-bearing headers are stripped on cross-origin hops.
 
@@ -258,7 +258,7 @@ class RustXNGClient:
         handler = _SafeRedirectHandler if follow_redirects else _NoRedirectHandler
         self._opener = urllib.request.build_opener(handler)
 
-    def __enter__(self) -> RustXNGClient:
+    def __enter__(self) -> SearBxngClient:
         return self
 
     def __exit__(
@@ -308,17 +308,17 @@ class RustXNGClient:
         except urllib.error.HTTPError:
             raise
         except TimeoutError as exc:
-            raise RustXNGTimeoutError(
+            raise SearBxngTimeoutError(
                 f"request timed out after {self._timeout:g}s"
             ) from exc
         except urllib.error.URLError as exc:
             if isinstance(exc.reason, TimeoutError):
-                raise RustXNGTimeoutError(
+                raise SearBxngTimeoutError(
                     f"request timed out after {self._timeout:g}s"
                 ) from exc
-            raise RustXNGError(f"request failed: {exc.reason}") from exc
+            raise SearBxngError(f"request failed: {exc.reason}") from exc
         except (OSError, HTTPException) as exc:
-            raise RustXNGError(f"request failed: {exc}") from exc
+            raise SearBxngError(f"request failed: {exc}") from exc
 
     def _fetch(
         self,
@@ -345,17 +345,17 @@ class RustXNGClient:
         try:
             return response.read().decode("utf-8", errors="replace")
         except TimeoutError as exc:
-            raise RustXNGTimeoutError(
+            raise SearBxngTimeoutError(
                 f"request timed out after {self._timeout:g}s"
             ) from exc
         except (OSError, HTTPException) as exc:
-            raise RustXNGError(f"response read failed: {exc}") from exc
+            raise SearBxngError(f"response read failed: {exc}") from exc
 
     @staticmethod
     def _check_media_type(headers: Any, *expected: str) -> str:
         media_type = headers.get("content-type", "").partition(";")[0].strip().lower()
         if media_type not in expected:
-            raise RustXNGError(f"unexpected response media type: {media_type or '(missing)'}")
+            raise SearBxngError(f"unexpected response media type: {media_type or '(missing)'}")
         return media_type
 
     @staticmethod
@@ -363,10 +363,10 @@ class RustXNGClient:
         try:
             return json.loads(body)
         except ValueError as exc:
-            raise RustXNGError("invalid JSON response") from exc
+            raise SearBxngError("invalid JSON response") from exc
 
     @staticmethod
-    def _http_error(status: int, headers: Any, body: str) -> RustXNGHTTPError:
+    def _http_error(status: int, headers: Any, body: str) -> SearBxngHTTPError:
         message = body
         try:
             parsed = json.loads(body)
@@ -375,7 +375,7 @@ class RustXNGClient:
         if isinstance(parsed, dict) and isinstance(parsed.get("error"), str):
             message = parsed["error"]
         retry_after = headers.get("retry-after") if headers is not None else None
-        return RustXNGHTTPError(status, message, body, retry_after=retry_after)
+        return SearBxngHTTPError(status, message, body, retry_after=retry_after)
 
     def _request_json(
         self,
@@ -814,8 +814,8 @@ class RustXNGClient:
             try:
                 yield from _parse_sse(response)
             except TimeoutError as exc:
-                raise RustXNGTimeoutError(
+                raise SearBxngTimeoutError(
                     f"request timed out after {self._timeout:g}s"
                 ) from exc
             except (OSError, HTTPException) as exc:
-                raise RustXNGError(f"research stream read failed: {exc}") from exc
+                raise SearBxngError(f"research stream read failed: {exc}") from exc

@@ -1,5 +1,5 @@
 /**
- * Zero-dependency TypeScript client for the RustXNG HTTP API.
+ * Zero-dependency TypeScript client for the searBxng HTTP API.
  *
  * Uses the native `fetch` of Node >= 20 with `AbortSignal` cancellation and
  * consumes the SSE research stream across chunk boundaries. Redirects are
@@ -65,14 +65,14 @@ function isRedirectStatus(status: number): boolean {
   return status === 301 || status === 302 || status === 303 || status === 307 || status === 308;
 }
 
-export class RustXNGError extends Error {
+export class SearBxngError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
-    this.name = "RustXNGError";
+    this.name = "SearBxngError";
   }
 }
 
-export class RustXNGHttpError extends RustXNGError {
+export class SearBxngHttpError extends SearBxngError {
   /** Raw HTTP status code. */
   readonly status: number;
   /** Human-readable reason: the JSON `error` field when the body is JSON. */
@@ -84,7 +84,7 @@ export class RustXNGHttpError extends RustXNGError {
 
   constructor(status: number, reason: string, body: string, retryAfter: string | null = null) {
     super(`HTTP ${status}: ${reason}`);
-    this.name = "RustXNGHttpError";
+    this.name = "SearBxngHttpError";
     this.status = status;
     this.reason = reason;
     this.body = body;
@@ -92,12 +92,12 @@ export class RustXNGHttpError extends RustXNGError {
   }
 }
 
-export class RustXNGTimeoutError extends RustXNGError {
+export class SearBxngTimeoutError extends SearBxngError {
   readonly timeoutMs: number;
 
   constructor(timeoutMs: number) {
     super(`request timed out after ${timeoutMs}ms`);
-    this.name = "RustXNGTimeoutError";
+    this.name = "SearBxngTimeoutError";
     this.timeoutMs = timeoutMs;
   }
 }
@@ -214,7 +214,7 @@ async function* parseSse(
       data = JSON.parse(payload);
     } catch (cause) {
       if (RESEARCH_EVENTS.has(name)) {
-        throw new RustXNGError(`invalid JSON in research ${name} event`, { cause });
+        throw new SearBxngError(`invalid JSON in research ${name} event`, { cause });
       }
     }
     return { event: name, data: name === "done" ? doneData(data) : data };
@@ -233,7 +233,7 @@ async function* parseSse(
       if (payload.startsWith(" ")) payload = payload.slice(1);
       eventChars += payload.length + 1;
       if (eventChars > MAX_SSE_EVENT_CHARS) {
-        throw new RustXNGError(`SSE event exceeds ${MAX_SSE_EVENT_CHARS} characters`);
+        throw new SearBxngError(`SSE event exceeds ${MAX_SSE_EVENT_CHARS} characters`);
       }
       dataLines.push(payload);
     }
@@ -248,7 +248,7 @@ async function* parseSse(
     const lf = buffer.indexOf("\n");
     if (cr === -1 && lf === -1) {
       if (buffer.length > MAX_SSE_LINE_CHARS) {
-        throw new RustXNGError(`SSE line exceeds ${MAX_SSE_LINE_CHARS} characters`);
+        throw new SearBxngError(`SSE line exceeds ${MAX_SSE_LINE_CHARS} characters`);
       }
       return null;
     }
@@ -270,7 +270,7 @@ async function* parseSse(
       buffer += decoder.decode(chunk.value, { stream: true });
       for (let line = takeLine(); line !== null; line = takeLine()) {
         if (line.length > MAX_SSE_LINE_CHARS) {
-          throw new RustXNGError(`SSE line exceeds ${MAX_SSE_LINE_CHARS} characters`);
+          throw new SearBxngError(`SSE line exceeds ${MAX_SSE_LINE_CHARS} characters`);
         }
         const frame = processLine(line);
         if (frame !== undefined) yield frame;
@@ -299,7 +299,7 @@ interface RequestInitOptions extends RequestOptions {
   headers?: Record<string, string>;
 }
 
-export class RustXNGClient {
+export class SearBxngClient {
   readonly baseUrl: string;
   readonly timeoutMs: number;
   private readonly defaultHeaders: Record<string, string>;
@@ -310,7 +310,7 @@ export class RustXNGClient {
     if (baseUrl.includes("?") || baseUrl.includes("#")) {
       // A stray query or fragment would be silently appended to every
       // endpoint path, corrupting every request.
-      throw new RustXNGError("baseUrl must not contain a query string or fragment");
+      throw new SearBxngError("baseUrl must not contain a query string or fragment");
     }
     this.baseUrl = baseUrl.replace(/\/+$/, "");
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -356,10 +356,10 @@ export class RustXNGClient {
    * Resolve on response headers; `release` detaches the caller `signal`.
    * `timeoutMs` bounds the wait for headers only, so a body may outlive it.
    * A caller abort propagates unchanged; an internal timeout becomes
-   * `RustXNGTimeoutError`.
+   * `SearBxngTimeoutError`.
    *
    * Redirects are handled manually: by default a 3xx answer is surfaced as
-   * `RustXNGHttpError`. With `followRedirects` enabled, hops are followed up
+   * `SearBxngHttpError`. With `followRedirects` enabled, hops are followed up
    * to a bound, and credential-bearing headers are dropped on cross-origin
    * hops so they never leave the configured origin.
    */
@@ -406,7 +406,7 @@ export class RustXNGClient {
         const location = response.headers.get("location");
         if (location === null || hops >= MAX_REDIRECTS) {
           await response.body?.cancel();
-          throw new RustXNGError(`too many redirects (max ${MAX_REDIRECTS})`);
+          throw new SearBxngError(`too many redirects (max ${MAX_REDIRECTS})`);
         }
         const target = new URL(location, url).toString();
         if (!sameOrigin(url, target)) {
@@ -432,14 +432,14 @@ export class RustXNGClient {
     } catch (error) {
       release();
       if (callerSignal?.aborted) throw error;
-      if (error instanceof RustXNGError) throw error;
+      if (error instanceof SearBxngError) throw error;
       const reason = controller.signal.reason;
       const timedOut =
         (error instanceof DOMException && error.name === "TimeoutError") ||
         (reason instanceof DOMException && reason.name === "TimeoutError");
-      if (timedOut) throw new RustXNGTimeoutError(timeoutMs);
+      if (timedOut) throw new SearBxngTimeoutError(timeoutMs);
       const detail = error instanceof Error ? error.message : String(error);
-      throw new RustXNGError(`request failed: ${detail}`, { cause: error });
+      throw new SearBxngError(`request failed: ${detail}`, { cause: error });
     } finally {
       clearTimeout(timer);
     }
@@ -462,7 +462,7 @@ export class RustXNGClient {
     } catch {
       // Non-JSON body: keep the raw text as the reason.
     }
-    throw new RustXNGHttpError(
+    throw new SearBxngHttpError(
       response.status,
       reason,
       body,
@@ -483,13 +483,13 @@ export class RustXNGClient {
     const type = mediaType(response);
     if (type !== "application/json") {
       await response.body?.cancel().catch(() => undefined);
-      throw new RustXNGError(`unexpected response media type: ${type || "(missing)"}`);
+      throw new SearBxngError(`unexpected response media type: ${type || "(missing)"}`);
     }
     try {
       return (await response.json()) as T;
     } catch (cause) {
       if (signal?.aborted) throw cause;
-      throw new RustXNGError("failed to decode JSON response", { cause });
+      throw new SearBxngError("failed to decode JSON response", { cause });
     }
   }
 
@@ -713,13 +713,13 @@ export class RustXNGClient {
       }
       if (type !== "text/event-stream") {
         await response.body?.cancel().catch(() => undefined);
-        throw new RustXNGError(`unexpected response media type: ${type || "(missing)"}`);
+        throw new SearBxngError(`unexpected response media type: ${type || "(missing)"}`);
       }
-      if (response.body === null) throw new RustXNGError("research stream has no body");
+      if (response.body === null) throw new SearBxngError("research stream has no body");
       yield* parseSse(response.body);
     } catch (cause) {
-      if (request.signal?.aborted || cause instanceof RustXNGError) throw cause;
-      throw new RustXNGError("research stream read failed", { cause });
+      if (request.signal?.aborted || cause instanceof SearBxngError) throw cause;
+      throw new SearBxngError("research stream read failed", { cause });
     } finally {
       release();
     }

@@ -1,42 +1,42 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="static/logo-wordmark-light.png">
-    <img src="static/logo-wordmark.png" alt="RustXNG" width="340">
+    <img src="static/logo-wordmark.png" alt="searBxng" width="340">
   </picture>
 </h1>
 
 <p align="center">
-  Rust 製のセルフホスト型メタ検索・Web 抽出サーバー。単一バイナリで HTTP API・Web UI・MCP を提供します。
+  Blood コアを採用したセルフホスト型メタ検索・Web 抽出サーバー。SearXNG 互換の検索 API を提供します。
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="https://xng.sahen.site/">ウェブサイト</a> · <a href="docs/README.md">ドキュメント</a> · <a href="https://github.com/RustXNG/RustXNG/releases">Releases</a>
+  <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="https://github.com/kodaZD/searBxng/">ウェブサイト</a> · <a href="docs/README.md">ドキュメント</a> · <a href="https://github.com/kodaZD/searBxng/releases">Releases</a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="static/screenshot-dark.png">
-    <img src="static/screenshot-light.png" alt="rust programming language で検索した RustXNG の結果画面（mwmbl・local_index・wiby を統合表示）" width="820">
+    <img src="static/screenshot-light.png" alt="rust programming language で検索した searBxng の結果画面（mwmbl・local_index・wiby を統合表示）" width="820">
   </picture>
 </p>
 
 ```bash
-cargo install rustxng --locked
-rustxng setup        # 初期設定と MCP 構成を生成（AI・スクリプト向け: --json）
-rustxng
+cargo install searbxng --locked
+searbxng setup        # 初期設定と MCP 構成を生成（AI・スクリプト向け: --json）
+searbxng
 ```
 
 API キーや外部索引は不要です。既定で `http://127.0.0.1:29483/` にバインドします。配布バイナリと Docker は [インストール](#インストール) を参照してください。
 
 ### AI 向けセットアッププロンプト
 
-AI コーディングアシスタントにこのまま貼り付けて RustXNG をセットアップできます：
+AI コーディングアシスタントにこのまま貼り付けて searBxng をセットアップできます：
 
 ```text
-docs/AGENT-SETUP.md に従ってこの環境に RustXNG (https://github.com/RustXNG/RustXNG) をセットアップしてください。
-1. 既存の RustXNG サービス（http://127.0.0.1:29483/healthz と /config）や導入済みバイナリ（`rustxng --version`）を確認し、未導入なら `cargo install rustxng --locked` または SHA-256 検証済みのリリースバイナリを導入してください。
-2. `rustxng setup --json` を実行し、準備状態（ready）・起動コマンド・任意 BYOK API キー設定状況（Exa / Perplexity / Tavily / Serper / Firecrawl 等は未設定時自動スキップ）・MCP 設定を確認してください。
-3. MCP（`rustxng mcp`）の設定またはローカル HTTP サーバー（`127.0.0.1:29483`）の起動を行い、`/readyz` と JSON 形式の `/search` で動作確認したうえでエンドポイントを報告してください。
+docs/AGENT-SETUP.md に従ってこの環境に searBxng (https://github.com/kodaZD/searBxng) をセットアップしてください。
+1. 既存の searBxng サービス（http://127.0.0.1:29483/healthz と /config）や導入済みバイナリ（`searbxng --version`）を確認し、未導入なら `cargo install searbxng --locked` または SHA-256 検証済みのリリースバイナリを導入してください。
+2. `searbxng setup --json` を実行し、準備状態（ready）・起動コマンド・任意 BYOK API キー設定状況（Exa / Perplexity / Tavily / Serper / Firecrawl 等は未設定時自動スキップ）・MCP 設定を確認してください。
+3. MCP（`searbxng mcp`）の設定またはローカル HTTP サーバー（`127.0.0.1:29483`）の起動を行い、`/readyz` と JSON 形式の `/search` で動作確認したうえでエンドポイントを報告してください。
 ```
 
 ## 使用例
@@ -78,9 +78,9 @@ curl -sG 'http://127.0.0.1:29483/search' \
 #### Python ([`sdk/python`](sdk/python/README.md))
 
 ```python
-from rustxng import RustXNGClient
+from searbxng import SearBxngClient
 
-with RustXNGClient("http://127.0.0.1:29483") as client:
+with SearBxngClient("http://127.0.0.1:29483") as client:
     res = client.search("tokio runtime", language="ja", max_results=5)
     for item in res.results:
         print(item.title, item.url)
@@ -89,9 +89,9 @@ with RustXNGClient("http://127.0.0.1:29483") as client:
 #### TypeScript ([`sdk/typescript`](sdk/typescript/README.md))
 
 ```ts
-import { RustXNGClient } from "rustxng";
+import { SearBxngClient } from "searbxng";
 
-const client = new RustXNGClient({ baseUrl: "http://127.0.0.1:29483" });
+const client = new SearBxngClient({ baseUrl: "http://127.0.0.1:29483" });
 const res = await client.search("tokio runtime", { language: "ja" });
 console.log(res.results.map((r) => [r.title, r.url]));
 ```
@@ -169,8 +169,8 @@ stdio の設定例:
 ```json
 {
   "mcpServers": {
-    "rustxng": {
-      "command": "rustxng",
+    "searbxng": {
+      "command": "searbxng",
       "args": ["mcp"]
     }
   }
@@ -209,17 +209,17 @@ auth_token = "change-me"
 
 ## インストール
 
-- **配布バイナリ:** [Releases](https://github.com/RustXNG/RustXNG/releases)（Linux / macOS / Windows）。実行前に `.sha256` チェックサムを照合してください。
-- **Cargo**（Rust 1.89 以降と C ビルド環境）: `cargo install rustxng --locked`。PostgreSQL / MySQL / MariaDB / SQLite / MongoDB / Valkey を使う場合は `--features db-engines` を付けてください（[docs/LIGHTWEIGHT.md](docs/LIGHTWEIGHT.md)）。
-- **Docker**（Linux AMD64 / ARM64、[GHCR](https://github.com/orgs/RustXNG/packages/container/package/rustxng)）:
+- **配布バイナリ:** [Releases](https://github.com/kodaZD/searBxng/releases)（Linux / macOS / Windows）。実行前に `.sha256` チェックサムを照合してください。
+- **Cargo**（Rust 1.89 以降と C ビルド環境）: `cargo install searbxng --locked`。PostgreSQL / MySQL / MariaDB / SQLite / MongoDB / Valkey を使う場合は `--features db-engines` を付けてください（[docs/LIGHTWEIGHT.md](docs/LIGHTWEIGHT.md)）。
+- **Docker**（Linux AMD64 / ARM64、[GHCR](https://github.com/orgs/searBxng/packages/container/package/searbxng)）:
 
   <!-- x-release-please-start-version -->
-  安定版は `latest`、版固定は `ghcr.io/rustxng/rustxng:1.9.1` のように指定します。
+  安定版は `latest`、版固定は `ghcr.io/kodaZD/searbxng:1.9.1` のように指定します。
   <!-- x-release-please-end -->
 
   ```bash
   docker run --rm -p 127.0.0.1:29483:29483 \
-    ghcr.io/rustxng/rustxng:latest \
+    ghcr.io/kodaZD/searbxng:latest \
     --bind 0.0.0.0 --port 29483
   ```
 
@@ -235,9 +235,9 @@ curl --fail --get 'http://127.0.0.1:29483/search' \
 
 ## 検索ソース
 
-`rustxng` は `--profile` 指定なしで統合構成そのまま起動します。
+`searbxng` は `--profile` 指定なしで統合構成そのまま起動します。
 
-- **既定（`rustxng`）**: 同梱 Web 検索エンジン、技術・学術・参照系専門 API、内蔵公式文書カタログ・識別子リゾルバー、任意 BYOK 検索 API（Exa / Perplexity / Tavily / Serper / Firecrawl / DeepSeek / Linkup / Kagi 等、キー未設定時は自動スキップ）、およびローカル Tantivy 索引を統合。
+- **既定（`searbxng`）**: 同梱 Web 検索エンジン、技術・学術・参照系専門 API、内蔵公式文書カタログ・識別子リゾルバー、任意 BYOK 検索 API（Exa / Perplexity / Tavily / Serper / Firecrawl / DeepSeek / Linkup / Kagi 等、キー未設定時は自動スキップ）、およびローカル Tantivy 索引を統合。
 - **後方互換**: 旧 `--profile full` / `--profile standard` 指定もそのまま既定の統合構成として受け付けます。ローカル索引専用で動かす場合は `--profile clean` を引き続き利用できます（[docs/CLEAN-PROFILE.md](docs/CLEAN-PROFILE.md)）。詳細は [docs/PROVIDERS.md](docs/PROVIDERS.md) を参照してください。
 
 ### Web 画面の検索プロファイル
@@ -260,7 +260,7 @@ curl --fail --get 'http://127.0.0.1:29483/search' \
 | `GET /healthz`, `/readyz` | 稼働確認・検索準備完了確認（検索元なし時は `503`） |
 | `GET /stats`, `/metrics` | 実行時メトリクス |
 
-SDK: [Rust（`RustXngClient`）](src/client.rs) · [Python](sdk/python/README.md) · [TypeScript](sdk/typescript/README.md) · [エージェント実行例](examples/agent/README.md)
+SDK: [Rust（`SearBxngClient`）](src/client.rs) · [Python](sdk/python/README.md) · [TypeScript](sdk/typescript/README.md) · [エージェント実行例](examples/agent/README.md)
 
 <details>
 <summary>検索パラメーター・設定・運用</summary>
@@ -285,11 +285,11 @@ idle_timeout = 600
 ```
 
 ```bash
-rustxng --config my-settings.toml
+searbxng --config my-settings.toml
 ```
 
-- `rustxng --check-config`: ソケットを開かずに設定検証とエンジン構築を実行。
-- `rustxng --check-engines`: 各検索元を 1 回ずつ診断（`--json` / `--query` / `--timeout`）。ブロック表示は上流側の状態です。
+- `searbxng --check-config`: ソケットを開かずに設定検証とエンジン構築を実行。
+- `searbxng --check-engines`: 各検索元を 1 回ずつ診断（`--json` / `--query` / `--timeout`）。ブロック表示は上流側の状態です。
 - `--check-update` / `--update`: 配布バイナリの更新確認と更新。
 - `SIGTERM` と Ctrl-C で処理中リクエストの完了後に終了します。
 
@@ -306,7 +306,7 @@ rustxng --config my-settings.toml
 
 データセットが異なるため相互比較や単一索引 API（Exa / Tavily 等）との直接比較はできません。再現手順は [docs/BENCHMARK.md](docs/BENCHMARK.md) にあります。
 
-注記: 技術文書 100 問の正解ページは、内蔵の文書カタログが対象とする公式文書サイト（ローカル索引を作った場合はそのシードも）と重なっており、RustXNG 自身の検索元が有利に出ます。留意点は [構成別の比較記録](docs/COMPARISON-2026-11-04.md) を参照してください。
+注記: 技術文書 100 問の正解ページは、内蔵の文書カタログが対象とする公式文書サイト（ローカル索引を作った場合はそのシードも）と重なっており、searBxng 自身の検索元が有利に出ます。留意点は [構成別の比較記録](docs/COMPARISON-2026-11-04.md) を参照してください。
 
 ### MCP compact 形式と生 HTTP JSON の比較
 
@@ -332,4 +332,4 @@ rustxng --config my-settings.toml
 
 [AGPL-3.0-or-later](LICENSE)。SearXNG の設計とエンジン挙動を土台にしており、上流と第三者の帰属表示は [NOTICE](NOTICE) に残しています。このコードライセンスは外部検索プロバイダーのデータの取得や再配布を許可するものではありません。
 
-[Issues](https://github.com/RustXNG/RustXNG/issues) · [Discussions](https://github.com/RustXNG/RustXNG/discussions) · [GOVERNANCE.md](GOVERNANCE.md) · [MAINTAINERS.md](MAINTAINERS.md)
+[Issues](https://github.com/kodaZD/searBxng/issues) · [Discussions](https://github.com/kodaZD/searBxng/discussions) · [GOVERNANCE.md](GOVERNANCE.md) · [MAINTAINERS.md](MAINTAINERS.md)

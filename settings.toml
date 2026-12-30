@@ -1,4 +1,4 @@
-# rustxng settings — the format mirrors SearXNG's `settings.yml`.
+# searbxng settings — the format mirrors SearXNG's `settings.yml`.
 # Everything here can be overridden by a user file passed with `--config` or
 # `SEARXNG_SETTINGS_PATH`. See README.md and docs/PORTING.md.
 
@@ -8,7 +8,7 @@ categories_as_tabs = ["general", "images", "videos", "news", "map", "music", "it
 
 [general]
 debug = false
-instance_name = "RustXNG"
+instance_name = "searBxng"
 contact_url = ""
 enable_metrics = true
 
@@ -17,7 +17,7 @@ bind_address = "127.0.0.1"
 port = 29483
 # リクエストが無いままこの秒数が過ぎたら終了する（0 で無効）。
 # rdsh などが起動するサイドカーが残り続けるのを防ぐ用途。
-# 環境変数 RUSTXNG_IDLE_TIMEOUT でも指定できる。
+# 環境変数 SEARBXNG_IDLE_TIMEOUT でも指定できる。
 idle_timeout = 0
 # SIGTERM / Ctrl-C のあと、実行中リクエストを待つ最大秒数（既定 10）。
 # 期限を超えたら残りを打ち切り、子プロセスは kill_on_drop で終了する。
@@ -41,10 +41,10 @@ autocomplete = "wikipedia"
 autocomplete_min = 4
 default_lang = "auto"
 # --- 自前の索引（無ければ使わない）---
-# rustxng-index で作る BM25 索引（docs/LOCAL-INDEX.md）。空文字列で無効。
+# searbxng-index で作る BM25 索引（docs/LOCAL-INDEX.md）。空文字列で無効。
 # ディレクトリが無ければ黙って使わない。ヒットは上流の結果に足される。
 local_index_path = "index-docs"
-# Wikipedia の公式ダンプから作る索引（rustxng-wikidump、docs/WIKIPEDIA-INDEX.md）。
+# Wikipedia の公式ダンプから作る索引（searbxng-wikidump、docs/WIKIPEDIA-INDEX.md）。
 # 外部への問い合わせは増えない。ディレクトリが無ければ黙って使わない。
 wikipedia_index_path = "index-wikipedia"
 # インデックスのヒットを上流の結果に加える。品質は収録内容や検索語に左右される。
@@ -196,7 +196,7 @@ search_on_category_select = true
 hotkeys = "default"
 
 [outgoing]
-# When true, send the identified `rustxng/<version> (+repo; contact)` User-Agent
+# When true, send the identified `searbxng/<version> (+repo; contact)` User-Agent
 # on every request. When false (default), general HTML web engines send a
 # standard desktop User-Agent while documented API hosts still receive the
 # identified User-Agent with contact info to honor their published policies.
@@ -1232,7 +1232,7 @@ categories = ["science", "scientific publications"]
 paging = true
 
 # Dedicated automated DBLP API (CC0 1.0, launched 2026-12-16). Uses
-# app=rustxng_<version> for 2 req/s without a daily cap.
+# app=searbxng_<version> for 2 req/s without a daily cap.
 [[engines]]
 name = "dblp"
 engine = "dblp"

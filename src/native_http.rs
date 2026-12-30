@@ -56,9 +56,9 @@ mod ffi {
     pub(super) type OnDone = unsafe extern "C" fn(*const Response, *mut c_void) -> i32;
 
     unsafe extern "C" {
-        pub(super) fn rxng_http_pool_new(max_idle_handles: u32) -> *mut Pool;
-        pub(super) fn rxng_http_pool_free(pool: *mut Pool);
-        pub(super) fn rxng_http_exec_batch(
+        pub(super) fn sbxng_http_pool_new(max_idle_handles: u32) -> *mut Pool;
+        pub(super) fn sbxng_http_pool_free(pool: *mut Pool);
+        pub(super) fn sbxng_http_exec_batch(
             pool: *mut Pool,
             reqs: *const Request,
             count: usize,
@@ -67,14 +67,14 @@ mod ffi {
             user_ctx: *mut c_void,
             out_resps: *mut Response,
         ) -> c_int;
-        pub(super) fn rxng_http_resp_free(resp: *mut Response);
+        pub(super) fn sbxng_http_resp_free(resp: *mut Response);
     }
 }
 
 /// Request headers and TLS profile presented to the origin.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum NativeHttpIdentity {
-    /// Identifiable rustxng User-Agent for public APIs.
+    /// Identifiable searbxng User-Agent for public APIs.
     #[default]
     Api,
     Chrome,
@@ -318,13 +318,13 @@ impl Drop for RawResponses {
     fn drop(&mut self) {
         for response in &mut self.0 {
             // SAFETY: each slot is zeroed or filled by C, and freed exactly once.
-            unsafe { ffi::rxng_http_resp_free(response) };
+            unsafe { ffi::sbxng_http_resp_free(response) };
         }
     }
 }
 
 fn owned_response(raw: &ffi::Response) -> NativeHttpResponse {
-    // SAFETY: C keeps these buffers valid until `rxng_http_resp_free`.
+    // SAFETY: C keeps these buffers valid until `sbxng_http_resp_free`.
     unsafe {
         NativeHttpResponse {
             tag: raw.tag,
@@ -399,7 +399,7 @@ impl NativeHttpPool {
     /// Creates a pool keeping up to `max_idle_handles` (0 = default, max 64).
     pub fn new(max_idle_handles: u32) -> Result<Self, NativeHttpErr> {
         // SAFETY: no preconditions; failure is reported as null.
-        let raw = unsafe { ffi::rxng_http_pool_new(max_idle_handles) };
+        let raw = unsafe { ffi::sbxng_http_pool_new(max_idle_handles) };
         NonNull::new(raw)
             .map(|raw| Self { raw })
             .ok_or(NativeHttpErr::Unavailable)
@@ -465,7 +465,7 @@ impl NativeHttpPool {
         // SAFETY: both arrays hold `requests.len()` items, and every borrowed
         // pointer and the callback state outlive this blocking call.
         let status = unsafe {
-            ffi::rxng_http_exec_batch(
+            ffi::sbxng_http_exec_batch(
                 self.raw.as_ptr(),
                 raw_requests.as_ptr(),
                 raw_requests.len(),
@@ -487,8 +487,8 @@ impl NativeHttpPool {
 
 impl Drop for NativeHttpPool {
     fn drop(&mut self) {
-        // SAFETY: the pointer came from `rxng_http_pool_new` and is freed once.
-        unsafe { ffi::rxng_http_pool_free(self.raw.as_ptr()) };
+        // SAFETY: the pointer came from `sbxng_http_pool_new` and is freed once.
+        unsafe { ffi::sbxng_http_pool_free(self.raw.as_ptr()) };
     }
 }
 

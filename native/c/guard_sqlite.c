@@ -112,7 +112,7 @@ fail:
 #define sqlite3_column_blob sq_api.column_blob
 #define sqlite3_column_bytes sq_api.column_bytes
 
-struct rxng_guard {
+struct sbxng_guard {
     sqlite3 *db;
     pthread_mutex_t mu;
     uint32_t rng;    /* xorshift state, guarded by mu */
@@ -266,10 +266,10 @@ static int oldest_hit_since(sqlite3 *db, const char *engine, int64_t cutoff, int
     return rc;
 }
 
-rxng_guard_t *rxng_guard_open(const char *db_path) {
+sbxng_guard_t *sbxng_guard_open(const char *db_path) {
     if (!db_path || !*db_path) return NULL;
     if (pthread_once(&sq_once, load_sqlite3) != 0 || !sq_loaded) return NULL;
-    rxng_guard_t *g = calloc(1, sizeof(*g));
+    sbxng_guard_t *g = calloc(1, sizeof(*g));
     if (!g) return NULL;
 
     mkdir_parents(db_path);
@@ -304,24 +304,24 @@ fail:
     return NULL;
 }
 
-void rxng_guard_close(rxng_guard_t *g) {
+void sbxng_guard_close(sbxng_guard_t *g) {
     if (!g) return;
     pthread_mutex_destroy(&g->mu);
     sqlite3_close(g->db);
     free(g);
 }
 
-void rxng_guard_free(void *ptr) {
+void sbxng_guard_free(void *ptr) {
     free(ptr);
 }
 
-rxng_reserve_result_t rxng_guard_reserve(
-    rxng_guard_t *g, const char *engine, uint32_t min_spacing_ms,
+sbxng_reserve_result_t sbxng_guard_reserve(
+    sbxng_guard_t *g, const char *engine, uint32_t min_spacing_ms,
     uint32_t window_secs, uint32_t window_max, uint32_t busy_window_secs,
     uint32_t max_wait_ms) {
-    rxng_reserve_result_t res;
+    sbxng_reserve_result_t res;
     memset(&res, 0, sizeof(res));
-    res.status = RXNG_RESERVE_ERROR;
+    res.status = SBXNG_RESERVE_ERROR;
     if (!g || !engine) return res;
 
     struct state_row st;
@@ -334,7 +334,7 @@ rxng_reserve_result_t rxng_guard_reserve(
         goto rollback;
 
     if (st.cooldown_until_ms > now) {
-        res.status = RXNG_RESERVE_COOLDOWN;
+        res.status = SBXNG_RESERVE_COOLDOWN;
         res.retry_after_ms = clamp_u32(st.cooldown_until_ms - now);
         goto rollback;
     }
@@ -374,7 +374,7 @@ rxng_reserve_result_t rxng_guard_reserve(
             /* Book the next slot only after the oldest hit leaves the window. */
             int64_t window_wait = oldest + window_ms - now;
             if (window_wait > (int64_t)max_wait_ms) {
-                res.status = RXNG_RESERVE_BUSY;
+                res.status = SBXNG_RESERVE_BUSY;
                 res.retry_after_ms = clamp_u32(window_wait);
                 goto rollback;
             }
@@ -385,7 +385,7 @@ rxng_reserve_result_t rxng_guard_reserve(
     if (st.next_allowed_ms > slot) slot = st.next_allowed_ms;
 
     if (slot - now > (int64_t)max_wait_ms) {
-        res.status = RXNG_RESERVE_BUSY;
+        res.status = SBXNG_RESERVE_BUSY;
         res.wait_ms = clamp_u32(slot - now);
         goto rollback;
     }
@@ -426,7 +426,7 @@ rxng_reserve_result_t rxng_guard_reserve(
     }
     if (exec_sql(g->db, "COMMIT") != 0) goto rollback;
 
-    res.status = RXNG_RESERVE_OK;
+    res.status = SBXNG_RESERVE_OK;
     res.wait_ms = clamp_u32(slot - now);
     res.identity = clamp_u32(st.identity);
     goto out;
@@ -438,11 +438,11 @@ out:
     return res;
 }
 
-rxng_reserve_result_t rxng_guard_peek(rxng_guard_t *g, const char *engine,
+sbxng_reserve_result_t sbxng_guard_peek(sbxng_guard_t *g, const char *engine,
                                        uint32_t busy_window_secs) {
-    rxng_reserve_result_t res;
+    sbxng_reserve_result_t res;
     memset(&res, 0, sizeof(res));
-    res.status = RXNG_RESERVE_ERROR;
+    res.status = SBXNG_RESERVE_ERROR;
     if (!g || !engine) return res;
 
     struct state_row st;
@@ -456,10 +456,10 @@ rxng_reserve_result_t rxng_guard_peek(rxng_guard_t *g, const char *engine,
                    now - (int64_t)busy_window_secs * 1000,
                    &busy_count) == 0) {
         if (st.cooldown_until_ms > now) {
-            res.status = RXNG_RESERVE_COOLDOWN;
+            res.status = SBXNG_RESERVE_COOLDOWN;
             res.retry_after_ms = clamp_u32(st.cooldown_until_ms - now);
         } else {
-            res.status = RXNG_RESERVE_OK;
+            res.status = SBXNG_RESERVE_OK;
         }
         res.identity = clamp_u32(st.identity);
         res.busy_count = clamp_u32(busy_count);
@@ -468,7 +468,7 @@ rxng_reserve_result_t rxng_guard_peek(rxng_guard_t *g, const char *engine,
     return res;
 }
 
-void rxng_guard_record_ok(rxng_guard_t *g, const char *engine, uint32_t identity) {
+void sbxng_guard_record_ok(sbxng_guard_t *g, const char *engine, uint32_t identity) {
     if (!g || !engine) return;
     pthread_mutex_lock(&g->mu);
     if (ensure_state(g->db, engine) == 0) {
@@ -484,7 +484,7 @@ void rxng_guard_record_ok(rxng_guard_t *g, const char *engine, uint32_t identity
     pthread_mutex_unlock(&g->mu);
 }
 
-uint32_t rxng_guard_record_refusal(rxng_guard_t *g, const char *engine, int kind,
+uint32_t sbxng_guard_record_refusal(sbxng_guard_t *g, const char *engine, int kind,
                                     uint32_t retry_after_secs) {
     if (!g || !engine) return 0;
 
@@ -542,7 +542,7 @@ uint32_t rxng_guard_record_refusal(rxng_guard_t *g, const char *engine, int kind
     return cooldown;
 }
 
-uint32_t rxng_guard_rotate_identity(rxng_guard_t *g, const char *engine,
+uint32_t sbxng_guard_rotate_identity(sbxng_guard_t *g, const char *engine,
                                      uint32_t refused_identity) {
     if (!g || !engine) return 0;
     uint32_t identity = 0;
@@ -571,7 +571,7 @@ uint32_t rxng_guard_rotate_identity(rxng_guard_t *g, const char *engine,
     return identity;
 }
 
-int rxng_guard_get_session(rxng_guard_t *g, const char *engine, const char *kind,
+int sbxng_guard_get_session(sbxng_guard_t *g, const char *engine, const char *kind,
                            char *out_buf, size_t out_cap, size_t *out_len) {
     if (!g || !engine || !kind || !out_buf || out_cap == 0) return -1;
     int ret = 0;
@@ -616,7 +616,7 @@ int rxng_guard_get_session(rxng_guard_t *g, const char *engine, const char *kind
     return ret;
 }
 
-void rxng_guard_set_session(rxng_guard_t *g, const char *engine, const char *kind,
+void sbxng_guard_set_session(sbxng_guard_t *g, const char *engine, const char *kind,
                             const char *value, size_t value_len, uint32_t ttl_secs) {
     if (!g || !engine || !kind || !value) return;
     if (value_len > INT_MAX) return;
@@ -636,7 +636,7 @@ void rxng_guard_set_session(rxng_guard_t *g, const char *engine, const char *kin
     pthread_mutex_unlock(&g->mu);
 }
 
-void rxng_guard_forget_session(rxng_guard_t *g, const char *engine) {
+void sbxng_guard_forget_session(sbxng_guard_t *g, const char *engine) {
     if (!g || !engine) return;
     pthread_mutex_lock(&g->mu);
     sqlite3_stmt *st = prep(g->db,
@@ -649,7 +649,7 @@ void rxng_guard_forget_session(rxng_guard_t *g, const char *engine) {
 }
 
 /* Caller holds mu. Every 64th put purges expired cache rows. */
-static void prune_if_due(rxng_guard_t *g, int64_t now) {
+static void prune_if_due(sbxng_guard_t *g, int64_t now) {
     if (++g->writes & 63) return;
     static const char *SQL[] = {
         "DELETE FROM query_cache WHERE expires_ms<=?1",
@@ -663,7 +663,7 @@ static void prune_if_due(rxng_guard_t *g, int64_t now) {
     }
 }
 
-int rxng_guard_cache_get(rxng_guard_t *g, const char *key,
+int sbxng_guard_cache_get(sbxng_guard_t *g, const char *key,
                          uint8_t **out_payload, size_t *out_len) {
     if (!g || !key || !out_payload || !out_len) return 0;
     *out_payload = NULL;
@@ -700,7 +700,7 @@ int rxng_guard_cache_get(rxng_guard_t *g, const char *key,
     return ret;
 }
 
-void rxng_guard_cache_put(rxng_guard_t *g, const char *key,
+void sbxng_guard_cache_put(sbxng_guard_t *g, const char *key,
                           const uint8_t *payload, size_t payload_len,
                           uint32_t ttl_secs) {
     if (!g || !key || !payload) return;
@@ -724,7 +724,7 @@ void rxng_guard_cache_put(rxng_guard_t *g, const char *key,
     pthread_mutex_unlock(&g->mu);
 }
 
-int rxng_guard_relay_get(rxng_guard_t *g, const char *key,
+int sbxng_guard_relay_get(sbxng_guard_t *g, const char *key,
                          char *out_url, size_t out_cap, size_t *out_len) {
     if (!g || !key || !out_url || out_cap == 0) return -1;
     int ret = 0;
@@ -764,7 +764,7 @@ int rxng_guard_relay_get(rxng_guard_t *g, const char *key,
     return ret;
 }
 
-void rxng_guard_relay_put(rxng_guard_t *g, const char *key,
+void sbxng_guard_relay_put(sbxng_guard_t *g, const char *key,
                           const char *url, size_t url_len, uint32_t ttl_secs) {
     if (!g || !key || !url) return;
     if (url_len > INT_MAX) return;
@@ -784,7 +784,7 @@ void rxng_guard_relay_put(rxng_guard_t *g, const char *key,
     pthread_mutex_unlock(&g->mu);
 }
 
-void rxng_guard_record_latency(rxng_guard_t *g, const char *engine, uint32_t elapsed_ms) {
+void sbxng_guard_record_latency(sbxng_guard_t *g, const char *engine, uint32_t elapsed_ms) {
     if (!g || !engine) return;
     pthread_mutex_lock(&g->mu);
     if (ensure_state(g->db, engine) == 0) {
@@ -801,7 +801,7 @@ void rxng_guard_record_latency(rxng_guard_t *g, const char *engine, uint32_t ela
     pthread_mutex_unlock(&g->mu);
 }
 
-uint32_t rxng_guard_get_latency(rxng_guard_t *g, const char *engine) {
+uint32_t sbxng_guard_get_latency(sbxng_guard_t *g, const char *engine) {
     if (!g || !engine) return 0;
     uint32_t latency = 0;
     pthread_mutex_lock(&g->mu);

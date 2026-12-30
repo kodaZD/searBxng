@@ -1,24 +1,24 @@
-# Production Kubernetes Deployment for RustXNG.
+# Production Kubernetes Deployment for searBxng.
 #
 # Apply order: the settings Secret first, then this file with service.yaml,
 # pdb.yaml and networkpolicy.yaml.
 #
-# The Secret `rustxng-settings` must hold a minimal overrides `settings.toml`
+# The Secret `searbxng-settings` must hold a minimal overrides `settings.toml`
 # (do not copy the full default file, or `--profile` defaults are clobbered):
-#   kubectl create secret generic rustxng-settings --from-file=settings.toml=overrides.toml
+#   kubectl create secret generic searbxng-settings --from-file=settings.toml=overrides.toml
 # Never commit that file. Internet-facing setup: see deploy/README.md.
 # Include [server].secret_key, [mcp].auth_token (if mcp.http = true), and
-# [search].local_index_path = "/var/lib/rustxng/index-docs".
+# [search].local_index_path = "/var/lib/searbxng/index-docs".
 #
-# The index PVC `rustxng-index` must allow writes by uid/gid 10001 (the
-# image's `searxng` user); set fsGroup: 10001 below so Kubernetes handles it.
+# The index PVC `searbxng-index` must allow writes by uid/gid 10001 (the
+# image's `searbxng` user); set fsGroup: 10001 below so Kubernetes handles it.
 
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: rustxng
+  name: searbxng
   labels:
-    app: rustxng
+    app: searbxng
 spec:
   # MCP HTTP sessions are pod-local and the index PVC is typically ReadWriteOnce.
   # Recreate avoids multi-attach deadlocks during rollouts.
@@ -27,11 +27,11 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app: rustxng
+      app: searbxng
   template:
     metadata:
       labels:
-        app: rustxng
+        app: searbxng
     spec:
       securityContext:
         runAsNonRoot: true
@@ -41,9 +41,9 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: rustxng
-          # Pin a release or ghcr.io/rustxng/rustxng@sha256:<digest>; RC tags look like :1.6.0-rc.1
-          image: ghcr.io/rustxng/rustxng:1.6.0
+        - name: searbxng
+          # Pin a release or ghcr.io/kodaZD/searbxng@sha256:<digest>; RC tags look like :1.6.0-rc.1
+          image: ghcr.io/kodaZD/searbxng:1.6.0
           # IfNotPresent suits immutable tags and digests; use Always for a tag that can move.
           imagePullPolicy: IfNotPresent
           args: ["--bind", "0.0.0.0", "--port", "29483", "--config", "/app/settings.toml"]
@@ -52,7 +52,7 @@ spec:
               containerPort: 29483
               protocol: TCP
           env:
-            - name: SEARXNG_SETTINGS_PATH
+            - name: SEARBXNG_SETTINGS_PATH
               value: /app/settings.toml
             - name: RUST_LOG
               value: info
@@ -90,17 +90,17 @@ spec:
               subPath: settings.toml
               readOnly: true
             - name: index
-              mountPath: /var/lib/rustxng
+              mountPath: /var/lib/searbxng
             - name: tmp
               mountPath: /tmp
       terminationGracePeriodSeconds: 20
       volumes:
         - name: config
           secret:
-            secretName: rustxng-settings
+            secretName: searbxng-settings
         - name: index
           persistentVolumeClaim:
-            claimName: rustxng-index
+            claimName: searbxng-index
         - name: tmp
           emptyDir:
             medium: Memory

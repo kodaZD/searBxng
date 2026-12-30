@@ -6,19 +6,19 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
   <url>
-    <loc>https://xng.sahen.site/</loc>
+    <loc>https://github.com/kodaZD/searBxng/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://xng.sahen.site/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://xng.sahen.site/en/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://xng.sahen.site/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://github.com/kodaZD/searBxng/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://github.com/kodaZD/searBxng/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://github.com/kodaZD/searBxng/" />
   </url>
   <url>
-    <loc>https://xng.sahen.site/en/</loc>
+    <loc>https://github.com/kodaZD/searBxng/en/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://xng.sahen.site/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://xng.sahen.site/en/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://xng.sahen.site/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://github.com/kodaZD/searBxng/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://github.com/kodaZD/searBxng/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://github.com/kodaZD/searBxng/" />
   </url>
 </urlset>

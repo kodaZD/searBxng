@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark `rustxng --profile standard` latency, accuracy, RSS, threads, and CPU time."""
+"""Benchmark `searbxng --profile standard` latency, accuracy, RSS, threads, and CPU time."""
 
 import argparse
 import json
@@ -27,7 +27,7 @@ def proc_stats(pid: int) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--bin", required=True, help="Path to rustxng binary")
+    ap.add_argument("--bin", required=True, help="Path to searbxng binary")
     ap.add_argument("--questions", required=True, help="Path to questions.json")
     ap.add_argument("--port", type=int, default=29741)
     ap.add_argument("--out", help="Optional path to write raw JSON output")

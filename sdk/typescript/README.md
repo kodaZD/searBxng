@@ -1,6 +1,6 @@
-# rustxng (TypeScript)
+# searbxng (TypeScript)
 
-Zero-dependency TypeScript client for the RustXNG HTTP API: search, scrape,
+Zero-dependency TypeScript client for the searBxng HTTP API: search, scrape,
 crawl, map, extract and deep research, built on the native `fetch` of
 Node >= 20 with `AbortSignal` cancellation and SSE stream parsing. There are
 no runtime dependencies; the only dev dependency is TypeScript for the build.
@@ -20,10 +20,10 @@ npm run typecheck  # tsc --noEmit (strict)
 ## Usage
 
 ```ts
-import { RustXNGClient } from "rustxng";
+import { SearBxngClient } from "searbxng";
 
 // Default endpoint is the loopback bind.
-const client = new RustXNGClient({
+const client = new SearBxngClient({
   baseUrl: "http://127.0.0.1:29483",
   timeoutMs: 30_000,
   headers: { authorization: "Bearer ..." }, // optional default headers
@@ -94,34 +94,34 @@ client works against both current and future servers:
 ## Errors
 
 ```ts
-import { RustXNGError, RustXNGHttpError, RustXNGTimeoutError } from "rustxng";
+import { SearBxngError, SearBxngHttpError, SearBxngTimeoutError } from "searbxng";
 
 try {
   await client.search("rust");
 } catch (error) {
-  if (error instanceof RustXNGHttpError) {
+  if (error instanceof SearBxngHttpError) {
     console.log(error.status, error.reason); // 429 "rate limited"
     console.log(error.retryAfter); // Retry-After header, e.g. "7"
-  } else if (error instanceof RustXNGTimeoutError) {
+  } else if (error instanceof SearBxngTimeoutError) {
     // request exceeded timeoutMs
-  } else if (error instanceof RustXNGError) {
+  } else if (error instanceof SearBxngError) {
     // transport-level failure
   }
 }
 ```
 
-`RustXNGHttpError.body` keeps the raw response body; its `error_kind`
+`SearBxngHttpError.body` keeps the raw response body; its `error_kind`
 (`validation`, `timeout`, `upstream`, ...) decides whether a retry makes
 sense. A caller-initiated `AbortSignal` abort propagates unchanged.
 
 ## Redirects
 
 Redirects are not followed by default: a 3xx answer raises
-`RustXNGHttpError` with the redirect status, so a misconfigured endpoint
+`SearBxngHttpError` with the redirect status, so a misconfigured endpoint
 cannot silently point the client (and its credentials) somewhere else.
 
 ```ts
-const client = new RustXNGClient({ followRedirects: true });
+const client = new SearBxngClient({ followRedirects: true });
 ```
 
 With `followRedirects: true`, hops are followed up to a bound and

@@ -1,4 +1,4 @@
-"""End-to-end client tests against a canned RustXNG server.
+"""End-to-end client tests against a canned searBxng server.
 
 A single ``ThreadingHTTPServer`` on ``127.0.0.1:0`` implements every JSON
 endpoint. Behavior branches on magic request values (``q=invalid`` answers
@@ -21,18 +21,18 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from rustxng import (  # noqa: E402
-    RustXNGClient,
-    RustXNGError,
-    RustXNGHTTPError,
-    RustXNGTimeoutError,
+from searbxng import (  # noqa: E402
+    SearBxngClient,
+    SearBxngError,
+    SearBxngHTTPError,
+    SearBxngTimeoutError,
 )
-from rustxng.client import (  # noqa: E402
+from searbxng.client import (  # noqa: E402
     SSE_MAX_LINE_CHARS,
     _iter_sse_lines,
     _parse_sse,
 )
-from rustxng.types import (  # noqa: E402
+from searbxng.types import (  # noqa: E402
     CrawledPage,
     MappedUrl,
     Readiness,
@@ -509,7 +509,7 @@ class ClientTestCase(unittest.TestCase):
     def setUp(self) -> None:
         STATE.requests.clear()
         STATE.readyz_status = 200
-        self.client = RustXNGClient(base_url=self.base_url, timeout=5.0)
+        self.client = SearBxngClient(base_url=self.base_url, timeout=5.0)
 
     def last_request(self) -> dict:
         self.assertTrue(STATE.requests, "no request was recorded")
@@ -569,11 +569,11 @@ class TestHealthAndReadiness(ClientTestCase):
         self.assertEqual(newer.extra, {})
 
     def test_context_manager(self) -> None:
-        with RustXNGClient(base_url=self.base_url) as client:
+        with SearBxngClient(base_url=self.base_url) as client:
             self.assertEqual(client.healthz(), "OK")
 
     def test_custom_headers_are_sent(self) -> None:
-        client = RustXNGClient(
+        client = SearBxngClient(
             base_url=self.base_url, headers={"authorization": "Bearer tok"}
         )
         client.search("rust")
@@ -682,16 +682,16 @@ class TestSearch(ClientTestCase):
         self.assertEqual(breakdown.page_factor, 0.5)
 
     def test_validation_error_400(self) -> None:
-        with self.assertRaises(RustXNGHTTPError) as ctx:
+        with self.assertRaises(SearBxngHTTPError) as ctx:
             self.client.search("invalid")
         error = ctx.exception
         self.assertEqual(error.status, 400)
         self.assertEqual(error.message, "missing question")
         self.assertIn("error_kind", error.body)
-        self.assertIsInstance(error, RustXNGError)
+        self.assertIsInstance(error, SearBxngError)
 
     def test_rate_limit_429_carries_retry_after(self) -> None:
-        with self.assertRaises(RustXNGHTTPError) as ctx:
+        with self.assertRaises(SearBxngHTTPError) as ctx:
             self.client.search("rate")
         error = ctx.exception
         self.assertEqual(error.status, 429)
@@ -741,7 +741,7 @@ class TestScrape(ClientTestCase):
         self.assertEqual(record.fields, {"name": "Docs"})
 
     def test_scrape_upstream_error_502(self) -> None:
-        with self.assertRaises(RustXNGHTTPError) as ctx:
+        with self.assertRaises(SearBxngHTTPError) as ctx:
             self.client.scrape("https://unreachable.example/")
         self.assertEqual(ctx.exception.status, 502)
         self.assertEqual(ctx.exception.message, "fetch failed")
@@ -920,13 +920,13 @@ class TestResearch(ClientTestCase):
         self.assertIsInstance(report, ResearchReport)
 
     def test_research_deadline_504(self) -> None:
-        with self.assertRaises(RustXNGHTTPError) as ctx:
+        with self.assertRaises(SearBxngHTTPError) as ctx:
             self.client.research("deadline")
         self.assertEqual(ctx.exception.status, 504)
         self.assertIn("did not finish", ctx.exception.message)
 
     def test_research_post_deadline_504(self) -> None:
-        with self.assertRaises(RustXNGHTTPError) as ctx:
+        with self.assertRaises(SearBxngHTTPError) as ctx:
             self.client.research("deadline", queries=["a"])
         self.assertEqual(ctx.exception.status, 504)
 
@@ -958,13 +958,13 @@ class TestResearchStream(ClientTestCase):
         self.assertEqual(query["q"], "rust async runtimes")
 
     def test_sse_headers_override_client_default_case_insensitively(self) -> None:
-        client = RustXNGClient(self.base_url, headers={"AcCePt": "application/json"})
+        client = SearBxngClient(self.base_url, headers={"AcCePt": "application/json"})
         self.assertEqual(next(client.research_stream("rust"))["event"], "query")
         self.assertEqual(self.last_request()["headers"]["Accept"], "text/event-stream")
 
     def test_sse_delivers_first_event_while_server_waits_to_send_second(self) -> None:
         ALLOW_SECOND_EVENT.clear()
-        client = RustXNGClient(self.base_url, timeout=1.0)
+        client = SearBxngClient(self.base_url, timeout=1.0)
         stream = client.research_stream("slow-stream")
         try:
             self.assertEqual(next(stream), {"event": "query", "data": {"query": "first"}})
@@ -975,11 +975,11 @@ class TestResearchStream(ClientTestCase):
             stream.close()
 
     def test_sse_rejects_unexpected_media_type(self) -> None:
-        with self.assertRaisesRegex(RustXNGError, "text/html"):
+        with self.assertRaisesRegex(SearBxngError, "text/html"):
             self.collect("html-stream")
 
     def test_sse_wraps_invalid_json_fallback(self) -> None:
-        with self.assertRaises(RustXNGError) as ctx:
+        with self.assertRaises(SearBxngError) as ctx:
             self.collect("invalid-json")
         self.assertIsInstance(ctx.exception.__cause__, json.JSONDecodeError)
 
@@ -997,7 +997,7 @@ class TestResearchStream(ClientTestCase):
                 return None
 
         with patch.object(self.client, "_open_stream", return_value=BrokenBody()):
-            with self.assertRaises(RustXNGError) as ctx:
+            with self.assertRaises(SearBxngError) as ctx:
                 self.collect("broken")
         self.assertIsInstance(ctx.exception.__cause__, OSError)
 
@@ -1024,11 +1024,11 @@ class TestResearchStream(ClientTestCase):
         self.assertEqual(events[1]["data"], "plain-cr")
 
     def test_sse_oversized_line_is_rejected(self) -> None:
-        with self.assertRaises(RustXNGError):
+        with self.assertRaises(SearBxngError):
             list(self.client.research_stream("huge"))
 
     def test_sse_oversized_event_is_rejected(self) -> None:
-        with self.assertRaises(RustXNGError):
+        with self.assertRaises(SearBxngError):
             list(self.client.research_stream("huge-event"))
 
     def test_sse_json_fallback_becomes_done_event(self) -> None:
@@ -1055,34 +1055,34 @@ class TestResearchStream(ClientTestCase):
         self.assertEqual(body["queries"], ["rust async runtime"])
 
     def test_sse_deadline_504(self) -> None:
-        with self.assertRaises(RustXNGHTTPError) as ctx:
+        with self.assertRaises(SearBxngHTTPError) as ctx:
             list(self.client.research_stream("deadline"))
         self.assertEqual(ctx.exception.status, 504)
 
 
 class TestTransportErrors(ClientTestCase):
     def test_timeout_raises_timeout_error(self) -> None:
-        client = RustXNGClient(base_url=self.base_url, timeout=0.15)
-        with self.assertRaises(RustXNGTimeoutError):
+        client = SearBxngClient(base_url=self.base_url, timeout=0.15)
+        with self.assertRaises(SearBxngTimeoutError):
             client.search("slow")
 
     def test_timeout_error_is_base_error(self) -> None:
-        self.assertTrue(issubclass(RustXNGTimeoutError, RustXNGError))
-        self.assertTrue(issubclass(RustXNGHTTPError, RustXNGError))
+        self.assertTrue(issubclass(SearBxngTimeoutError, SearBxngError))
+        self.assertTrue(issubclass(SearBxngHTTPError, SearBxngError))
 
     def test_connection_failure_raises_base_error(self) -> None:
         server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         port = server.server_address[1]
         server.server_close()
-        client = RustXNGClient(base_url=f"http://127.0.0.1:{port}", timeout=2.0)
-        with self.assertRaises(RustXNGError) as ctx:
+        client = SearBxngClient(base_url=f"http://127.0.0.1:{port}", timeout=2.0)
+        with self.assertRaises(SearBxngError) as ctx:
             client.healthz()
         # A transport failure, not an HTTP status or a timeout.
-        self.assertNotIsInstance(ctx.exception, RustXNGHTTPError)
-        self.assertNotIsInstance(ctx.exception, RustXNGTimeoutError)
+        self.assertNotIsInstance(ctx.exception, SearBxngHTTPError)
+        self.assertNotIsInstance(ctx.exception, SearBxngTimeoutError)
 
     def test_unexpected_status_raises(self) -> None:
-        with self.assertRaises(RustXNGHTTPError) as ctx:
+        with self.assertRaises(SearBxngHTTPError) as ctx:
             self.client._request_json("GET", "/nope")
         self.assertEqual(ctx.exception.status, 404)
 
@@ -1114,7 +1114,7 @@ class TestRedirects(ClientTestCase):
         CROSS_STATE.requests.clear()
 
     def test_redirects_are_refused_by_default(self) -> None:
-        with self.assertRaises(RustXNGHTTPError) as ctx:
+        with self.assertRaises(SearBxngHTTPError) as ctx:
             self.client.search("redirect")
         self.assertEqual(ctx.exception.status, 302)
         # The redirect target was never contacted.
@@ -1122,7 +1122,7 @@ class TestRedirects(ClientTestCase):
         self.assertEqual(CROSS_STATE.requests, [])
 
     def test_same_origin_redirect_keeps_credentials(self) -> None:
-        client = RustXNGClient(
+        client = SearBxngClient(
             base_url=self.base_url,
             timeout=5.0,
             headers={"authorization": "Bearer tok"},
@@ -1136,7 +1136,7 @@ class TestRedirects(ClientTestCase):
         self.assertEqual(response.query, "rust web framework")
 
     def test_cross_origin_redirect_strips_credentials(self) -> None:
-        client = RustXNGClient(
+        client = SearBxngClient(
             base_url=self.base_url,
             timeout=5.0,
             headers={"authorization": "Bearer tok", "x-api-token": "secret"},
@@ -1156,14 +1156,14 @@ class TestRedirects(ClientTestCase):
 class TestBaseURLValidation(unittest.TestCase):
     def test_query_string_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
-            RustXNGClient(base_url="http://127.0.0.1:29483?key=1")
+            SearBxngClient(base_url="http://127.0.0.1:29483?key=1")
 
     def test_fragment_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
-            RustXNGClient(base_url="http://127.0.0.1:29483#section")
+            SearBxngClient(base_url="http://127.0.0.1:29483#section")
 
     def test_trailing_slash_is_stripped(self) -> None:
-        client = RustXNGClient(base_url="http://127.0.0.1:29483/")
+        client = SearBxngClient(base_url="http://127.0.0.1:29483/")
         self.assertEqual(client._base_url, "http://127.0.0.1:29483")
 
 
@@ -1256,7 +1256,7 @@ class TestSseLineSplitting(unittest.TestCase):
 
     def test_oversized_line_is_rejected(self) -> None:
         fake = _FakeBody([b"data: " + b"x" * (SSE_MAX_LINE_CHARS + 1)])
-        with self.assertRaises(RustXNGError):
+        with self.assertRaises(SearBxngError):
             list(_iter_sse_lines(fake))
 
 

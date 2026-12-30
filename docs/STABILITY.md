@@ -1,6 +1,6 @@
 # Stability and compatibility policy
 
-From v1.0.0, RustXNG freezes the public contracts below and follows Semantic
+From v1.0.0, searBxng freezes the public contracts below and follows Semantic
 Versioning for them. Everything listed here is guaranteed stable; anything not
 listed is implementation detail and may change in any release.
 
@@ -13,7 +13,7 @@ listed is implementation detail and may change in any release.
 | MCP output | Budget and content-trust rules in [AGENT-OUTPUT.md](AGENT-OUTPUT.md) | `tools/test_mcp_interop.py` |
 | CLI | Flags, subcommands, profiles and exit codes in [CLI.md](CLI.md) | release smoke tests |
 | Settings file | The `settings.toml` layout, versioned by `settings_schema_version` | `--check-config` |
-| Local index | Index schema v4 (Tantivy); see [LOCAL-INDEX.md](LOCAL-INDEX.md) | `rustxng-index verify` / `migrate` |
+| Local index | Index schema v4 (Tantivy); see [LOCAL-INDEX.md](LOCAL-INDEX.md) | `searbxng-index verify` / `migrate` |
 | SDKs | Python and TypeScript clients tracking the crate version | `sdk/*/tests`, CI |
 
 Concretely frozen at v1.0.0:
@@ -26,8 +26,8 @@ Concretely frozen at v1.0.0:
 - The MCP tool names, argument schemas and output shapes, the protocol versions
   `2025-06-18` / `2025-03-26`, and the Streamable HTTP transport behavior
   (session id, 202 notifications, 401/403/405/406/415/429 status codes).
-- The CLI: `rustxng`, `rustxng mcp`, `rustxng-index <command>`,
-  `rustxng-wikidump` — flags and exit codes as documented in [CLI.md](CLI.md).
+- The CLI: `searbxng`, `searbxng mcp`, `searbxng-index <command>`,
+  `searbxng-wikidump` — flags and exit codes as documented in [CLI.md](CLI.md).
 - `settings_schema_version`: the settings file format is versioned; v1.0.0
   freezes the current layout. New optional keys may appear in minor releases;
   removing or changing the meaning of a key requires a major release and a

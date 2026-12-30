@@ -4,9 +4,9 @@
 One command produces the full v0.80.0 evaluation table without any network:
 
     python3 bench/harness/run.py --scenario quick \
-        --binary target/release/rustxng --out bench/harness/result.json
+        --binary target/release/searbxng --out bench/harness/result.json
     python3 bench/harness/run.py --scenario full \
-        --binary target/release/rustxng --out bench/harness/result.json \
+        --binary target/release/searbxng --out bench/harness/result.json \
         --markdown bench/harness/result.md --check-floors
 
 The harness builds a throwaway local index from the fixture documents,
@@ -324,7 +324,7 @@ class ReplayServer:
         self.server.server_close()
 
 
-# rustxng server under test
+# searbxng server under test
 
 def free_port() -> int:
     with socket.socket() as sock:
@@ -338,13 +338,13 @@ def clean_env() -> dict:
     return env
 
 
-class RustXngServer:
+class SearBxngServer:
     def __init__(self, binary: Path, workdir: Path, index_dir: Path, fetch_timeout: float):
         self.port = free_port()
         settings = workdir / "settings.toml"
         settings.write_text(
             "use_default_settings = false\n\n"
-            "[general]\ninstance_name = \"RustXNG bench harness\"\n\n"
+            "[general]\ninstance_name = \"searBxng bench harness\"\n\n"
             "[server]\nbind_address = \"127.0.0.1\"\n"
             f"port = {self.port}\n\n"
             "[search]\nautocomplete = \"\"\nofficial_sites = false\n"
@@ -356,7 +356,7 @@ class RustXngServer:
             f"max_request_timeout = {fetch_timeout + 1.0}\n",
             encoding="utf-8",
         )
-        self.log = workdir / "rustxng-server.log"
+        self.log = workdir / "searbxng-server.log"
         # Close the parent handle once Popen duplicates it for the child process.
         with open(self.log, "wb") as log_file:
             self.process = subprocess.Popen(
@@ -376,7 +376,7 @@ class RustXngServer:
                     return
             except Exception:
                 time.sleep(0.1)
-        raise RuntimeError("rustxng server did not become healthy in 30s")
+        raise RuntimeError("searbxng server did not become healthy in 30s")
 
     def stop(self) -> None:
         self.process.terminate()
@@ -389,7 +389,7 @@ class RustXngServer:
 
 def get_json(url: str, timeout: float = 10.0) -> tuple[str, float, str | None]:
     """Return the original UTF-8 JSON body, elapsed milliseconds, and error."""
-    request = urllib.request.Request(url, headers={"User-Agent": "rustxng-bench-harness"})
+    request = urllib.request.Request(url, headers={"User-Agent": "searbxng-bench-harness"})
     started = time.perf_counter()
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -518,7 +518,7 @@ def dedup_metrics(example: Path | None, index_dir: Path,
 
 def fetch_text(url: str, timeout: float = 10.0) -> tuple[str | None, str | None]:
     """GET a text body from the replay server (loopback, no SSRF limits)."""
-    request = urllib.request.Request(url, headers={"User-Agent": "rustxng-bench-harness"})
+    request = urllib.request.Request(url, headers={"User-Agent": "searbxng-bench-harness"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.read().decode("utf-8"), None
@@ -531,7 +531,7 @@ def scrape_error_kind(server_base: str, url: str) -> tuple[str | None, str | Non
     endpoint = server_base + "/scrape?" + urllib.parse.urlencode(
         {"url": url, "formats": "markdown"})
     request = urllib.request.Request(endpoint,
-                                     headers={"User-Agent": "rustxng-bench-harness"})
+                                     headers={"User-Agent": "searbxng-bench-harness"})
     try:
         with urllib.request.urlopen(request, timeout=30.0) as response:
             body = json.loads(response.read())
@@ -748,7 +748,7 @@ def markdown_report(scenario: str, metrics: dict) -> str:
         return "-" if cell is None else str(cell)
 
     lines = [
-        f"# RustXNG benchmark harness ({scenario})",
+        f"# searBxng benchmark harness ({scenario})",
         "",
         f"Generated {metrics['generated_at']} - git {metrics['git_sha'][:12]} - "
         f"binary `{metrics['binary']}`",
@@ -806,7 +806,7 @@ def git_sha() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--scenario", choices=sorted(SCENARIOS), default="quick")
-    parser.add_argument("--binary", type=Path, default=ROOT / "target/release/rustxng")
+    parser.add_argument("--binary", type=Path, default=ROOT / "target/release/searbxng")
     parser.add_argument("--out", type=Path, help="machine-readable JSON output path")
     parser.add_argument("--markdown", type=Path, help="Markdown summary output path")
     parser.add_argument("--check-floors", action="store_true",
@@ -825,9 +825,9 @@ def main() -> int:
     if not binary.is_file():
         print(f"binary not found: {binary}", file=sys.stderr)
         return 2
-    index_bin = binary.parent / "rustxng-index"
+    index_bin = binary.parent / "searbxng-index"
     if not index_bin.is_file():
-        print(f"rustxng-index not found next to the binary: {index_bin}", file=sys.stderr)
+        print(f"searbxng-index not found next to the binary: {index_bin}", file=sys.stderr)
         return 2
 
     multilingual = load_fixture("multilingual_queries.json")
@@ -836,7 +836,7 @@ def main() -> int:
     pairs = load_dedup_pairs()
     scenario = SCENARIOS[args.scenario]
 
-    workdir_holder = tempfile.TemporaryDirectory(prefix="rustxng-bench-")
+    workdir_holder = tempfile.TemporaryDirectory(prefix="searbxng-bench-")
     workdir = Path(args.keep_workdir) if args.keep_workdir else Path(workdir_holder.name)
     if args.keep_workdir:
         workdir.mkdir(parents=True, exist_ok=True)
@@ -856,7 +856,7 @@ def main() -> int:
     server = None
     status: dict = {}
     try:
-        server = RustXngServer(binary, workdir, index_dir, fetch_timeout=1.0)
+        server = SearBxngServer(binary, workdir, index_dir, fetch_timeout=1.0)
         print(f"server under test: {server.base} (pid {server.process.pid})")
 
         quality, quality_error = quality_metrics(example, index_dir, multilingual)

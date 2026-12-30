@@ -1,12 +1,12 @@
 /target
-/crates/rxng/target/
+/crates/sbxng/target/
 **/*.rs.bk
 *.log
 .env
 searxng.toml
 __pycache__/
 
-# Local BM25 index built by rustxng-index crawl (never commit it)
+# Local BM25 index built by searbxng-index crawl (never commit it)
 index-data/
 index-clean/
 index-wikipedia/

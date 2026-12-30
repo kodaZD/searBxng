@@ -111,7 +111,7 @@ class CiWorkflowTests(unittest.TestCase):
             )
             self.assertIn("-from-fork", release_rule)
             self.assertIn("author = github-actions[bot]", release_rule)
-            self.assertIn("head ~= ^release-please--branches--main(?:--components--rustxng)?$", release_rule)
+            self.assertIn("head ~= ^release-please--branches--main(?:--components--searbxng)?$", release_rule)
             self.assertIn("label = autorelease: pending", release_rule)
 
     @unittest.skipUnless(shutil.which("jq"), "jq not installed")

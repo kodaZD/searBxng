@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xng.sahen.site/sitemap.xml
+Sitemap: https://github.com/kodaZD/searBxng/sitemap.xml

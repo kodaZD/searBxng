@@ -8,7 +8,7 @@
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
-    let Ok(document) = rustxng::engine::xml::parse(&String::from_utf8_lossy(data)) else {
+    let Ok(document) = searbxng::engine::xml::parse(&String::from_utf8_lossy(data)) else {
         return;
     };
     for root in &document.roots {

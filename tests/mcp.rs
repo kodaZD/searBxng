@@ -16,9 +16,9 @@ use rmcp::service::{RunningService, ServiceError};
 use rmcp::{RoleClient, ServiceExt};
 use serde_json::{Value, json};
 
-use rustxng::aggregator::Searcher;
-use rustxng::mcp::McpServer;
-use rustxng::settings::{EngineConfig, Settings};
+use searbxng::aggregator::Searcher;
+use searbxng::mcp::McpServer;
+use searbxng::settings::{EngineConfig, Settings};
 
 /// The page behind the first result.
 const PAGE: &str = "<html><body><nav>menu</nav><article>Ownership is Rust's \
@@ -151,7 +151,7 @@ async fn connect_with_page(page: String) -> Fixture {
     )];
     // `research` reads pages through the searcher's own reader.
     searcher.page_reader =
-        rustxng::fetch::PageReader::new(&searcher.settings.outgoing, &overrides).unwrap();
+        searbxng::fetch::PageReader::new(&searcher.settings.outgoing, &overrides).unwrap();
     let server = McpServer::with_page_overrides(Arc::new(searcher), &overrides).unwrap();
     tokio::spawn(async move {
         let running = server.serve(server_transport).await.expect("server");
@@ -195,7 +195,7 @@ async fn tools_are_listed_read_only_with_schemas() {
     let info = client.peer_info().expect("server info");
     assert_eq!(
         info.server_info.as_ref().expect("server info").name,
-        "rustxng"
+        "searbxng"
     );
     let tools = client.list_all_tools().await.unwrap();
     let mut names: Vec<&str> = tools.iter().map(|tool| tool.name.as_ref()).collect();
@@ -510,7 +510,7 @@ async fn search_explains_the_ranking_only_on_request() {
     assert_eq!(results.len(), plain["results"].as_array().unwrap().len());
     for (result, plain) in results.iter().zip(plain["results"].as_array().unwrap()) {
         assert_eq!(result["url"], plain["url"]);
-        let breakdown: rustxng::results::ScoreBreakdown =
+        let breakdown: searbxng::results::ScoreBreakdown =
             serde_json::from_value(result["score_breakdown"].clone()).unwrap();
         assert!((breakdown.total() - result["score"].as_f64().unwrap()).abs() < 1e-9);
     }
@@ -961,14 +961,14 @@ async fn bad_arguments_are_reported_as_errors() {
 /// The real binary speaks MCP on stdout and keeps its logs off it.
 #[test]
 fn the_binary_serves_mcp_on_stdio() {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_rustxng"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_searbxng"))
         .arg("mcp")
         .env("RUST_LOG", "debug")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("start rustxng mcp");
+        .expect("start searbxng mcp");
     let mut stdin = child.stdin.take().unwrap();
     let mut stdout = BufReader::new(child.stdout.take().unwrap());
     // Drain stderr while the test talks to the child: debug logging can exceed
@@ -997,7 +997,7 @@ fn the_binary_serves_mcp_on_stdio() {
     );
     let initialized = receive();
     assert_eq!(initialized["id"], 1);
-    assert_eq!(initialized["result"]["serverInfo"]["name"], "rustxng");
+    assert_eq!(initialized["result"]["serverInfo"]["name"], "searbxng");
     let instructions = initialized["result"]["instructions"].as_str().unwrap();
     assert!(
         instructions.starts_with("Profile: default. External engines: "),

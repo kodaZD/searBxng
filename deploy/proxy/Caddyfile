@@ -1,9 +1,9 @@
-# Caddy reverse proxy for a public RustXNG instance.
+# Caddy reverse proxy for a public searBxng instance.
 #
 #   caddy adapt --config deploy/proxy/Caddyfile   # sanity-check the config
 #   caddy run   --config deploy/proxy/Caddyfile
 #
-# RustXNG itself is bound to loopback (127.0.0.1:29483); Caddy terminates TLS
+# searBxng itself is bound to loopback (127.0.0.1:29483); Caddy terminates TLS
 # and forwards. Caddy 2.7+ enables HTTP/2 and HTTP/3 by default.
 
 search.example.org {
@@ -48,5 +48,5 @@ search.example.org {
   #   }
   #
   # The server limiter also protects direct loopback access, so prefer it
-  # when RustXNG is only reachable through this proxy anyway.
+  # when searBxng is only reachable through this proxy anyway.
 }

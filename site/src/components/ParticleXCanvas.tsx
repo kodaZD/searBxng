@@ -668,7 +668,7 @@ export function ParticleXCanvas() {
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Project worldwide sources and visitor's RustXNG hub.
+      // Project worldwide sources and visitor's searBxng hub.
       const projectedSources = graph.sources.map((s) =>
         toScreen(rotatePoint(s, cosY, sinY, cosX, sinX), cx, cy, radius),
       );
@@ -692,7 +692,7 @@ export function ParticleXCanvas() {
       }
       hoveredSource = nearest;
 
-      // Geodesic arcs & streaming packets from worldwide sources -> RustXNG hub.
+      // Geodesic arcs & streaming packets from worldwide sources -> searBxng hub.
       const sec = now * 0.001;
       for (let i = 0; i < graph.arcs.length; i++) {
         const arc = graph.arcs[i];
@@ -732,7 +732,7 @@ export function ParticleXCanvas() {
               : 'rgba(30, 40, 58, 0.20)';
         ctx.stroke();
 
-        // Ambient inward data packet flowing from global source -> local RustXNG hub.
+        // Ambient inward data packet flowing from global source -> local searBxng hub.
         if (!reduced) {
           const t = (sec * arc.speed + arc.phase) % 1;
           if (t > 0.96) {
@@ -855,7 +855,7 @@ export function ParticleXCanvas() {
         }
       }
 
-      // Render the visitor's local RustXNG aggregation hub on top.
+      // Render the visitor's local searBxng aggregation hub on top.
       if (hubPulse > 0) {
         hubPulse = Math.max(0, hubPulse - dt * 0.9);
       }
@@ -889,7 +889,7 @@ export function ParticleXCanvas() {
         ctx.arc(targetProj.sx, targetProj.sy, 2.1, 0, Math.PI * 2);
         ctx.fill();
 
-        const label = `RustXNG · ${userGeo.city}`;
+        const label = `searBxng · ${userGeo.city}`;
         ctx.font =
           '500 11.5px "JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
         const lx = targetProj.sx + 11;
@@ -922,7 +922,7 @@ export function ParticleXCanvas() {
     <div className="relative h-full w-full">
       <canvas
         ref={canvasRef}
-        aria-label="Interactive world globe showing sources converging into local RustXNG"
+        aria-label="Interactive world globe showing sources converging into local searBxng"
         className="h-full w-full touch-none select-none"
       />
 

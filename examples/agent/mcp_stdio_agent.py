@@ -8,7 +8,7 @@ page text below always has a source URL behind it.
 
 Standard library only. Usage:
 
-    python examples/agent/mcp_stdio_agent.py --binary target/debug/rustxng \\
+    python examples/agent/mcp_stdio_agent.py --binary target/debug/searbxng \\
         --query "rust borrow checker" --max-tokens 400
 """
 
@@ -171,7 +171,7 @@ def run(args: argparse.Namespace) -> int:
             {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {},
-                "clientInfo": {"name": "rustxng-example-agent", "version": "1"},
+                "clientInfo": {"name": "searbxng-example-agent", "version": "1"},
             },
         )
         server = handshake.get("serverInfo") or {}
@@ -240,10 +240,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--binary",
-        default=os.environ.get("RUSTXNG_BIN", "rustxng"),
-        help="rustxng executable (default: RUSTXNG_BIN or `rustxng` on PATH)",
+        default=os.environ.get("SEARBXNG_BIN", "searbxng"),
+        help="searbxng executable (default: SEARBXNG_BIN or `searbxng` on PATH)",
     )
-    parser.add_argument("--config", help="settings file passed to `rustxng mcp --config`")
+    parser.add_argument("--config", help="settings file passed to `searbxng mcp --config`")
     parser.add_argument("--query", default=DEFAULT_QUERY, help="search query")
     parser.add_argument("--limit", type=int, default=3, help="search results to request (1-10)")
     parser.add_argument("--max-tokens", type=int, default=400, help="context budget for the answer")

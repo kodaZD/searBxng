@@ -1,4 +1,4 @@
-//! Integration tests for `rustxng::client`: a loopback axum stub of the
+//! Integration tests for `searbxng::client`: a loopback axum stub of the
 //! JSON API (`docs/openapi.yaml`) records every request and answers typed
 //! fixtures, including chunked `text/event-stream` frames. Nothing leaves
 //! the test process.
@@ -17,14 +17,14 @@ use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{Value, json};
 
-use rustxng::aggregator::Searcher;
-use rustxng::client::{
+use searbxng::aggregator::Searcher;
+use searbxng::client::{
     ClientError, CrawlQuery, ExtractQuery, Freshness, MAX_EVENT_BYTES, MapQuery, ResearchQuery,
-    RustXngClient, ScrapeBatchRequest, ScrapeQuery, SearchQuery,
+    SearBxngClient, ScrapeBatchRequest, ScrapeQuery, SearchQuery,
 };
-use rustxng::localindex::{LocalIndex, Page};
-use rustxng::settings::{Profile, Settings};
-use rustxng::web::AppState;
+use searbxng::localindex::{LocalIndex, Page};
+use searbxng::settings::{Profile, Settings};
+use searbxng::web::AppState;
 
 /// One request the stub recorded, with the headers the client defaults sent.
 #[derive(Debug, Clone)]
@@ -452,7 +452,7 @@ async fn spawn_sse(chunks: Vec<Bytes>) -> String {
 
 /// Streams the chunks through the client and returns (event, data) pairs.
 async fn stream_events(chunks: Vec<Bytes>) -> Result<Vec<(String, String)>, ClientError> {
-    let client = RustXngClient::new(spawn_sse(chunks).await)?;
+    let client = SearBxngClient::new(spawn_sse(chunks).await)?;
     let events = client.research_stream(&ResearchQuery::default()).await?;
     Ok(events.into_iter().map(|e| (e.event, e.data)).collect())
 }
@@ -473,12 +473,12 @@ fn invalid_base_urls_are_rejected() {
         "https://example.com/api#",
     ] {
         assert!(
-            matches!(RustXngClient::new(bad), Err(ClientError::InvalidBaseUrl(_))),
+            matches!(SearBxngClient::new(bad), Err(ClientError::InvalidBaseUrl(_))),
             "{bad}"
         );
     }
-    assert!(RustXngClient::new("http://127.0.0.1:29483").is_ok());
-    assert!(RustXngClient::new("https://example.com/api").is_ok());
+    assert!(SearBxngClient::new("http://127.0.0.1:29483").is_ok());
+    assert!(SearBxngClient::new("https://example.com/api").is_ok());
 }
 
 #[tokio::test]
@@ -486,7 +486,7 @@ async fn healthz_and_readyz() {
     let stub = Stub::default();
     stub.ready.store(true, Ordering::SeqCst);
     let base = spawn(stub.clone()).await;
-    let client = RustXngClient::new(&base).unwrap();
+    let client = SearBxngClient::new(&base).unwrap();
 
     assert!(client.healthz().await.unwrap());
     let ready = client.readyz().await.unwrap();
@@ -506,10 +506,10 @@ async fn healthz_and_readyz() {
 async fn search_decodes_response_and_sends_params_and_headers() {
     let stub = Stub::default();
     let base = spawn(stub.clone()).await;
-    let client = RustXngClient::builder(&base)
+    let client = SearBxngClient::builder(&base)
         .timeout(Duration::from_secs(10))
         .bearer_token("secret")
-        .user_agent("rustxng-test/0.7")
+        .user_agent("searbxng-test/0.7")
         .header("x-custom", "yes")
         .build()
         .unwrap();
@@ -597,7 +597,7 @@ async fn search_decodes_response_and_sends_params_and_headers() {
     assert_eq!(seen.query["accept_language"], "en-US");
     // Builder headers reached the server on the request.
     assert_eq!(seen.authorization.as_deref(), Some("Bearer secret"));
-    assert_eq!(seen.user_agent.as_deref(), Some("rustxng-test/0.7"));
+    assert_eq!(seen.user_agent.as_deref(), Some("searbxng-test/0.7"));
     assert_eq!(seen.custom.as_deref(), Some("yes"));
 }
 
@@ -605,7 +605,7 @@ async fn search_decodes_response_and_sends_params_and_headers() {
 async fn search_without_explain_sends_no_flag_and_decodes_no_breakdown() {
     let stub = Stub::default();
     let base = spawn(stub.clone()).await;
-    let client = RustXngClient::new(&base).unwrap();
+    let client = SearBxngClient::new(&base).unwrap();
 
     let response = client
         .search(&SearchQuery {
@@ -624,7 +624,7 @@ async fn search_without_explain_sends_no_flag_and_decodes_no_breakdown() {
 async fn scrape_and_scrape_batch() {
     let stub = Stub::default();
     let base = spawn(stub.clone()).await;
-    let client = RustXngClient::new(&base).unwrap();
+    let client = SearBxngClient::new(&base).unwrap();
 
     let result = client
         .scrape(&ScrapeQuery {
@@ -714,7 +714,7 @@ async fn scrape_and_scrape_batch() {
 async fn crawl_map_and_extract() {
     let stub = Stub::default();
     let base = spawn(stub.clone()).await;
-    let client = RustXngClient::new(&base).unwrap();
+    let client = SearBxngClient::new(&base).unwrap();
 
     let crawl = client
         .crawl(&CrawlQuery {
@@ -792,7 +792,7 @@ async fn crawl_map_and_extract() {
 async fn research_get_for_basic_and_post_for_extended() {
     let stub = Stub::default();
     let base = spawn(stub.clone()).await;
-    let client = RustXngClient::new(&base).unwrap();
+    let client = SearBxngClient::new(&base).unwrap();
 
     let report = client
         .research(&ResearchQuery {
@@ -866,13 +866,13 @@ async fn spawn_server(index: &std::path::Path) -> String {
     settings.search.wikipedia_index_path = String::new();
     settings.server.secret_key = "test".into();
     let state = AppState::new(Searcher::new(settings).unwrap());
-    spawn_app(rustxng::web::router(state)).await
+    spawn_app(searbxng::web::router(state)).await
 }
 
 #[tokio::test]
 async fn research_round_trips_through_the_real_router() {
     let directory = tempfile::tempdir().unwrap();
-    let client = RustXngClient::new(spawn_server(directory.path()).await).unwrap();
+    let client = SearBxngClient::new(spawn_server(directory.path()).await).unwrap();
     let basic = ResearchQuery {
         q: "rust ownership".into(),
         ..Default::default()
@@ -910,7 +910,7 @@ async fn research_round_trips_through_the_real_router() {
 async fn error_statuses_map_to_api_error() {
     let stub = Stub::default();
     let base = spawn(stub.clone()).await;
-    let client = RustXngClient::new(&base).unwrap();
+    let client = SearBxngClient::new(&base).unwrap();
 
     // 400 with the JSON error envelope.
     let err = client
@@ -987,7 +987,7 @@ async fn research_stream_rejects_non_json_and_non_sse_responses() {
         get(|| async { axum::response::Html("<html>upstream login</html>") }),
     ))
     .await;
-    let client = RustXngClient::new(base).unwrap();
+    let client = SearBxngClient::new(base).unwrap();
     let error = client
         .research_stream_each(&ResearchQuery::default(), |_| panic!("unexpected event"))
         .await
@@ -999,7 +999,7 @@ async fn research_stream_rejects_non_json_and_non_sse_responses() {
 async fn research_stream_parses_sse_across_chunks_and_falls_back_to_json() {
     let stub = Stub::default();
     let base = spawn(stub.clone()).await;
-    let client = RustXngClient::new(&base).unwrap();
+    let client = SearBxngClient::new(&base).unwrap();
 
     // GET stream: frames arrive split mid-line and mid-event.
     let events = client
@@ -1079,7 +1079,7 @@ async fn builder_accepts_a_custom_http_client_and_path_prefix() {
         .timeout(Duration::from_secs(5))
         .build()
         .unwrap();
-    let client = RustXngClient::builder(&base)
+    let client = SearBxngClient::builder(&base)
         .http_client(http)
         .build()
         .unwrap();
@@ -1095,7 +1095,7 @@ async fn builder_accepts_a_custom_http_client_and_path_prefix() {
             .await
             .unwrap()
     });
-    let client = RustXngClient::new(format!("http://{addr}/api")).unwrap();
+    let client = SearBxngClient::new(format!("http://{addr}/api")).unwrap();
     assert!(client.healthz().await.unwrap());
     let response = client
         .search(&SearchQuery {
@@ -1118,7 +1118,7 @@ async fn redirects_are_never_followed_with_auth_headers() {
             (status, [(header::LOCATION, format!("{location}{uri}"))])
         };
         let base = spawn_app(Router::new().fallback(redirect)).await;
-        let client = RustXngClient::builder(&base)
+        let client = SearBxngClient::builder(&base)
             .bearer_token("secret")
             .header("x-custom", "api-key")
             .build()
@@ -1145,7 +1145,7 @@ async fn redirects_are_never_followed_with_auth_headers() {
 
 #[test]
 fn debug_output_hides_the_bearer_token() {
-    let client = RustXngClient::builder("https://example.com")
+    let client = SearBxngClient::builder("https://example.com")
         .bearer_token("top-secret")
         .build()
         .unwrap();
@@ -1234,7 +1234,7 @@ async fn response_bodies_are_capped() {
     let stub = Stub::default();
     stub.ready.store(true, Ordering::SeqCst);
     let base = spawn(stub).await;
-    let client = RustXngClient::builder(&base)
+    let client = SearBxngClient::builder(&base)
         .max_response_bytes(16)
         .build()
         .unwrap();
@@ -1260,7 +1260,7 @@ async fn response_bodies_are_capped() {
     // An oversized error body is cut, keeping the status.
     let handler = || async { (StatusCode::BAD_GATEWAY, "x".repeat(3 * 1024 * 1024)) };
     let base = spawn_app(Router::new().route("/search", get(handler))).await;
-    let client = RustXngClient::new(base).unwrap();
+    let client = SearBxngClient::new(base).unwrap();
     match client.search(&SearchQuery::default()).await.unwrap_err() {
         ClientError::Api { status, body, .. } => {
             assert_eq!(status, 502);
@@ -1271,7 +1271,7 @@ async fn response_bodies_are_capped() {
 }
 
 /// Serves one JSON body with the given status and `Content-Type`.
-async fn spawn_typed(status: StatusCode, content_type: Option<&'static str>) -> RustXngClient {
+async fn spawn_typed(status: StatusCode, content_type: Option<&'static str>) -> SearBxngClient {
     let handler = move || async move {
         let body = json!({
             "ready": status == StatusCode::OK,
@@ -1288,7 +1288,7 @@ async fn spawn_typed(status: StatusCode, content_type: Option<&'static str>) -> 
     let app = Router::new()
         .route("/readyz", get(handler))
         .route("/search", get(handler));
-    RustXngClient::new(spawn_app(app).await).unwrap()
+    SearBxngClient::new(spawn_app(app).await).unwrap()
 }
 
 #[tokio::test]
@@ -1320,7 +1320,7 @@ async fn json_answers_require_a_json_media_type() {
 #[tokio::test]
 async fn readiness_fields_default_when_an_older_server_omits_them() {
     let stub = Stub::default();
-    let client = RustXngClient::new(spawn(stub).await).unwrap();
+    let client = SearBxngClient::new(spawn(stub).await).unwrap();
     let older = client.readyz().await.unwrap();
     assert_eq!(older.settings_schema_version, None);
     assert!(older.degraded.is_empty());
@@ -1341,7 +1341,7 @@ async fn readiness_fields_default_when_an_older_server_omits_them() {
         }))
     };
     let base = spawn_app(Router::new().route("/readyz", get(handler))).await;
-    let newer = RustXngClient::new(base).unwrap().readyz().await.unwrap();
+    let newer = SearBxngClient::new(base).unwrap().readyz().await.unwrap();
     assert_eq!(newer.settings_schema_version, Some(1));
     assert_eq!(newer.degraded, ["the local index could not be opened"]);
     assert_eq!(newer.engine_status.len(), 1);

@@ -1,4 +1,4 @@
-//! Lightweight ASM/C11/Rust metasearch HTTP/1.1 loopback server (`rxng serve`), compatible with SearXNG & RustXNG `/search`.
+//! Lightweight ASM/C11/Rust metasearch HTTP/1.1 loopback server (`sbxng serve`), compatible with SearXNG & searBxng `/search`.
 //! Runs single-threaded when idle (~3 MiB VmRSS) and returns HTTP 503 on total engine outage.
 
 use std::io::{Read, Write};
@@ -286,7 +286,7 @@ fn maybe_spawn_prewarm(
     let ctx = Arc::clone(ctx);
     let proxy = proxy.map(str::to_owned);
     let _ = std::thread::Builder::new()
-        .name("rxng-prewarm".to_owned())
+        .name("sbxng-prewarm".to_owned())
         .stack_size(512 * 1024)
         .spawn(move || {
             let Some((cookie, token)) = engines::prewarm_session(&ctx.pool, engine, proxy) else {

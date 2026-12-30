@@ -5,12 +5,12 @@ use std::net::TcpListener;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use rustxng::engine::{Engine, EngineRegistry};
-use rustxng::engines::{
+use searbxng::engine::{Engine, EngineRegistry};
+use searbxng::engines::{
     mariadb_server::MariadbServer, mongodb::Mongodb, mysql_server::MysqlServer, sqlite::Sqlite,
 };
-use rustxng::query::Query;
-use rustxng::settings::EngineConfig;
+use searbxng::query::Query;
+use searbxng::settings::EngineConfig;
 
 fn query() -> Query {
     Query::parse("example", &EngineRegistry::default(), &[])

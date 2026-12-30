@@ -5,18 +5,18 @@ access. Everything runs on loopback against a throwaway local index built
 from the fixtures in `fixtures/`.
 
 ```sh
-# build once (the harness needs the binary, rustxng-index and the probe example)
+# build once (the harness needs the binary, searbxng-index and the probe example)
 env -u LD_LIBRARY_PATH cargo build --locked --release \
-    --bin rustxng --bin rustxng-index --example bench_harness_probe
+    --bin searbxng --bin searbxng-index --example bench_harness_probe
 
 # full evaluation table
 python3 bench/harness/run.py --scenario full \
-    --binary target/release/rustxng \
+    --binary target/release/searbxng \
     --out bench/harness/result.json --markdown bench/harness/result.md
 
 # quick pass for CI, gated on floors.toml
 python3 bench/harness/run.py --scenario quick \
-    --binary target/release/rustxng \
+    --binary target/release/searbxng \
     --out bench/harness/result.json --check-floors
 ```
 
@@ -48,7 +48,7 @@ python3 bench/harness/run.py --scenario quick \
 - **Dedup precision/recall** observe merge decisions per labeled pair.
   Precision ignores true negatives; a pair whose URLs never surfaced is
   unobservable and reported as `unobservable`, not counted as a miss.
-- **Citation statuses** come from `rustxng::evidence::verify_quote`
+- **Citation statuses** come from `searbxng::evidence::verify_quote`
   (ExactMatch / NormalizedMatch / PartialMatch / Mismatch), applied to the
   text the release extractor produces. A case counts as correct only when
   the reported status equals the fixture expectation.
@@ -57,7 +57,7 @@ python3 bench/harness/run.py --scenario quick \
   harness-side deterministic timeout handling. The report also records
   `loopback_scrape_guard`, the result of a separate request to scrape a
   loopback URL through the standalone binary.
-- **Token counts** use RustXNG's embedded `cl100k_base` vocabulary. Search
+- **Token counts** use searBxng's embedded `cl100k_base` vocabulary. Search
   samples come from the standalone server. The Rust probe calls the production
   `/scrape` router with a fixture hostname mapped to the loopback replay
   server. Both counts cover the original JSON body, excluding HTTP headers.

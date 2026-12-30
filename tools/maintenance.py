@@ -45,7 +45,7 @@ def engine_state(data):
 
 
 def reconcile(issues, key, failed, detail):
-    marker = f"<!-- rustxng-maintenance:{key} -->"
+    marker = f"<!-- searbxng-maintenance:{key} -->"
     current = next((i for i in issues if i["user"]["login"] == "github-actions[bot]"
                     and "pull_request" not in i and (i["body"] or "").startswith(marker)), None)
     if failed and not current:
@@ -56,7 +56,7 @@ def reconcile(issues, key, failed, detail):
 
 def main():
     issues = [item for page in api("issues?state=open&per_page=100", "--paginate", "--slurp") for item in page]
-    report = ["## RustXNG 運用状況"]
+    report = ["## searBxng 運用状況"]
     for workflow in ("nightly-bench", "security"):
         runs = api(f"actions/workflows/{workflow}.yml/runs?branch=main&event=schedule&status=completed&per_page=2")["workflow_runs"]
         state = scheduled_state(runs)

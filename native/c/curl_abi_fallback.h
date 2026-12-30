@@ -1,5 +1,5 @@
-#ifndef RXNG_CURL_ABI_FALLBACK_H
-#define RXNG_CURL_ABI_FALLBACK_H
+#ifndef SBXNG_CURL_ABI_FALLBACK_H
+#define SBXNG_CURL_ABI_FALLBACK_H
 
 #include <stdint.h>
 #include <sys/socket.h>

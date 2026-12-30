@@ -9,10 +9,10 @@ The upstream dependency requirement is recorded in
 The MongoDB dependency chain's `serde_with` is updated from 3.17.0 to 3.21.0,
 the patched version for
 [GHSA-7gcf-g7xr-8hxj](https://github.com/jonasbb/serde_with/security/advisories/GHSA-7gcf-g7xr-8hxj).
-This is a dependency remediation, not a finding that RustXNG invokes the affected
+This is a dependency remediation, not a finding that searBxng invokes the affected
 `KeyValueMap` serializer with attacker-controlled empty entries.
 
-The [2026-11-03 RustSec snapshot](https://github.com/RustXNG/RustXNG/blob/2e84f42a6ec7ab9bbb45f65b60adb735bd8073c4/docs/audit/2026-11-03/dependencies-mysql28.json) has no
+The [2026-11-03 RustSec snapshot](https://github.com/kodaZD/searBxng/blob/2e84f42a6ec7ab9bbb45f65b60adb735bd8073c4/docs/audit/2026-11-03/dependencies-mysql28.json) has no
 vulnerabilities or unsoundness warnings. At that snapshot, three maintenance
 warnings remained: `basic-toml`, `fxhash` and `unsafe-libyaml`. Issue #79 removes
 them by disabling Askama's unused config feature, upgrading scraper, and moving
@@ -25,8 +25,8 @@ prepared parameter binding, pagination and an injection-shaped query value.
 CI runs the database fixture in a disposable, digest-pinned MariaDB service;
 ordinary offline test runs skip this explicitly marked test.
 
-To run the database test locally, create an isolated database named `rustxng_test`
-with fixture user `rustxng` and password `fixture-password` on loopback, then run:
+To run the database test locally, create an isolated database named `searbxng_test`
+with fixture user `searbxng` and password `fixture-password` on loopback, then run:
 
 ```bash
 MYSQL_TEST_PORT=3306 cargo test --locked --features db-engines --test mysql -- --ignored

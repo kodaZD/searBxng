@@ -52,7 +52,7 @@ pub struct VectorStore {
 
 /// Embedding input built from the stored page fields.
 ///
-/// This is the exact text embedded by `rustxng-index embed`: title, newline,
+/// This is the exact text embedded by `searbxng-index embed`: title, newline,
 /// then the snippet when present, otherwise the body, capped by characters.
 pub fn embedding_input(title: &str, snippet: &str, body: &str) -> String {
     let text = if snippet.trim().is_empty() {

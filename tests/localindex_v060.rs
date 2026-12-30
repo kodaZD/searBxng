@@ -2,15 +2,15 @@
 
 use std::path::{Path, PathBuf};
 
-use rustxng::crawler::frontier::{FRONTIER_FILE, PriorityFrontier};
-use rustxng::localindex::maintenance::{
+use searbxng::crawler::frontier::{FRONTIER_FILE, PriorityFrontier};
+use searbxng::localindex::maintenance::{
     BACKUP_MANIFEST_FILE, BODY_REINDEXED_FROM_SNIPPET, URL_META_FILE,
 };
-use rustxng::localindex::schedule::SCHEDULE_FILE;
-use rustxng::localindex::schema::{INDEX_META_FILE, content_hash};
-use rustxng::localindex::tokenizer::{CjkTokenizer, PlainTokenizer};
-use rustxng::localindex::vector::VECTORS_FILE;
-use rustxng::localindex::{
+use searbxng::localindex::schedule::SCHEDULE_FILE;
+use searbxng::localindex::schema::{INDEX_META_FILE, content_hash};
+use searbxng::localindex::tokenizer::{CjkTokenizer, PlainTokenizer};
+use searbxng::localindex::vector::VECTORS_FILE;
+use searbxng::localindex::{
     BackupManifest, IndexMeta, LocalIndex, Page, SCHEMA_VERSION, SearchOptions, VectorStore,
 };
 use tantivy::schema::{IndexRecordOption, STORED, STRING, Schema, TextFieldIndexing, TextOptions};
@@ -653,7 +653,7 @@ mod schema_3 {
             [
                 ".index.schedule.lock",
                 "index",
-                "index.rxng-op.lock",
+                "index.sbxng-op.lock",
                 "index.v3-backup"
             ]
         );
@@ -674,7 +674,7 @@ mod schema_3 {
         drop(writer);
         assert_eq!(
             file_names(root.path()),
-            [".index.schedule.lock", "index", "index.rxng-op.lock"]
+            [".index.schedule.lock", "index", "index.sbxng-op.lock"]
         );
         assert!(LocalIndex::migrate(&dir).unwrap().migrated);
     }
@@ -690,7 +690,7 @@ mod schema_3 {
         assert!(error.contains("damaged"), "{error}");
         assert_eq!(
             file_names(root.path()),
-            [".index.schedule.lock", "index", "index.rxng-op.lock"]
+            [".index.schedule.lock", "index", "index.sbxng-op.lock"]
         );
     }
 
@@ -894,9 +894,9 @@ mod maintenance {
             [
                 ".index.schedule.lock",
                 "backup",
-                "backup.rxng-op.lock",
+                "backup.sbxng-op.lock",
                 "index",
-                "index.rxng-op.lock",
+                "index.sbxng-op.lock",
                 "nested"
             ]
         );
@@ -935,7 +935,7 @@ mod maintenance {
     fn assert_rejected(root: &Path, source: &Path, backup: &Path, reason: &str) {
         let before = file_names(source);
         // The lock file is the one thing a refused restore may leave.
-        drop(rustxng::localindex::schedule::lock_schedule(source).unwrap());
+        drop(searbxng::localindex::schedule::lock_schedule(source).unwrap());
         let around = file_names(root);
         let error = LocalIndex::restore(backup, source).unwrap_err();
         assert!(error.contains(reason), "{error:?} lacks {reason:?}");
@@ -1022,7 +1022,7 @@ mod maintenance {
         std::fs::write(&sentinel, "keep me").unwrap();
         let schedule_tmp = root.path().join(format!("{SCHEDULE_FILE}.tmp"));
         std::os::unix::fs::symlink(&sentinel, schedule_tmp).unwrap();
-        rustxng::localindex::schedule::Schedule::default()
+        searbxng::localindex::schedule::Schedule::default()
             .save(root.path())
             .unwrap();
         assert_eq!(std::fs::read_to_string(&sentinel).unwrap(), "keep me");
@@ -1071,14 +1071,14 @@ mod maintenance {
     fn operation_lock_blocks_reinitializing_an_interrupted_replacement() {
         let root = TempDir::new().unwrap();
         let (source, backup, _) = backed_up(root.path());
-        let recovery = root.path().join("index.rxng-recovery");
+        let recovery = root.path().join("index.sbxng-recovery");
         std::fs::rename(&source, &recovery).unwrap();
 
         assert!(
             LocalIndex::open_for_write(&source)
                 .err()
                 .unwrap()
-                .contains("rxng-recovery")
+                .contains("sbxng-recovery")
         );
         assert!(LocalIndex::restore(&backup, &source).is_err());
         assert!(!source.exists());
@@ -1214,7 +1214,7 @@ mod maintenance {
         assert!(index.backup(&root.path().join("backup")).is_err());
         assert_eq!(
             file_names(root.path()),
-            ["backup.rxng-op.lock", "index", "index.rxng-op.lock"]
+            ["backup.sbxng-op.lock", "index", "index.sbxng-op.lock"]
         );
     }
 
@@ -1230,9 +1230,9 @@ mod maintenance {
             [
                 ".index.schedule.lock",
                 "backup",
-                "backup.rxng-op.lock",
+                "backup.sbxng-op.lock",
                 "index",
-                "index.rxng-op.lock"
+                "index.sbxng-op.lock"
             ]
         );
     }

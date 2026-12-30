@@ -1,4 +1,4 @@
-//! Async HTTP client for a running RustXNG instance.
+//! Async HTTP client for a running searBxng instance.
 //!
 //! The client mirrors the machine-readable JSON API (`docs/openapi.yaml`):
 //! `/search`, `/scrape` (GET and POST), `/crawl`, `/map`, `/extract`,
@@ -25,7 +25,7 @@ pub const MAX_EVENT_BYTES: usize = 4 * 1024 * 1024;
 /// Error bodies are cut here rather than rejected, to keep the HTTP status.
 const MAX_ERROR_BODY_BYTES: usize = 1024 * 1024;
 
-/// Errors a [`RustXngClient`] call can return.
+/// Errors a [`SearBxngClient`] call can return.
 #[derive(Debug, thiserror::Error)]
 pub enum ClientError {
     /// The base URL is not an absolute `http(s)` URL, or it carries a query
@@ -81,9 +81,9 @@ fn content_type(response: &reqwest::Response) -> &str {
         .unwrap_or_default()
 }
 
-/// Async client for one RustXNG base URL, optionally behind a path prefix.
+/// Async client for one searBxng base URL, optionally behind a path prefix.
 #[derive(Debug, Clone)]
-pub struct RustXngClient {
+pub struct SearBxngClient {
     base_url: url::Url,
     http: reqwest::Client,
     /// Default headers sent with every request (auth, user agent, ...).
@@ -91,7 +91,7 @@ pub struct RustXngClient {
     max_response_bytes: usize,
 }
 
-/// Builder for [`RustXngClient`]; see [`RustXngClient::builder`].
+/// Builder for [`SearBxngClient`]; see [`SearBxngClient::builder`].
 #[derive(Debug)]
 pub struct ClientBuilder {
     base_url: String,
@@ -177,7 +177,7 @@ impl ClientBuilder {
     }
 
     /// Validates the base URL and headers, then builds the client.
-    pub fn build(self) -> Result<RustXngClient, ClientError> {
+    pub fn build(self) -> Result<SearBxngClient, ClientError> {
         if let Some(error) = self.header_error {
             return Err(ClientError::InvalidHeader(error));
         }
@@ -213,7 +213,7 @@ impl ClientBuilder {
                 builder.build()?
             }
         };
-        Ok(RustXngClient {
+        Ok(SearBxngClient {
             base_url,
             http,
             headers: self.headers,
@@ -222,7 +222,7 @@ impl ClientBuilder {
     }
 }
 
-impl RustXngClient {
+impl SearBxngClient {
     /// Creates a client for `base_url` (e.g. `http://127.0.0.1:29483`).
     pub fn new(base_url: impl AsRef<str>) -> Result<Self, ClientError> {
         Self::builder(base_url).build()
@@ -1631,17 +1631,17 @@ mod tests {
 
     #[test]
     fn builder_rejects_invalid_headers_without_panicking() {
-        let bad_name = RustXngClient::builder("http://127.0.0.1:29483")
+        let bad_name = SearBxngClient::builder("http://127.0.0.1:29483")
             .header("bad\r\nname", "ok")
             .build();
         assert!(matches!(bad_name, Err(ClientError::InvalidHeader(_))));
 
-        let bad_value = RustXngClient::builder("http://127.0.0.1:29483")
+        let bad_value = SearBxngClient::builder("http://127.0.0.1:29483")
             .header("x-test", "bad\r\nvalue")
             .build();
         assert!(matches!(bad_value, Err(ClientError::InvalidHeader(_))));
 
-        let bad_token = RustXngClient::builder("http://127.0.0.1:29483")
+        let bad_token = SearBxngClient::builder("http://127.0.0.1:29483")
             .bearer_token("secret\r\ninjected")
             .build();
         assert!(
@@ -1649,7 +1649,7 @@ mod tests {
             "{bad_token:?}"
         );
 
-        let bad_ua = RustXngClient::builder("http://127.0.0.1:29483")
+        let bad_ua = SearBxngClient::builder("http://127.0.0.1:29483")
             .user_agent("agent\nline")
             .build();
         assert!(matches!(bad_ua, Err(ClientError::InvalidHeader(_))));

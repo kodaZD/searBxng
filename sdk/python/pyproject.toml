@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rustxng"
+name = "searbxng"
 version = "1.9.1"
-description = "Zero-dependency Python client for the RustXNG HTTP API"
+description = "Zero-dependency Python client for the searBxng HTTP API"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-or-later"
@@ -27,7 +27,7 @@ classifiers = [
 dependencies = []
 
 [tool.setuptools]
-packages = ["rustxng"]
+packages = ["searbxng"]
 
 [tool.setuptools.package-data]
-rustxng = ["py.typed"]
+searbxng = ["py.typed"]

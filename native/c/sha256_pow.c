@@ -3,7 +3,7 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 
-#include "rxng_native.h"
+#include "sbxng_native.h"
 
 #include <stdatomic.h>
 #include <stddef.h>
@@ -340,7 +340,7 @@ static void *pow_worker(void *arg) {
 }
 #endif
 
-int rxng_sha256_pow_solve(const uint8_t *prefix, size_t prefix_len,
+int sbxng_sha256_pow_solve(const uint8_t *prefix, size_t prefix_len,
                           uint32_t difficulty, uint64_t start_nonce,
                           uint64_t max_iters, uint64_t *out_nonce,
                           char out_hex[65]) {

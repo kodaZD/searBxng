@@ -1,6 +1,6 @@
 # Repository settings record
 
-These JSON files record the intended live repository settings for `RustXNG/RustXNG`. Committing them does **not** automatically apply settings.
+These JSON files record the intended live repository settings for `kodaZD/searBxng`. Committing them does **not** automatically apply settings.
 Do not run an unreviewed settings file from a contributor branch with an administrator token.
 
 - `repository.json`: Discussions enabled, squash-only merges, merged branches automatically deleted, auto-merge available.
@@ -30,21 +30,21 @@ Collaborator and team access follows [MAINTAINERS.md](../../MAINTAINERS.md); rep
 An owner can reconcile repository and main settings after reviewing the live values:
 
 ```bash
-gh api repos/RustXNG/RustXNG
-gh api repos/RustXNG/RustXNG/branches/main/protection
-gh api repos/RustXNG/RustXNG/rulesets
+gh api repos/kodaZD/searBxng
+gh api repos/kodaZD/searBxng/branches/main/protection
+gh api repos/kodaZD/searBxng/rulesets
 # Writes, only after reviewing the JSON:
-gh api --method PATCH repos/RustXNG/RustXNG --input .github/repository-settings/repository.json
-gh api --method PUT repos/RustXNG/RustXNG/branches/main/protection --input .github/repository-settings/main-protection.json
-gh api --method PUT repos/RustXNG/RustXNG/actions/permissions --input .github/repository-settings/actions-permissions.json
-gh api --method PUT repos/RustXNG/RustXNG/actions/permissions/workflow --input .github/repository-settings/workflow-permissions.json
+gh api --method PATCH repos/kodaZD/searBxng --input .github/repository-settings/repository.json
+gh api --method PUT repos/kodaZD/searBxng/branches/main/protection --input .github/repository-settings/main-protection.json
+gh api --method PUT repos/kodaZD/searBxng/actions/permissions --input .github/repository-settings/actions-permissions.json
+gh api --method PUT repos/kodaZD/searBxng/actions/permissions/workflow --input .github/repository-settings/workflow-permissions.json
 ```
 
 The tag ruleset already exists (ID 26350142). Review its live settings before updating it.
 
 ```bash
-gh api repos/RustXNG/RustXNG/rulesets/26350142
-gh api --method PUT repos/RustXNG/RustXNG/rulesets/26350142 --input .github/repository-settings/release-tags.json
+gh api repos/kodaZD/searBxng/rulesets/26350142
+gh api --method PUT repos/kodaZD/searBxng/rulesets/26350142 --input .github/repository-settings/release-tags.json
 ```
 
 If ownership or the active maintainer roster changes, review the bypass policy, `CODEOWNERS`, `.mergify.yml`, and approval count together.

@@ -19,12 +19,12 @@ use rmcp::{RoleClient, ServiceExt as _};
 use serde_json::{Value, json};
 use tower::ServiceExt as _;
 
-use rustxng::aggregator::Searcher;
-use rustxng::evidence::{VerificationStatus, verify_quote};
-use rustxng::fetch::PageReader;
-use rustxng::mcp::McpServer;
-use rustxng::settings::{EngineConfig, SearchMode, Settings};
-use rustxng::web::{AppState, router};
+use searbxng::aggregator::Searcher;
+use searbxng::evidence::{VerificationStatus, verify_quote};
+use searbxng::fetch::PageReader;
+use searbxng::mcp::McpServer;
+use searbxng::settings::{EngineConfig, SearchMode, Settings};
+use searbxng::web::{AppState, router};
 
 const ENCODINGS: [&str; 2] = ["cl100k_base", "o200k_base"];
 /// Independent sites behind the fake engine's results.

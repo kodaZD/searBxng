@@ -35,10 +35,10 @@ to offer the corresponding source to its users.
 
 Brand assets
 ------------
-  The name "RustXNG" and the artwork in `static/` (logo, wordmark, favicon)
-  identify this project. The artwork was supplied by the project maintainer
-  and is not derived from SearXNG. The AGPL-3.0-or-later licence covers the
-  source code; it does not grant trademark rights in the name or the logo.
+  The name "searBxng" and the artwork in `static/` (logo, wordmark, favicon)
+  identify this project. The searBxng artwork is original to this fork and is
+  not derived from SearXNG. The AGPL-3.0-or-later licence covers the source
+  code; it does not grant trademark rights in the name or the logo.
 
 Third-party data
 ----------------
@@ -63,12 +63,12 @@ Third-party crates
   They are used unmodified through scraper; no files of these crates are
   changed here, so no additional source-offer obligation arises from them.
 
-Using RustXNG from an MIT/Apache project
-----------------------------------------
-  RustXNG is AGPL-3.0-or-later, so code that links it inherits AGPL.
+Using searBxng from an MIT/Apache project
+-----------------------------------------
+  searBxng is AGPL-3.0-or-later, so code that links it inherits AGPL.
   Running it as a separate program (spawning the binary, or talking to its
   HTTP API on 127.0.0.1) keeps the caller under its own licence; a separate
   MIT-licensed program integrates it that way.
 
-  AGPL section 13: if you run a modified RustXNG as a network service, users
+  AGPL section 13: if you run a modified searBxng as a network service, users
   interacting with it must be offered the corresponding source.

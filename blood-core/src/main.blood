@@ -364,9 +364,12 @@ pub layer Searbxng.App: http.App needs { http.Client } {
 }
 
 fn env_port() -> u16 needs { std.sys.Env } {
-    let raw: Option<str> = match std.sys.Env.var("PORT") {
+    let raw: Option<str> = match std.sys.Env.var("SEARBXNG_PORT") {
         .Some(v) => .Some(v),
-        .None => std.sys.Env.var("SEARXNG_PORT"),
+        .None => match std.sys.Env.var("PORT") {
+            .Some(v) => .Some(v),
+            .None => std.sys.Env.var("SEARXNG_PORT"),
+        },
     }
     match raw {
         .Some(text) => {
@@ -382,7 +385,7 @@ fn env_port() -> u16 needs { std.sys.Env } {
     }
 }
 
-/// Program entry: starts the Blood core server (PORT/SEARXNG_PORT, default 29483).
+/// Program entry: starts the Blood core server (SEARBXNG_PORT/PORT, default 29483).
 pub fn main() fails { std.sys.IoError, http.RouteConflict } {
     provide { std.sys.Host, tls.Unaudited } {
         provide {

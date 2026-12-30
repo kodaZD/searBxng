@@ -1,8 +1,8 @@
 # Polyglot Vector Kernel Benchmark (Rust / C11 / x86_64 ASM)
 
-Single-harness benchmark linking Rust (primary), C11, and x86_64 AVX2+FMA assembly into one binary via the C ABI to measure RustXNG's vector dot-product and squared L2-norm hot paths on real hardware.
+Single-harness benchmark linking Rust (primary), C11, and x86_64 AVX2+FMA assembly into one binary via the C ABI to measure searBxng's vector dot-product and squared L2-norm hot paths on real hardware.
 
-This directory is excluded from the shipped `rustxng` crate (`Cargo.toml` excludes `bench/`) so `cargo install --locked`, MSRV 1.89, Windows/ARM64 builds, and `deny.toml` remain unaffected. For optional in-crate linking of C11 + x86_64 ASM kernels, build with `--features native-kernels`.
+This directory is excluded from the shipped `searbxng` crate (`Cargo.toml` excludes `bench/`) so `cargo install --locked`, MSRV 1.89, Windows/ARM64 builds, and `deny.toml` remain unaffected. For optional in-crate linking of C11 + x86_64 ASM kernels, build with `--features native-kernels`.
 
 ## Requirements
 

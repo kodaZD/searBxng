@@ -1,6 +1,6 @@
 # Architecture
 
-RustXNG is a self-hosted metasearch and web-extraction server for humans and AI
+searBxng is a self-hosted metasearch and web-extraction server for humans and AI
 agents, written in Rust (a SearXNG rewrite). One binary serves the web UI, the
 JSON API and optionally MCP; two helper binaries build and maintain local
 indexes.
@@ -10,7 +10,7 @@ client / agent
   │  HTTP (html, json)            stdio / Streamable HTTP
   ▼                                ▼
 ┌──────────────────────────────────────────────┐
-│ rustxng (axum)                               │
+│ searbxng (axum)                               │
 │  router → limiter → handlers ─┬─ aggregator  │── external engines
 │  /mcp (optional, rmcp) ───────┤   │           │
 │                               ▼   ▼           │
@@ -75,17 +75,17 @@ into the index hits.
 
 ## Local index
 
-`rustxng-index` builds a Tantivy full-text index (index schema v4; see
+`searbxng-index` builds a Tantivy full-text index (index schema v4; see
 [LOCAL-INDEX.md](LOCAL-INDEX.md)) from crawled pages or a Wikipedia dump
-(`rustxng-wikidump`). The server opens it read-only at
+(`searbxng-wikidump`). The server opens it read-only at
 `search.local_index_path` / `search.wikipedia_index_path`. An optional vector
-sidecar (`vectors.bin`, built by `rustxng-index embed` from an
+sidecar (`vectors.bin`, built by `searbxng-index embed` from an
 OpenAI-compatible embeddings endpoint) adds semantic scores. Japanese and
 Chinese text are indexed with character bigrams.
 
 ## Native crawler
 
-`src/bin/rustxng-index.rs` crawls seeds breadth-first with per-host politeness
+`src/bin/searbxng-index.rs` crawls seeds breadth-first with per-host politeness
 delays, robots.txt (including `Crawl-delay`), sitemap discovery, redirect and
 scope limits, and prune/diff modes (`--prune-missing`, `--since`) driven by a
 TOML schedule (`--plan`, `--due`). Every fetch goes through the verified

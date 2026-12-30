@@ -5,8 +5,8 @@ Two layers run here:
 * an in-process reference implementation of the protocol rules (framing,
   capability negotiation, tool schema shape, tool-call error mapping, and the
   Streamable HTTP request requirements), which needs no build and no network;
-* the same assertions against a real `rustxng` binary when `RUSTXNG_BIN`
-  points at one (`python tools/test_mcp_interop.py --binary target/debug/rustxng`).
+* the same assertions against a real `searbxng` binary when `SEARBXNG_BIN`
+  points at one (`python tools/test_mcp_interop.py --binary target/debug/searbxng`).
   Those subtests skip otherwise, so `unittest discover` stays green where the
   binary was never built.
 
@@ -64,7 +64,7 @@ INVALID_PARAMS = -32602
 
 def binary_path() -> str | None:
     """The binary to test live, resolved before any directory changes."""
-    given = os.environ.get("RUSTXNG_BIN", "").strip()
+    given = os.environ.get("SEARBXNG_BIN", "").strip()
     return str(Path(given).resolve()) if given else None
 
 
@@ -107,7 +107,7 @@ def initialize_request(message_id=1) -> dict:
         {
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": {},
-            "clientInfo": {"name": "rustxng-interop", "version": "1"},
+            "clientInfo": {"name": "searbxng-interop", "version": "1"},
         },
     )
 
@@ -356,7 +356,7 @@ class ReferenceMcpServer:
         return {
             "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": {"name": "rustxng", "version": crate_version()},
+            "serverInfo": {"name": "searbxng", "version": crate_version()},
         }
 
     def handle_tools_list(self, _params: dict) -> dict:
@@ -433,7 +433,7 @@ def _dispatch_safely(server: ReferenceMcpServer, message) -> dict | None:
 
 
 class StdioSession:
-    """One `rustxng mcp` session: line-delimited JSON-RPC on the child's pipes."""
+    """One `searbxng mcp` session: line-delimited JSON-RPC on the child's pipes."""
 
     def __init__(self, binary: str, settings_path: str, workdir: str) -> None:
         self._lines: queue.Queue = queue.Queue()
@@ -498,12 +498,12 @@ def child_environment() -> dict:
     env = {
         key: value
         for key, value in os.environ.items()
-        if not key.upper().startswith(("SEARXNG_", "RUSTXNG_"))
+        if not key.upper().startswith(("SEARXNG_", "SEARBXNG_"))
         and key.upper() not in {"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"}
     }
     env["NO_PROXY"] = env["no_proxy"] = f"{LOOPBACK},localhost"
     # A leaked child must not outlive the test run.
-    env["RUSTXNG_IDLE_TIMEOUT"] = "60"
+    env["SEARBXNG_IDLE_TIMEOUT"] = "60"
     return env
 
 
@@ -860,7 +860,7 @@ def write_settings(path: str, port: int, http_enabled: bool, api_url: str | None
 
 
 class LiveServer:
-    """A `rustxng` HTTP listener on a free port, stopped on exit."""
+    """A `searbxng` HTTP listener on a free port, stopped on exit."""
 
     def __init__(self, binary: str, workdir: str, port: int, api_url: str) -> None:
         self.binary = binary
@@ -893,7 +893,7 @@ class LiveServer:
         while time.monotonic() < deadline:
             if self.process.poll() is not None:
                 raise AssertionError(
-                    f"rustxng exited with {self.process.returncode}: {self.tail()}"
+                    f"searbxng exited with {self.process.returncode}: {self.tail()}"
                 )
             try:
                 with socket.create_connection((LOOPBACK, self.port), timeout=1.0):
@@ -909,7 +909,7 @@ class LiveServer:
             finally:
                 connection.close()
             time.sleep(0.1)
-        raise AssertionError(f"rustxng did not answer /healthz within {STARTUP_TIMEOUT_SECONDS}s")
+        raise AssertionError(f"searbxng did not answer /healthz within {STARTUP_TIMEOUT_SECONDS}s")
 
     def __enter__(self) -> LiveServer:
         self.wait_until_ready()
@@ -940,11 +940,11 @@ def start_live_server(
             server.wait_until_ready()
         except AssertionError as error:
             server.__exit__(None, None, None)
-            if str(error).startswith("rustxng exited"):
+            if str(error).startswith("searbxng exited"):
                 continue
             raise
         return server
-    raise AssertionError(f"rustxng could not bind a free port within {attempts} attempts")
+    raise AssertionError(f"searbxng could not bind a free port within {attempts} attempts")
 
 
 # ---------------------------------------------------------------------------
@@ -1008,7 +1008,7 @@ class CapabilityNegotiationTests(unittest.TestCase):
         result = self.server.dispatch(initialize_request())["result"]
         self.assertIn(result["protocolVersion"], SUPPORTED_PROTOCOL_VERSIONS)
         self.assertIn("tools", result["capabilities"])
-        self.assertEqual(result["serverInfo"]["name"], "rustxng")
+        self.assertEqual(result["serverInfo"]["name"], "searbxng")
         # The advertised version is the crate version, never a stale literal.
         self.assertEqual(result["serverInfo"]["version"], crate_version())
 
@@ -1245,7 +1245,7 @@ class StreamableHttpTests(unittest.TestCase):
 
 
 class LiveStdioTests(unittest.TestCase):
-    """stdio session with the real binary; skipped when RUSTXNG_BIN is unset."""
+    """stdio session with the real binary; skipped when SEARBXNG_BIN is unset."""
 
     session = None
     init_reply = None
@@ -1254,8 +1254,8 @@ class LiveStdioTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.binary = binary_path()
         if not cls.binary:
-            raise unittest.SkipTest("RUSTXNG_BIN is not set; build with `cargo build --bin rustxng`")
-        cls.workdir = tempfile.mkdtemp(prefix="rustxng-mcp-interop-")
+            raise unittest.SkipTest("SEARBXNG_BIN is not set; build with `cargo build --bin searbxng`")
+        cls.workdir = tempfile.mkdtemp(prefix="searbxng-mcp-interop-")
         # Each cleanup is registered the moment its resource exists, so a
         # failure part-way through setUpClass leaks nothing.
         cls.addClassCleanup(shutil.rmtree, cls.workdir, ignore_errors=True)
@@ -1277,7 +1277,7 @@ class LiveStdioTests(unittest.TestCase):
     def test_initialize_negotiates_the_protocol(self) -> None:
         reply = self.handshake()
         self.assertEqual(jsonrpc_problems(reply), [])
-        self.assertEqual(reply["result"]["serverInfo"]["name"], "rustxng")
+        self.assertEqual(reply["result"]["serverInfo"]["name"], "searbxng")
         self.assertIn("tools", reply["result"]["capabilities"])
 
     def test_tools_list_is_schema_compliant(self) -> None:
@@ -1302,7 +1302,7 @@ class LiveStdioTests(unittest.TestCase):
 
 
 class LiveStreamableHttpTests(unittest.TestCase):
-    """Streamable HTTP against the real binary; skipped when RUSTXNG_BIN is unset."""
+    """Streamable HTTP against the real binary; skipped when SEARBXNG_BIN is unset."""
 
     server = None
     client = None
@@ -1313,8 +1313,8 @@ class LiveStreamableHttpTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.binary = binary_path()
         if not cls.binary:
-            raise unittest.SkipTest("RUSTXNG_BIN is not set; build with `cargo build --bin rustxng`")
-        cls.workdir = tempfile.mkdtemp(prefix="rustxng-mcp-http-")
+            raise unittest.SkipTest("SEARBXNG_BIN is not set; build with `cargo build --bin searbxng`")
+        cls.workdir = tempfile.mkdtemp(prefix="searbxng-mcp-http-")
         cls.addClassCleanup(shutil.rmtree, cls.workdir, ignore_errors=True)
         engine = cls.enterClassContext(FakeMwmbl())
         cls.server = start_live_server(cls.binary, cls.workdir, engine.api_url)
@@ -1396,11 +1396,11 @@ class LiveStreamableHttpTests(unittest.TestCase):
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="MCP interoperability tests.")
-    parser.add_argument("--binary", help="run the live tests against this rustxng build")
+    parser.add_argument("--binary", help="run the live tests against this searbxng build")
     args, remaining = parser.parse_known_args(argv)
     if args.binary:
         # Resolve before any directory the tests change into.
-        os.environ["RUSTXNG_BIN"] = str(Path(args.binary).resolve())
+        os.environ["SEARBXNG_BIN"] = str(Path(args.binary).resolve())
     program = unittest.main(argv=[sys.argv[0], *remaining], exit=False)
     return 0 if program.result.wasSuccessful() else 1
 

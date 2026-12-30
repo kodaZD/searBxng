@@ -4,10 +4,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use axum::{Router, routing::get};
-use rustxng::cache::Cache;
-use rustxng::engine::EngineRequest;
-use rustxng::network::Network;
-use rustxng::settings::Settings;
+use searbxng::cache::Cache;
+use searbxng::engine::EngineRequest;
+use searbxng::network::Network;
+use searbxng::settings::Settings;
 
 #[tokio::main]
 async fn main() {

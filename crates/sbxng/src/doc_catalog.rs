@@ -1,5 +1,5 @@
 //! Zero-latency (< 0.05 ms) official documentation, Japanese public portal catalog,
-//! and optional portable `doc-catalog.rxng` binary catalog loader.
+//! and optional portable `doc-catalog.sbxng` binary catalog loader.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -338,7 +338,7 @@ const CATALOG: &[Entry] = &[
     },
 ];
 
-const CATALOG_MAGIC: &[u8; 8] = b"RXNGCAT1";
+const CATALOG_MAGIC: &[u8; 8] = b"SBXNGCAT1";
 const CATALOG_HEADER_LEN: usize = 24;
 const CATALOG_RECORD_LEN: usize = 32;
 const CATALOG_TOKEN_LEN: usize = 20;
@@ -877,7 +877,7 @@ fn external_catalog_path() -> Option<PathBuf> {
             .filter(|v| !v.is_empty())
             .map(PathBuf::from)
     };
-    if let Some(path) = env_path("RXNG_CATALOG_PATH").filter(|p| p.is_file()) {
+    if let Some(path) = env_path("SBXNG_CATALOG_PATH").filter(|p| p.is_file()) {
         return Some(path);
     }
     let cache = env_path("XDG_CACHE_HOME")
@@ -887,7 +887,7 @@ fn external_catalog_path() -> Option<PathBuf> {
                 .filter(|p| p.is_absolute())
                 .map(|p| p.join(".cache"))
         })?;
-    let path = cache.join("rxng/doc-catalog.rxng");
+    let path = cache.join("sbxng/doc-catalog.sbxng");
     path.is_file().then_some(path)
 }
 
@@ -1211,7 +1211,7 @@ mod tests {
 
     #[test]
     fn external_env_catalog_smoke() {
-        let Ok(path) = std::env::var("RXNG_CATALOG_PATH") else {
+        let Ok(path) = std::env::var("SBXNG_CATALOG_PATH") else {
             return;
         };
         if path.is_empty() {

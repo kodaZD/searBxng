@@ -10,12 +10,12 @@
 
 All listed maintainers have equal authority in `.github/CODEOWNERS` and `.mergify.yml` to review, approve, merge,
 pause (`merge:hold`), prioritize (`merge:fast`), and recover releases without waiting for the owner.
-The organization team `@RustXNG/maintainers` is maintained alongside individual entries for future org-member onboarding.
+The organization team `@searBxng/maintainers` is maintained alongside individual entries for future org-member onboarding.
 
 Operational playbooks for day-to-day maintenance, CI triage, Dependabot, security baselines, and releases live in
 [docs/MAINTAINING.md](docs/MAINTAINING.md) and [docs/RELEASING.md](docs/RELEASING.md).
 
-[Apply to maintain an area](https://github.com/RustXNG/RustXNG/issues/new?template=maintainer_application.yml)
+[Apply to maintain an area](https://github.com/kodaZD/searBxng/issues/new?template=maintainer_application.yml)
 or contribute without access through a fork and PR. See [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Autonomous maintainer scope vs owner scope
@@ -52,23 +52,23 @@ The repository is organization-owned; choose `triage`, `push` or `maintain` in t
 ```bash
 # Verify the account and current permission first.
 gh api users/GITHUB_LOGIN --jq '{login, html_url}'
-gh api repos/RustXNG/RustXNG/collaborators/GITHUB_LOGIN/permission
+gh api repos/kodaZD/searBxng/collaborators/GITHUB_LOGIN/permission
 
 # Invite as an organization maintainer team member (preferred when joining the org).
-gh api --method PUT orgs/RustXNG/teams/maintainers/memberships/GITHUB_LOGIN -f role=member
+gh api --method PUT orgs/searBxng/teams/maintainers/memberships/GITHUB_LOGIN -f role=member
 
 # Or grant repository collaborator access directly without org membership.
-gh api --method PUT repos/RustXNG/RustXNG/collaborators/GITHUB_LOGIN -f permission=maintain
+gh api --method PUT repos/kodaZD/searBxng/collaborators/GITHUB_LOGIN -f permission=maintain
 
 # Inspect pending invitations and verify accepted access.
-gh api repos/RustXNG/RustXNG/invitations
-gh api repos/RustXNG/RustXNG/collaborators/GITHUB_LOGIN/permission
+gh api repos/kodaZD/searBxng/invitations
+gh api repos/kodaZD/searBxng/collaborators/GITHUB_LOGIN/permission
 ```
 
 When the team agrees to require peer approval on all PRs (including maintainer-authored PRs):
 
 ```bash
-gh api --method PATCH repos/RustXNG/RustXNG/branches/main/protection/required_pull_request_reviews \
+gh api --method PATCH repos/kodaZD/searBxng/branches/main/protection/required_pull_request_reviews \
   -F required_approving_review_count=1
 ```
 
@@ -76,7 +76,7 @@ Cancel an unaccepted invitation through Settings -> Collaborators or the invitat
 Remove accepted access only after an explicit owner decision:
 
 ```bash
-gh api --method DELETE repos/RustXNG/RustXNG/collaborators/GITHUB_LOGIN
+gh api --method DELETE repos/kodaZD/searBxng/collaborators/GITHUB_LOGIN
 ```
 
 Never paste tokens into Issues, PRs, application forms, or shell command arguments.

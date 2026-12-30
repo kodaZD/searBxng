@@ -17,13 +17,13 @@ use rmcp::{RoleClient, ServiceExt};
 use serde_json::{Value, json};
 use tower::ServiceExt as _;
 
-use rustxng::aggregator::{SearchRequest, SearchResponse, Searcher};
-use rustxng::localindex::{LocalIndex, Page};
-use rustxng::mcp::McpServer;
-use rustxng::query::Query;
-use rustxng::results::SearchResult;
-use rustxng::settings::{EngineConfig, SearchMode, Settings};
-use rustxng::web::{AppState, router};
+use searbxng::aggregator::{SearchRequest, SearchResponse, Searcher};
+use searbxng::localindex::{LocalIndex, Page};
+use searbxng::mcp::McpServer;
+use searbxng::query::Query;
+use searbxng::results::SearchResult;
+use searbxng::settings::{EngineConfig, SearchMode, Settings};
+use searbxng::web::{AppState, router};
 
 /// A loopback server that is the engine and the embeddings endpoint at once.
 struct External {

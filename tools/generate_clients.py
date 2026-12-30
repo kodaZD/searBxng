@@ -10,9 +10,9 @@ Output is deterministic (no timestamps, no hash ordering) so `--check` can
 gate a regenerated file in CI. Only `yaml` outside the standard library.
 
 Usage:
-    python tools/generate_clients.py --lang python --out clients/rustxng.py
+    python tools/generate_clients.py --lang python --out clients/searbxng.py
     python tools/generate_clients.py --lang typescript --check
-    python tools/generate_clients.py --lang python --out clients/rustxng.py --check  # drift gate
+    python tools/generate_clients.py --lang python --out clients/searbxng.py --check  # drift gate
 """
 
 from __future__ import annotations
@@ -187,8 +187,8 @@ def safe_python(name: str) -> str:
 
 
 def typescript_type_name(name: str) -> str:
-    """Component names colliding with built-in types get a Rustxng prefix."""
-    return f"Rustxng{name}" if name in TS_RESERVED_TYPE_NAMES else name
+    """Component names colliding with built-in types get a SearBxng prefix."""
+    return f"SearBxng{name}" if name in TS_RESERVED_TYPE_NAMES else name
 
 
 def typescript_property(name: str) -> str:
@@ -432,7 +432,7 @@ def render_python(spec: dict) -> str:
     info = spec.get("info") or {}
     schemas = component_schemas(spec)
     lines = [
-        '"""Typed client for the RustXNG HTTP API.',
+        '"""Typed client for the searBxng HTTP API.',
         "",
         f"Generated from {info.get('title', 'the OpenAPI document')} version "
         f"{info.get('version', 'unknown')} by tools/generate_clients.py.",
@@ -488,7 +488,7 @@ def render_python(spec: dict) -> str:
     lines += [
         "",
         "",
-        "class RustxngClient:",
+        "class SearBxngClient:",
         '    """One method per documented operation."""',
         "",
         "    def __init__(",
@@ -794,7 +794,7 @@ def render_typescript(spec: dict) -> str:
     schemas = component_schemas(spec)
     lines = [
         "/**",
-        " * Typed client for the RustXNG HTTP API.",
+        " * Typed client for the searBxng HTTP API.",
         " *",
         f" * Generated from {ts_comment(str(info.get('title', 'the OpenAPI document')))}",
         f" * version {ts_comment(str(info.get('version', 'unknown')))} by tools/generate_clients.py.",
@@ -805,7 +805,7 @@ def render_typescript(spec: dict) -> str:
         f"const STREAM_MEDIA_TYPES = [{', '.join(map(json_string, STREAM_MEDIA_TYPES))}];",
         "",
         "/** One event of a streamed answer; `type` names its kind. */",
-        "export interface RustxngStreamEvent {",
+        "export interface SearBxngStreamEvent {",
         "  type: string;",
         "  [key: string]: unknown;",
         "}",
@@ -877,7 +877,7 @@ def render_typescript(spec: dict) -> str:
                 lines += [f"export type {pascal(item['name'])}{suffix}Body = {body_type};", ""]
 
     lines += [
-        "export class RustxngClient {",
+        "export class SearBxngClient {",
         "  private readonly baseUrl: string;",
         "  private readonly options: HttpClientOptions;",
         "",
@@ -936,7 +936,7 @@ def render_typescript(spec: dict) -> str:
         "      signal,",
         "    });",
         "    if (!response.ok && !(options.accepted?.includes(response.status) ?? false)) {",
-        "      throw new Error(`RustXNG ${method} ${path} failed with ${response.status}`);",
+        "      throw new Error(`searBxng ${method} ${path} failed with ${response.status}`);",
         "    }",
         "    return response;",
         "  }",
@@ -971,7 +971,7 @@ def render_typescript(spec: dict) -> str:
         "    params: object,",
         "    body?: unknown,",
         "    extraHeaders?: object,",
-        "  ): AsyncGenerator<RustxngStreamEvent, void, undefined> {",
+        "  ): AsyncGenerator<SearBxngStreamEvent, void, undefined> {",
         "    const abort = new AbortController();",
         "    const timer = setTimeout(() => abort.abort(), this.options.timeoutMs ?? 30000);",
         "    try {",
@@ -997,13 +997,13 @@ def render_typescript(spec: dict) -> str:
         "        for (const raw of lines) {",
         '          const line = raw.endsWith("\\r") ? raw.slice(0, -1) : raw;',
         "          if (!framed) {",
-        "            if (line.trim()) yield JSON.parse(line) as RustxngStreamEvent;",
+        "            if (line.trim()) yield JSON.parse(line) as SearBxngStreamEvent;",
         '          } else if (line.startsWith("data:")) {',
         "            data.push(line.slice(5));",
         '          } else if (line === "") {',
         '            const event = data.join("\\n");',
         "            data = [];",
-        "            if (event.trim()) yield JSON.parse(event) as RustxngStreamEvent;",
+        "            if (event.trim()) yield JSON.parse(event) as SearBxngStreamEvent;",
         "          }",
         "        }",
         "        if (done) return;",
@@ -1069,7 +1069,7 @@ def render_typescript_operation(item: dict, spec: dict, streaming: bool = False)
         return [
             "",
             "  /** Like the method without the suffix, yielding events as they arrive. */",
-            f"  {name}({', '.join(args)}): AsyncGenerator<RustxngStreamEvent, void, undefined> {{",
+            f"  {name}({', '.join(args)}): AsyncGenerator<SearBxngStreamEvent, void, undefined> {{",
             f"    return this.stream({', '.join(stream_args)});",
             "  }",
         ]

@@ -1,17 +1,17 @@
 # Support matrix
 
-What RustXNG runs on, and where each row is verified. "CI verified" means the
+What searBxng runs on, and where each row is verified. "CI verified" means the
 GitHub Actions matrix runs it on every push and pull request; "release
 verified" means the release workflow builds, smoke-tests and publishes the
 artifact; "locally verified" means it was exercised on a maintainer machine
 outside CI. Rows marked CI/release are not additionally claimed as locally
 verified unless stated.
 
-## Server binary (rustxng)
+## Server binary (searbxng)
 
-GitHub Releases provide platform downloads of `rustxng`. Install all three
-binaries (`rustxng`, `rustxng-index`, and `rustxng-wikidump`) with
-`cargo install rustxng --locked` or use the official container images.
+GitHub Releases provide platform downloads of `searbxng`. Install all three
+binaries (`searbxng`, `searbxng-index`, and `searbxng-wikidump`) with
+`cargo install searbxng --locked` or use the official container images.
 
 | Platform | Target | Status | Verified |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ binaries (`rustxng`, `rustxng-index`, and `rustxng-wikidump`) with
 | macOS ARM64 | `aarch64-apple-darwin` | supported | CI matrix (macos-latest) + release artifact, native |
 | macOS x86_64 | `x86_64-apple-darwin` | supported | release artifact (cross-built on macos-15) |
 | Windows x86_64 | `x86_64-pc-windows-msvc` | supported | CI matrix (windows-latest) + release artifact (`.exe`) |
-| Docker / OCI image | `ghcr.io/rustxng/rustxng` (linux amd64 + arm64) | supported | CI `docker` and `docker-arm64` jobs + per-release container smoke test |
+| Docker / OCI image | `ghcr.io/kodaZD/searbxng` (linux amd64 + arm64) | supported | CI `docker` and `docker-arm64` jobs + per-release container smoke test |
 
 ## Toolchain and SDKs
 

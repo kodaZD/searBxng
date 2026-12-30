@@ -1,4 +1,4 @@
-//! Output formatters: SearXNG/RustXNG-compatible JSON, JSONL, bare URLs, and readable text.
+//! Output formatters: SearXNG/searBxng-compatible JSON, JSONL, bare URLs, and readable text.
 
 use std::fmt::Write as _;
 

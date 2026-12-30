@@ -5,7 +5,7 @@
 use std::path::Path;
 use std::time::Instant;
 
-use rustxng::localindex::{LocalIndex, Page, SCHEMA_VERSION};
+use searbxng::localindex::{LocalIndex, Page, SCHEMA_VERSION};
 use serde_json::{Value, json};
 
 const USAGE: &str = "usage: index_scale_bench [--docs N] [--queries N] [--seed N]";

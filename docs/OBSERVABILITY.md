@@ -32,7 +32,7 @@
 
 ## エンジンの健康状態
 
-RustXNG はエンジンごとに 3 段階の防御を持ちます。`/stats`、`/metrics`、`/stats/errors`（JSON）は
+searBxng はエンジンごとに 3 段階の防御を持ちます。`/stats`、`/metrics`、`/stats/errors`（JSON）は
 同じ状態を別の形式で返します。
 
 1. 休止（hard block）: 401/403/429/CAPTCHA などは `search.suspended_times` の秒数だけ即座に休止します。
@@ -47,7 +47,7 @@ RustXNG はエンジンごとに 3 段階の防御を持ちます。`/stats`、`
    （上限 `max_open_seconds`、既定 600 秒）。
 
 `/stats` の Engines 表には `Circuit`、`Failure rate`、`Samples`、`Open for` の列があり、エンジンごとの
-状態を確認できます。`rustxng --check-config` は起動前のポリシーを `circuit` オブジェクトとして表示します。
+状態を確認できます。`searbxng --check-config` は起動前のポリシーを `circuit` オブジェクトとして表示します。
 起動直後はまだ検索していないため、状態はすべて `closed` です。
 
 ### 状態の意味
@@ -126,7 +126,7 @@ sum(rate(searxng_search_duration_seconds_sum[5m]))
 
 ## 使い方の目安
 
-- 生存確認は `/healthz`、構成の妥当性は `/readyz`（または `rustxng --check-config`）で行い、
+- 生存確認は `/healthz`、構成の妥当性は `/readyz`（または `searbxng --check-config`）で行い、
   `searxng_ready` はアラート用の複製として使います。3 つは同じ判定を共有しています。
   `/readyz` の `engine_status` は各エンジンが今ルーティング対象になれるかを返します。
   休止やサーキット開放だけでは 200 は 503 になりません。詳細な失敗率と残り時間は
@@ -143,7 +143,7 @@ sum(rate(searxng_search_duration_seconds_sum[5m]))
 - `SIGTERM`（コンテナや systemd の停止）と Ctrl-C（`SIGINT`）で安全に停止します。
   受け付けたリクエストは完了させてからプロセスを終了するため、`docker stop` や `systemctl stop` で
   強制終了（終了コード 143）になりません。
-- `server.idle_timeout`（または `RUSTXNG_IDLE_TIMEOUT`）が 0 でなければ、無通信が続いた時点でも停止します。
+- `server.idle_timeout`（または `SEARBXNG_IDLE_TIMEOUT`）が 0 でなければ、無通信が続いた時点でも停止します。
 
 ## 制約
 
@@ -165,7 +165,7 @@ Issue を作成し、次の成功を確認すると自動で閉じます。
 手動実行でも同じ判定と Issue 更新を行います。
 
 インスタンス監視を使う場合は、Actions のリポジトリシークレット
-`RUSTXNG_METRICS_URL` にランナーから到達可能な HTTPS の
+`SEARBXNG_METRICS_URL` にランナーから到達可能な HTTPS の
 `/metrics` URL を登録します。未設定なら外部通信によるエンジン検査は行いません。
 監視のために非公開のメトリクスを一般公開する必要はありません。
 

@@ -1389,8 +1389,8 @@ mod tests {
 
     #[test]
     fn ffi_kernels_and_vertical_spread_work_end_to_end() {
-        assert_ne!(ffi::hash64_fast(b"rxng"), 0);
-        assert_eq!(ffi::hash64_fast(b"rxng"), ffi::hash64_fast(b"rxng"));
+        assert_ne!(ffi::hash64_fast(b"sbxng"), 0);
+        assert_eq!(ffi::hash64_fast(b"sbxng"), ffi::hash64_fast(b"sbxng"));
 
         let a = [10u64, 20, 30, 40];
         let b = [20u64, 30, 40, 50];

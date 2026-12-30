@@ -16,15 +16,15 @@ use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use tower::ServiceExt;
 
-use rustxng::aggregator::Searcher;
-use rustxng::evidence::{VerificationStatus, verify_quote};
-use rustxng::fetch::PageReader;
-use rustxng::mcp::PayloadTokenizer;
-use rustxng::research::{
+use searbxng::aggregator::Searcher;
+use searbxng::evidence::{VerificationStatus, verify_quote};
+use searbxng::fetch::PageReader;
+use searbxng::mcp::PayloadTokenizer;
+use searbxng::research::{
     CancelHandle, EventSink, ResearchEvent, ResearchRequest, ResearchStatus, execute,
 };
-use rustxng::settings::{EngineConfig, LimiterSettings, Profile, SearchMode, Settings};
-use rustxng::web::{AppState, router};
+use searbxng::settings::{EngineConfig, LimiterSettings, Profile, SearchMode, Settings};
+use searbxng::web::{AppState, router};
 
 const HOSTS: [&str; 5] = [
     "alpha.example",
@@ -622,9 +622,9 @@ async fn private_results_are_never_fetched_at_any_depth() {
 async fn assert_stays_local(fixture: &Fixture, mut settings: Settings) {
     fixture.enable_llm(&mut settings);
     let directory = tempfile::tempdir().unwrap();
-    let index = rustxng::localindex::LocalIndex::open_for_write(directory.path()).unwrap();
+    let index = searbxng::localindex::LocalIndex::open_for_write(directory.path()).unwrap();
     index
-        .add(&rustxng::localindex::Page {
+        .add(&searbxng::localindex::Page {
             url: &format!("http://alpha.example:{}/local", fixture.address.port()),
             title: QUESTION,
             body: "The local Rust ownership and pinning reference.",

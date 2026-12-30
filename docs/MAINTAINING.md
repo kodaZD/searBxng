@@ -1,6 +1,6 @@
 # Maintainer Operations Guide
 
-This runbook lets any active maintainer operate `RustXNG/RustXNG` day to day without waiting on the repository owner.
+This runbook lets any active maintainer operate `kodaZD/searBxng` day to day without waiting on the repository owner.
 For roles and access policy see [GOVERNANCE.md](../GOVERNANCE.md) and [MAINTAINERS.md](../MAINTAINERS.md).
 For release internals and supply-chain verification see [RELEASING.md](RELEASING.md).
 
@@ -49,7 +49,7 @@ Branch protection requires a single status check: **`CI Gate`** (from `CI`).
 By GitHub security rules, PRs opened with the default `GITHUB_TOKEN` do not trigger `pull_request` workflows automatically until a maintainer clicks **Approve workflows to run** (or pushes/reopens).
 To make the entire release loop zero-touch:
 
-1. An owner creates a repository secret named `RELEASE_PLEASE_TOKEN` using either a Fine-grained PAT owned by a listed maintainer scoped strictly to `RustXNG/RustXNG` with **`Contents: Read and write`** and **`Pull requests: Read and write`**, or a dedicated organization GitHub App token (if using a GitHub App, also add its `<app-slug>[bot]` login to `.mergify.yml` alongside `github-actions[bot]`).
+1. An owner creates a repository secret named `RELEASE_PLEASE_TOKEN` using either a Fine-grained PAT owned by a listed maintainer scoped strictly to `kodaZD/searBxng` with **`Contents: Read and write`** and **`Pull requests: Read and write`**, or a dedicated organization GitHub App token (if using a GitHub App, also add its `<app-slug>[bot]` login to `.mergify.yml` alongside `github-actions[bot]`).
 2. `Release Automation` automatically uses `RELEASE_PLEASE_TOKEN` only for opening/updating the Release Please PR (draft release creation continues to use `GITHUB_TOKEN` so `tools/release_state.py` preserves `github-actions[bot]` verification).
 3. If `RELEASE_PLEASE_TOKEN` is unset or empty, `Release Automation` falls back to `GITHUB_TOKEN` (any maintainer can click **Approve workflows to run** on the release PR to proceed). If the secret is set to an expired or revoked token, PR creation will fail with HTTP 401 until an owner rotates or deletes the secret.
 
@@ -59,13 +59,13 @@ To make the entire release loop zero-touch:
 - **Retry a failed release**:
 
   ```bash
-  gh workflow run release.yml -R RustXNG/RustXNG -f tag=vX.Y.Z -f dry_run=false
+  gh workflow run release.yml -R kodaZD/searBxng -f tag=vX.Y.Z -f dry_run=false
   ```
 
 - **Run a release dry run** (builds and verifies everything without publishing):
 
   ```bash
-  gh workflow run release.yml -R RustXNG/RustXNG -f tag=vX.Y.Z -f source_ref=<commit-sha> -f dry_run=true
+  gh workflow run release.yml -R kodaZD/searBxng -f tag=vX.Y.Z -f source_ref=<commit-sha> -f dry_run=true
   ```
 
 - **Cut a release candidate (`-rc.N`)**: follow the RC steps in [RELEASING.md](RELEASING.md).
@@ -91,13 +91,13 @@ When `Security Audit` fails on a new non-vulnerability RustSec warning (`unmaint
 For other transient upstream/runner errors, any maintainer can rerun failed jobs:
 
 ```bash
-gh run rerun <run-id> --failed -R RustXNG/RustXNG
+gh run rerun <run-id> --failed -R kodaZD/searBxng
 ```
 
 ## Owner-only escalation
 
 Contact an owner (`sahenjp`, listed in [MAINTAINERS.md](../MAINTAINERS.md)) when you need:
 
-- Secret rotation (`CARGO_REGISTRY_TOKEN`, `RELEASE_PLEASE_TOKEN`, `RUSTXNG_METRICS_URL`, `AUTOFIX_TOKEN`).
+- Secret rotation (`CARGO_REGISTRY_TOKEN`, `RELEASE_PLEASE_TOKEN`, `SEARBXNG_METRICS_URL`, `AUTOFIX_TOKEN`).
 - Branch protection, tag ruleset, or repository settings sync (recorded in `.github/repository-settings/`).
-- Adding or removing collaborators or `@RustXNG/maintainers` org team members.
+- Adding or removing collaborators or `@searBxng/maintainers` org team members.

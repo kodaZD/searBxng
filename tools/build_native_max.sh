@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Host-CPU release build of rxng with two-stage LLVM PGO. The binaries only run
+# Host-CPU release build of sbxng with two-stage LLVM PGO. The binaries only run
 # on CPUs with the same features as the build machine.
 set -euo pipefail
 export LC_ALL=C
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-RXNG_MANIFEST="$ROOT/crates/rxng/Cargo.toml"
+SBXNG_MANIFEST="$ROOT/crates/sbxng/Cargo.toml"
 NATIVE_CFLAGS="-O3 -march=native -mtune=native"
 COLD_RUNS=200
 
 usage() {
     cat <<'EOF'
-usage: tools/build_native_max.sh [--with-rustxng] [--bench]
+usage: tools/build_native_max.sh [--with-searbxng] [--bench]
 
-  --with-rustxng  also build rustxng (startup-path training only)
+  --with-searbxng  also build searbxng (startup-path training only)
   --bench         then compile and run bench/hw_limit_bench.c (x86_64 Linux)
 
-env: CC (default cc), LLVM_PROFDATA, RXNG_CATALOG_PATH (extra training input)
+env: CC (default cc), LLVM_PROFDATA, SBXNG_CATALOG_PATH (extra training input)
 EOF
 }
 
@@ -25,11 +25,11 @@ die() {
     exit 1
 }
 
-with_rustxng=0
+with_searbxng=0
 run_bench=0
 for arg in "$@"; do
     case $arg in
-        --with-rustxng) with_rustxng=1 ;;
+        --with-searbxng) with_searbxng=1 ;;
         --bench) run_bench=1 ;;
         -h | --help) usage; exit 0 ;;
         *) usage >&2; die "unknown argument: $arg" ;;
@@ -62,14 +62,14 @@ find_profdata() {
 }
 
 PROFDATA=$(find_profdata)
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/rxng-pgo.XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/sbxng-pgo.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/home" "$WORK/tmp"
 
 # build.rs ignores CFLAGS, so the compiler wrapper appends them.
 cat >"$WORK/cc-native" <<'EOF'
 #!/bin/sh
-exec "$RXNG_REAL_CC" "$@" $CFLAGS
+exec "$SBXNG_REAL_CC" "$@" $CFLAGS
 EOF
 # Equal -C metadata gives the unit-test build the same symbol names as the
 # binary, so test counts apply wherever the control-flow hash also matches.
@@ -84,7 +84,7 @@ for a in "$@"; do
 done
 args=()
 for a in "$@"; do
-    [[ $crate == rxng && $a == metadata=* ]] && a=metadata=rxngpgo
+    [[ $crate == sbxng && $a == metadata=* ]] && a=metadata=sbxngpgo
     args+=("$a")
 done
 exec "$rustc" "${args[@]}"
@@ -97,7 +97,7 @@ native_cargo() {
     shift 2
     # Unit-separator encoding survives spaces in paths, unlike RUSTFLAGS.
     encoded=$(IFS=$'\x1f'; echo "${FLAGS[*]}")
-    env CC="$WORK/cc-native" RXNG_REAL_CC="$REAL_CC" CFLAGS="$NATIVE_CFLAGS" \
+    env CC="$WORK/cc-native" SBXNG_REAL_CC="$REAL_CC" CFLAGS="$NATIVE_CFLAGS" \
         RUSTC_WRAPPER="$wrapper" CARGO_ENCODED_RUSTFLAGS="$encoded" CARGO_TARGET_DIR="$target" \
         cargo "$@" --release --target "$HOST"
 }
@@ -110,8 +110,8 @@ else
     echo "note: unshare unavailable; training relies on offline-only commands" >&2
 fi
 
-CATALOG=${RXNG_CATALOG_PATH:-}
-[[ -n $CATALOG ]] || CATALOG=${HOME:-}/.cache/rxng/doc-catalog.rxng
+CATALOG=${SBXNG_CATALOG_PATH:-}
+[[ -n $CATALOG ]] || CATALOG=${HOME:-}/.cache/sbxng/doc-catalog.sbxng
 if [[ -f $CATALOG ]]; then
     CATALOG=$(cd "$(dirname "$CATALOG")" && pwd)/$(basename "$CATALOG")
 else
@@ -121,7 +121,7 @@ fi
 isolated() {
     env -i PATH="$PATH" HOME="$WORK/home" TMPDIR="$WORK/tmp" \
         LLVM_PROFILE_FILE="$PROF_DIR/train-%m-%p.profraw" \
-        ${CATALOG:+RXNG_CATALOG_PATH="$CATALOG"} "${ISOLATE[@]}" "$@"
+        ${CATALOG:+SBXNG_CATALOG_PATH="$CATALOG"} "${ISOLATE[@]}" "$@"
 }
 
 # Exit status 1 means "no results" and is not a training failure.
@@ -144,7 +144,7 @@ QUERIES=(
     "128 GiB in bytes" "javascript fetch AbortController"
 )
 
-train_rxng() {
+train_sbxng() {
     local bin=$1 q fmt state="$WORK/home/state"
     train "$bin" --help
     train "$bin" --version
@@ -158,17 +158,17 @@ train_rxng() {
     {
         echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
         echo '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
-        echo '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"rxng_list_engines","arguments":{}}}'
+        echo '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"sbxng_list_engines","arguments":{}}}'
         local id=4
         for q in "${QUERIES[@]}"; do
-            printf '{"jsonrpc":"2.0","id":%d,"method":"tools/call","params":{"name":"rxng_search","arguments":{"query":"%s","engines":["doc_catalog"]}}}\n' "$id" "$q"
+            printf '{"jsonrpc":"2.0","id":%d,"method":"tools/call","params":{"name":"sbxng_search","arguments":{"query":"%s","engines":["doc_catalog"]}}}\n' "$id" "$q"
             id=$((id + 1))
         done
     } >"$WORK/mcp.jsonl"
     train "$bin" mcp --state-dir "$state" <"$WORK/mcp.jsonl"
 }
 
-train_rustxng() {
+train_searbxng() {
     local bin=$1
     train "$bin" --help
     train "$bin" --version
@@ -177,8 +177,8 @@ train_rustxng() {
         echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"pgo","version":"0"}}}'
         echo '{"jsonrpc":"2.0","method":"notifications/initialized"}'
         echo '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
-    } >"$WORK/mcp-rustxng.jsonl"
-    train "$bin" mcp <"$WORK/mcp-rustxng.jsonl"
+    } >"$WORK/mcp-searbxng.jsonl"
+    train "$bin" mcp <"$WORK/mcp-searbxng.jsonl"
 }
 
 # pgo_build <name> <manifest> <output>
@@ -186,7 +186,7 @@ pgo_build() {
     local name=$1 manifest=$2 out=$3 wrapper='' tests mismatches
     PROF_DIR="$WORK/prof-$name"
     mkdir -p "$PROF_DIR" "$(dirname "$out")"
-    [[ $name == rxng ]] && wrapper="$WORK/rustc-pin"
+    [[ $name == sbxng ]] && wrapper="$WORK/rustc-pin"
 
     echo "==> $name: stage 1 (instrumented build)"
     FLAGS=(-Ctarget-cpu=native "-Cprofile-generate=$PROF_DIR")
@@ -194,7 +194,7 @@ pgo_build() {
 
     echo "==> $name: offline training"
     "train_$name" "$WORK/gen-$name/$HOST/release/$name"
-    if [[ $name == rxng ]]; then
+    if [[ $name == sbxng ]]; then
         tests=$(native_cargo "$wrapper" "$WORK/gen-$name" test --no-run --manifest-path "$manifest" \
             --bin "$name" --message-format=json-render-diagnostics |
             sed -n 's/.*"executable":"\([^"]*\)".*/\1/p' | tail -n1)
@@ -246,7 +246,7 @@ compare() {
         for side in "${order[@]}"; do
             [[ $side == pgo ]] && bin=$pgo || bin=$portable
             t0=$(now_us)
-            HOME="$WORK/home" RXNG_CATALOG_PATH="$CATALOG" "$bin" "$@" >/dev/null 2>&1 || true
+            HOME="$WORK/home" SBXNG_CATALOG_PATH="$CATALOG" "$bin" "$@" >/dev/null 2>&1 || true
             t1=$(now_us)
             echo $((t1 - t0)) >>"$WORK/t-$side"
         done
@@ -261,27 +261,27 @@ report() {
     printf '    %-24s portable %9d B  native+PGO %9d B\n' "binary size" \
         "$(wc -c <"$portable")" "$(wc -c <"$pgo")"
     compare "--help cold start" "$portable" "$pgo" --help
-    if [[ $name == rxng ]]; then
+    if [[ $name == sbxng ]]; then
         compare "doc_catalog search" "$portable" "$pgo" search "nginx try_files" \
             --engines doc_catalog --no-cache --state-dir "$WORK/home/state"
     fi
     echo "    output: ${pgo#"$ROOT"/}"
 }
 
-RXNG_OUT="$ROOT/crates/rxng/target/release-pgo/rxng"
+SBXNG_OUT="$ROOT/crates/sbxng/target/release-pgo/sbxng"
 echo "host: $HOST   profdata: ${PROFDATA##*/} (LLVM $(llvm_major "$PROFDATA"))"
 echo "training catalog: ${CATALOG:-none (built-in catalog only)}"
-pgo_build rxng "$RXNG_MANIFEST" "$RXNG_OUT"
-portable_build rxng "$RXNG_MANIFEST"
-if ((with_rustxng)); then
-    RUSTXNG_OUT="$ROOT/target/release-pgo/rustxng"
-    pgo_build rustxng "$ROOT/Cargo.toml" "$RUSTXNG_OUT"
-    portable_build rustxng "$ROOT/Cargo.toml"
+pgo_build sbxng "$SBXNG_MANIFEST" "$SBXNG_OUT"
+portable_build sbxng "$SBXNG_MANIFEST"
+if ((with_searbxng)); then
+    SEARBXNG_OUT="$ROOT/target/release-pgo/searbxng"
+    pgo_build searbxng "$ROOT/Cargo.toml" "$SEARBXNG_OUT"
+    portable_build searbxng "$ROOT/Cargo.toml"
 fi
 
-report rxng "$RXNG_OUT"
-if ((with_rustxng)); then
-    report rustxng "$RUSTXNG_OUT"
+report sbxng "$SBXNG_OUT"
+if ((with_searbxng)); then
+    report searbxng "$SEARBXNG_OUT"
 fi
 
 if ((run_bench)); then

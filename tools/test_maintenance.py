@@ -33,7 +33,7 @@ class MaintenanceTests(unittest.TestCase):
 
     @patch("maintenance.api")
     def test_issue_ownership(self, api):
-        issue = dict(number=1, user=dict(login="human"), body="<!-- rustxng-maintenance:test -->")
+        issue = dict(number=1, user=dict(login="human"), body="<!-- searbxng-maintenance:test -->")
         m.reconcile([issue], "test", False, "")
         api.assert_not_called()
         m.reconcile([issue], "test", True, "failed")

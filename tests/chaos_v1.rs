@@ -13,12 +13,12 @@ use http_body_util::BodyExt as _;
 use serde_json::{Value, json};
 use tower::ServiceExt as _;
 
-use rustxng::aggregator::Searcher;
-use rustxng::engine::EngineResponse;
-use rustxng::fetch::PageReader;
-use rustxng::localindex::{LocalIndex, Page};
-use rustxng::settings::{EngineConfig, Settings};
-use rustxng::web::{AppState, router};
+use searbxng::aggregator::Searcher;
+use searbxng::engine::EngineResponse;
+use searbxng::fetch::PageReader;
+use searbxng::localindex::{LocalIndex, Page};
+use searbxng::settings::{EngineConfig, Settings};
+use searbxng::web::{AppState, router};
 
 const ENGINE_ANSWER: &str = r#"[{"url":"https://example.com/rust",
 "title":[{"value":"Rust"}],"extract":[{"value":"A language."}]}]"#;
@@ -87,9 +87,9 @@ fn get(uri: &str) -> Request<Body> {
 fn deeply_nested_documents_are_rejected_quickly() {
     let started = Instant::now();
     let xml = "<a>".repeat(200_000);
-    assert!(rustxng::engine::xml::parse(&xml).is_err());
+    assert!(searbxng::engine::xml::parse(&xml).is_err());
     // Sitemaps are read as a stream; reaching the assertion proves no overflow.
-    let _ = rustxng::crawl::sitemap_locations(xml.as_bytes(), 10);
+    let _ = searbxng::crawl::sitemap_locations(xml.as_bytes(), 10);
 
     let html = "<div>".repeat(300_000);
     assert!(html.len() >= 1_500_000);
@@ -109,7 +109,7 @@ async fn local_only_searches_never_redirect_an_external_bang() {
     let (status, _) = send(&hybrid, get("/search?q=!!w+demo")).await;
     assert_eq!(status, StatusCode::FOUND);
 
-    let mut clean = Settings::load_profile(None, rustxng::settings::Profile::Clean).unwrap();
+    let mut clean = Settings::load_profile(None, searbxng::settings::Profile::Clean).unwrap();
     clean.search.local_index_path.clear();
     clean.search.wikipedia_index_path.clear();
     let (clean, _) = app(clean);
@@ -293,7 +293,7 @@ async fn emptied_preference_groups_persist() {
 #[tokio::test]
 async fn machine_routes_share_one_error_envelope() {
     let mut settings = settings_for("http://127.0.0.1:1");
-    settings.server.limiter = rustxng::settings::LimiterSettings::Enabled(true);
+    settings.server.limiter = searbxng::settings::LimiterSettings::Enabled(true);
     settings.server.limiter_max = 6;
     let (app, _) = app(settings);
     let form = |accept: &str, body: &'static str| {
@@ -342,12 +342,12 @@ mod process {
 
     use super::*;
 
-    const BIN: &str = env!("CARGO_BIN_EXE_rustxng");
+    const BIN: &str = env!("CARGO_BIN_EXE_searbxng");
 
     fn command() -> Command {
         let mut command = Command::new(BIN);
         for (name, _) in std::env::vars() {
-            if name.starts_with("SEARXNG_") || name.starts_with("RUSTXNG_") {
+            if name.starts_with("SEARXNG_") || name.starts_with("SEARBXNG_") {
                 command.env_remove(name);
             }
         }

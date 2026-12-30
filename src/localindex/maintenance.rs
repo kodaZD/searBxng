@@ -1221,7 +1221,7 @@ fn reject_overlap(source: &Path, destination: &Path) -> Result<(), String> {
 pub(super) fn lock_operation(path: &Path) -> Result<File, String> {
     let parent = parent_dir(path);
     std::fs::create_dir_all(parent).map_err(|error| format!("create {parent:?}: {error}"))?;
-    let lock = sibling(path, "rxng-op.lock")?;
+    let lock = sibling(path, "sbxng-op.lock")?;
     let file = open_checked(
         &lock,
         OpenOptions::new()
@@ -1232,7 +1232,7 @@ pub(super) fn lock_operation(path: &Path) -> Result<File, String> {
     )
     .map_err(|error| format!("open operation lock {lock:?}: {error}"))?;
     try_lock_with_grace(&file).map_err(|error| format!("lock index writer {path:?}: {error}"))?;
-    let recovery = sibling(path, "rxng-recovery")?;
+    let recovery = sibling(path, "sbxng-recovery")?;
     match recovery.symlink_metadata() {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(file),
         Err(error) => Err(format!("inspect {recovery:?}: {error}")),
@@ -1323,7 +1323,7 @@ impl Staging {
         };
         // The stable operation lock stays held across both renames.
         let _lock = (!cfg!(windows)).then_some(lock);
-        let recovery = sibling(target, "rxng-recovery")?;
+        let recovery = sibling(target, "sbxng-recovery")?;
         std::fs::rename(target, &recovery)
             .map_err(|error| format!("set {target:?} aside: {error}"))?;
         sync_parent(target).map_err(|error| format!("{error}; original at {recovery:?}"))?;

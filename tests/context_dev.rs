@@ -1,6 +1,6 @@
-use rustxng::engine::{EngineHandle, EngineRegistry, EngineResponse, Method};
-use rustxng::query::Query;
-use rustxng::settings::{EngineConfig, Settings};
+use searbxng::engine::{EngineHandle, EngineRegistry, EngineResponse, Method};
+use searbxng::query::Query;
+use searbxng::settings::{EngineConfig, Settings};
 
 fn config() -> EngineConfig {
     let mut config = EngineConfig::new("context_dev", "context_dev", "ctxt", &["general", "web"]);
@@ -8,7 +8,7 @@ fn config() -> EngineConfig {
     config
 }
 fn engine() -> EngineHandle {
-    rustxng::engines::build(&config()).unwrap()
+    searbxng::engines::build(&config()).unwrap()
 }
 fn query(value: &str) -> Query {
     Query::parse(value, &EngineRegistry::default(), &[])
@@ -40,13 +40,13 @@ fn exact_request_uses_highlights_and_sensitive_bearer() {
 fn rejects_invalid_configuration_without_echoing_values() {
     let mut c = config();
     c.api_key = Some("secret\nmalformed".into());
-    let error = rustxng::engines::build(&c).err().unwrap();
+    let error = searbxng::engines::build(&c).err().unwrap();
     assert!(!error.contains("secret"));
     for count in [0, 101, -1] {
         let mut c = config();
         c.extra
             .insert("results_per_page".into(), toml::Value::Integer(count));
-        assert!(rustxng::engines::build(&c).is_err());
+        assert!(searbxng::engines::build(&c).is_err());
     }
 }
 #[test]
@@ -54,12 +54,12 @@ fn parses_highlights_partial_empty_and_failure_responses() {
     let response = EngineResponse::new(200, "https://api.context.dev/v1/search", br#"{"results":[{"url":"https://example.org/","title":"<b>Rust</b>","description":"fallback","highlights":[{"text":"<i>Relevant</i> passage"},{"text":"Second passage"}]},{"url":"https://example.com/","description":"fallback"},{"url":"javascript:bad","title":"bad"},{"title":"missing URL"}]}"#.to_vec());
     let items = engine().parse(&response, &query("rust")).unwrap();
     assert_eq!(items.len(), 2);
-    let rustxng::engine::EngineItem::Result(first) = &items[0] else {
+    let searbxng::engine::EngineItem::Result(first) = &items[0] else {
         panic!("result expected")
     };
     assert_eq!(first.title, "Rust");
     assert_eq!(first.content, "Relevant passage Second passage");
-    let rustxng::engine::EngineItem::Result(second) = &items[1] else {
+    let searbxng::engine::EngineItem::Result(second) = &items[1] else {
         panic!("result expected")
     };
     assert_eq!(second.content, "fallback");
@@ -117,7 +117,7 @@ fn keeps_publish_dates_only_when_provided_as_strings() {
     let dates: Vec<Option<&str>> = items
         .iter()
         .map(|item| {
-            let rustxng::engine::EngineItem::Result(result) = item else {
+            let searbxng::engine::EngineItem::Result(result) = item else {
                 panic!("result expected")
             };
             result.published_date.as_deref()

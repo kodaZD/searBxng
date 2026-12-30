@@ -1,4 +1,4 @@
-//! Binary entry point: `rustxng [--profile NAME] [--config FILE] [--bind ADDRESS] [--port PORT]`.
+//! Binary entry point: `searbxng [--profile NAME] [--config FILE] [--bind ADDRESS] [--port PORT]`.
 
 use std::collections::HashMap;
 use std::io::{self, IsTerminal as _, Write as _};
@@ -17,10 +17,10 @@ use futures::StreamExt as _;
 use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
 use hyper_util::server::conn::auto;
 use hyper_util::service::TowerToHyperService;
-use rustxng::aggregator::Searcher;
-use rustxng::settings::{Profile, Settings};
-use rustxng::version::version_string;
-use rustxng::web::{self, AppState};
+use searbxng::aggregator::Searcher;
+use searbxng::settings::{Profile, Settings};
+use searbxng::version::version_string;
+use searbxng::web::{self, AppState};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::sync::{Semaphore, watch};
 
@@ -42,14 +42,14 @@ const HARD_EXIT_MARGIN: Duration = Duration::from_secs(2);
 /// Time the runtime waits for blocking tasks once the server has stopped.
 const RUNTIME_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(1);
 
-const HELP: &str = "rustxng - a Rust rewrite of the SearXNG metasearch engine
+const HELP: &str = "searbxng - a Rust rewrite of the SearXNG metasearch engine
 
 USAGE:
-    rustxng [OPTIONS]
-    rustxng setup [--config FILE] [--bind ADDRESS] [--port PORT] [--yes] [--json] [--force]
+    searbxng [OPTIONS]
+    searbxng setup [--config FILE] [--bind ADDRESS] [--port PORT] [--yes] [--json] [--force]
                                    Guided and AI-friendly setup
-    rustxng --check-engines [--query TEXT] [--timeout SECS] [--json]
-    rustxng mcp [--config FILE]    Serve MCP tools on stdin/stdout
+    searbxng --check-engines [--query TEXT] [--timeout SECS] [--json]
+    searbxng mcp [--config FILE]    Serve MCP tools on stdin/stdout
 
 OPTIONS:
     -c, --config <FILE>    Settings file laid over the built-in defaults
@@ -72,7 +72,7 @@ OPTIONS:
 
 COMPATIBILITY:
     --profile <NAME>       Deprecated alias (`default`/`full`/`standard` all
-                           use unified rustxng defaults; `clean` runs local
+                           use unified searbxng defaults; `clean` runs local
                            indexes only)
 
 ENVIRONMENT:
@@ -202,7 +202,7 @@ fn init_tracing(debug: bool) {
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
                 tracing_subscriber::EnvFilter::new(if debug {
-                    "info,rustxng=debug"
+                    "info,searbxng=debug"
                 } else {
                     "info"
                 })
@@ -243,7 +243,7 @@ fn main() -> ExitCode {
 
 async fn run(args: Args) -> ExitCode {
     if !args.setup && (args.yes || args.force) {
-        eprintln!("error: --yes and --force are only valid with `rustxng setup`");
+        eprintln!("error: --yes and --force are only valid with `searbxng setup`");
         return ExitCode::from(2);
     }
     if args.setup
@@ -272,8 +272,8 @@ async fn run(args: Args) -> ExitCode {
         let mut stdin_lock = stdin.lock();
         let stderr = io::stderr();
         let mut stderr_lock = stderr.lock();
-        let report = match rustxng::setup::run(
-            rustxng::setup::SetupOptions {
+        let report = match searbxng::setup::run(
+            searbxng::setup::SetupOptions {
                 profile: args.profile,
                 config: args.config,
                 bind: args.bind,
@@ -302,7 +302,7 @@ async fn run(args: Args) -> ExitCode {
                 serde_json::to_string_pretty(&report).unwrap_or_default()
             )
         } else {
-            rustxng::setup::write_text_report(&report, &mut out)
+            searbxng::setup::write_text_report(&report, &mut out)
         };
         if let Err(error) = result {
             eprintln!("error: {error}");
@@ -341,8 +341,8 @@ async fn run(args: Args) -> ExitCode {
         return ExitCode::from(2);
     }
     let probe_timeout = match args.timeout {
-        None => rustxng::probe::DEFAULT_TIMEOUT,
-        Some(seconds) => match rustxng::settings::timeout_from_secs(seconds) {
+        None => searbxng::probe::DEFAULT_TIMEOUT,
+        Some(seconds) => match searbxng::settings::timeout_from_secs(seconds) {
             Some(timeout) if !timeout.is_zero() => timeout,
             _ => {
                 eprintln!("error: --timeout needs a positive number of seconds, at most one year");
@@ -352,7 +352,7 @@ async fn run(args: Args) -> ExitCode {
     };
     if let Some(install) = args.update {
         init_tracing(false);
-        return match rustxng::update::run(install).await {
+        return match searbxng::update::run(install).await {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
                 eprintln!("error: {error}");
@@ -408,14 +408,14 @@ async fn run(args: Args) -> ExitCode {
     }
     if args.check_engines {
         print_profile_notice(profile);
-        let options = rustxng::probe::ProbeOptions {
+        let options = searbxng::probe::ProbeOptions {
             query: args
                 .query
-                .unwrap_or_else(|| rustxng::probe::DEFAULT_QUERY.to_string()),
+                .unwrap_or_else(|| searbxng::probe::DEFAULT_QUERY.to_string()),
             timeout: probe_timeout,
-            concurrency: rustxng::probe::DEFAULT_CONCURRENCY,
+            concurrency: searbxng::probe::DEFAULT_CONCURRENCY,
         };
-        let summary = rustxng::probe::run(&searcher, &options).await;
+        let summary = searbxng::probe::run(&searcher, &options).await;
         // A diagnostic must keep exit code 0 even when its reader goes away
         // (for example `--check-engines | head`), so write errors are ignored.
         let stdout = std::io::stdout();
@@ -433,7 +433,7 @@ async fn run(args: Args) -> ExitCode {
     }
     if args.check_config {
         let index_open = searcher.local_index.is_some() || searcher.wiki_index.is_some();
-        let readiness = rustxng::diagnostics::Readiness::evaluate(
+        let readiness = searbxng::diagnostics::Readiness::evaluate(
             &searcher.settings,
             searcher.registry.len(),
             Some(index_open),
@@ -472,7 +472,7 @@ async fn run(args: Args) -> ExitCode {
     }
     print_profile_notice(profile);
     if args.mcp {
-        return match rustxng::mcp::serve_stdio(searcher).await {
+        return match searbxng::mcp::serve_stdio(searcher).await {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
                 eprintln!("error: {error}");
@@ -861,9 +861,9 @@ fn unix_now() -> u64 {
         .unwrap_or(0)
 }
 
-/// The idle timeout the settings or RUSTXNG_IDLE_TIMEOUT ask for.
+/// The idle timeout the settings or SEARBXNG_IDLE_TIMEOUT ask for.
 fn idle_timeout_seconds(state: &AppState) -> u64 {
-    if let Ok(value) = std::env::var("RUSTXNG_IDLE_TIMEOUT") {
+    if let Ok(value) = std::env::var("SEARBXNG_IDLE_TIMEOUT") {
         if let Ok(seconds) = value.trim().parse() {
             return seconds;
         }
