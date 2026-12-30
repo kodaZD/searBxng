@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 780" width="1220" height="780" role="img" aria-label="Three-way benchmark comparing searBxng, RustXNG, and SearXNG">
+<rect width="1220" height="780" rx="20" fill="#f7f6f1"/>
+<text x="32.0" y="46.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#142930" text-anchor="start">Three-way benchmark: searBxng vs RustXNG vs SearXNG</text>
+<text x="32.0" y="72.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="400" fill="#52646b" text-anchor="start">Same host, localhost HTTP · measured 2026-12-31 · lower is better for latency, higher is better for throughput</text>
+<rect x="32" y="96" width="566" height="300" rx="16" fill="#ffffff" stroke="#d8d4c8"/>
+<text x="54.0" y="130.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#142930" text-anchor="start">Health latency</text>
+<text x="54.0" y="152.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#52646b" text-anchor="start">GET /healthz · median, with p95 in label</text>
+<text x="54.0" y="182.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">searBxng</text>
+<text x="576.0" y="182.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">1.5 ms (p95 3.5 ms)</text>
+<rect x="54" y="191" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="54" y="191" width="174.0" height="18" rx="5" fill="#2f6b7e"/>
+<text x="54.0" y="250.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">RustXNG</text>
+<text x="576.0" y="250.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">1.2 ms (p95 1.9 ms)</text>
+<rect x="54" y="259" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="54" y="259" width="139.2" height="18" rx="5" fill="#c05f3d"/>
+<text x="54.0" y="318.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">SearXNG</text>
+<text x="576.0" y="318.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">4.5 ms (p95 4.7 ms)</text>
+<rect x="54" y="327" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="54" y="327" width="522.0" height="18" rx="5" fill="#6b7f87"/>
+<rect x="622" y="96" width="566" height="300" rx="16" fill="#ffffff" stroke="#d8d4c8"/>
+<text x="644.0" y="130.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#142930" text-anchor="start">Health throughput</text>
+<text x="644.0" y="152.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#52646b" text-anchor="start">GET /healthz · 200 requests, 8 workers</text>
+<text x="644.0" y="182.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">searBxng</text>
+<text x="1166.0" y="182.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">4,427 req/s</text>
+<rect x="644" y="191" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="644" y="191" width="395.3" height="18" rx="5" fill="#2f6b7e"/>
+<text x="644.0" y="250.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">RustXNG</text>
+<text x="1166.0" y="250.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">5,846 req/s</text>
+<rect x="644" y="259" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="644" y="259" width="522.0" height="18" rx="5" fill="#c05f3d"/>
+<text x="644.0" y="318.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">SearXNG</text>
+<text x="1166.0" y="318.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">1,708 req/s</text>
+<rect x="644" y="327" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="644" y="327" width="152.5" height="18" rx="5" fill="#6b7f87"/>
+<rect x="32" y="420" width="566" height="300" rx="16" fill="#ffffff" stroke="#d8d4c8"/>
+<text x="54.0" y="454.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#142930" text-anchor="start">Search latency</text>
+<text x="54.0" y="476.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#52646b" text-anchor="start">GET /search?format=json · 10 sequential queries</text>
+<text x="54.0" y="506.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">searBxng</text>
+<text x="576.0" y="506.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">429.9 ms (p95 494.2 ms)</text>
+<rect x="54" y="515" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="54" y="515" width="193.9" height="18" rx="5" fill="#2f6b7e"/>
+<text x="54.0" y="574.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">RustXNG</text>
+<text x="576.0" y="574.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">1,157.6 ms (p95 1,717.2 ms)</text>
+<rect x="54" y="583" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="54" y="583" width="522.0" height="18" rx="5" fill="#c05f3d"/>
+<text x="54.0" y="642.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">SearXNG</text>
+<text x="576.0" y="642.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">286.8 ms (p95 596.7 ms)</text>
+<rect x="54" y="651" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="54" y="651" width="129.3" height="18" rx="5" fill="#6b7f87"/>
+<rect x="622" y="420" width="566" height="300" rx="16" fill="#ffffff" stroke="#d8d4c8"/>
+<text x="644.0" y="454.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#142930" text-anchor="start">Average results per search</text>
+<text x="644.0" y="476.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#52646b" text-anchor="start">capped by searBxng count (default 10); engines differ</text>
+<text x="644.0" y="506.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">searBxng</text>
+<text x="1166.0" y="506.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">10.0 results/query</text>
+<rect x="644" y="515" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="644" y="515" width="50.0" height="18" rx="5" fill="#2f6b7e"/>
+<text x="644.0" y="574.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">RustXNG</text>
+<text x="1166.0" y="574.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">104.3 results/query</text>
+<rect x="644" y="583" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="644" y="583" width="522.0" height="18" rx="5" fill="#c05f3d"/>
+<text x="644.0" y="642.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="start">SearXNG</text>
+<text x="1166.0" y="642.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#142930" text-anchor="end">20.0 results/query</text>
+<rect x="644" y="651" width="522.0" height="18" rx="5" fill="#e7e3d8"/>
+<rect x="644" y="651" width="100.1" height="18" rx="5" fill="#6b7f87"/>
+<rect x="32" y="722" width="566" height="36" rx="8" fill="#ffffff" stroke="#d8d4c8"/>
+<text x="48.0" y="745.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#2f6b7e" text-anchor="start">searBxng cached repeat query (60 s TTL): ~0.3–0.7 ms</text>
+<text x="1188.0" y="745.0" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#52646b" text-anchor="end">Raw data: bench/results/three-way-2026-12-31.json</text>
+</svg>
