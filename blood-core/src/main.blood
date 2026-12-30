@@ -1,0 +1,432 @@
+/// searBxng — Blood core HTTP metasearch component.
+///
+/// Exposes the SearXNG-compatible endpoints consumed by hahuy-searchapi:
+///   GET /                  health/info page (status 200 when serving)
+///   GET /healthz           liveness probe
+///   GET /readyz            readiness JSON
+///   GET /search?q=...&format=json[&language=...&time_range=...]
+///   POST /search           form-encoded search
+///
+/// The Blood core performs the web lookup itself against Bing's HTML endpoint.
+/// It is intentionally small and dependency-free beyond Blood's own `http`,
+/// `html`, and `tls` packages.
+namespace searbxng
+
+const VERSION: str = "0.1.0"
+const USER_AGENT: str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+
+/// One search result extracted from an engine response.
+pub struct SearchResult {
+    pub title: str,
+    pub url: str,
+    pub content: str,
+    pub engine: str,
+}
+
+fn json_string(value: str) -> str {
+    std.json.encode<str>(value)
+}
+
+fn find_opt(s: str, needle: str, from: u64) -> Option<u64> {
+    try {
+        .Some(std.text.find_from(s, needle, from)?)
+    } catch {
+        std.NotFound { .. } => .None,
+    }
+}
+
+fn find_first(s: str, needle: str) -> Option<u64> {
+    find_opt(s, needle, 0u64)
+}
+
+fn contains_ci(haystack: str, needle: str) -> bool {
+    let folded: str = std.text.ascii_lower_str(haystack)
+    let want: str = std.text.ascii_lower_str(needle)
+    std.text.contains(folded, want)
+}
+
+/// Renders a plain-text fragment from HTML: drops tags and decodes entities.
+pub fn clean_html(raw: str) -> str {
+    let out: std.bytes.Bytes = std.bytes.Bytes.new()
+    let in_tag: bool = false
+    let i: u64 = 0u64
+    let total: u64 = raw.len()
+    while i < total {
+        let b: u8 = raw.byte(i)
+        if b == '<' {
+            in_tag = true
+        } else if b == '>' {
+            in_tag = false
+        } else if !in_tag {
+            std.bytes.Bytes.push_byte(mut out, b)
+        }
+        i += 1u64
+    }
+    let text: str = std.bytes.Bytes.into_str_lossy(out)
+    let decoded: str = html.decode_entities_in(text, html.DecodeContext.Data)
+    decoded.trim().clone()
+}
+
+fn strip_prefix_no_pad(s: str, prefix: str) -> str {
+    if s.starts_with(prefix) {
+        s[prefix.len()..].clone()
+    } else {
+        s.clone()
+    }
+}
+
+/// Decodes a Bing `ck/a?...&u=a1<base64url>` redirect into the final target URL.
+pub fn decode_bing_url(raw: str) -> str {
+    let href: str = html.decode_entities_in(raw, html.DecodeContext.Attribute)
+    if !href.contains("bing.com/ck/a") {
+        return href
+    }
+    let uq: Option<u64> = find_first(href, "u=a1")
+    match uq {
+        .None => href,
+        .Some(start) => {
+            let body_start: u64 = start + 4u64
+            let end: u64 = match find_opt(href, "&", body_start) {
+                .Some(pos) => pos,
+                .None => href.len(),
+            }
+            let encoded: str = href[body_start..end].clone()
+            if encoded.len() == 0u64 { return href }
+            let bytes: [u8] = encoded
+            let decoded: Vec<u8> = try {
+                std.enc.base64_decode_vec(bytes, std.enc.Base64.UrlNoPad)?
+            } catch {
+                std.Malformed { .. } => return href,
+            }
+            let url: str = std.text.from_utf8_lossy(decoded)
+            if url.starts_with("http://") || url.starts_with("https://") { url } else { href }
+        },
+    }
+}
+
+/// Extracts the search result list from a Bing HTML page.
+pub fn parse_bing_html(page: str, max_count: u64) -> Vec<SearchResult> {
+    let results: Vec<SearchResult> = []
+    let marker: str = "<li class=\"b_algo\""
+    let cursor: u64 = 0u64
+    while results.len() < max_count {
+        let start: Option<u64> = find_opt(page, marker, cursor)
+        if start is .None { break }
+        let block_start: u64 = start ?? cursor
+        let next: Option<u64> = find_opt(page, marker, block_start + marker.len())
+        let block_end: u64 = next ?? page.len()
+        let block: str = page[block_start..block_end].clone()
+
+        let h2_opt: Option<u64> = find_first(block, "<h2")
+        if h2_opt is .None {
+            cursor = block_end
+            continue
+        }
+        let h2_at: u64 = h2_opt ?? 0u64
+        let a_at: Option<u64> = find_opt(block, "<a", h2_at)
+        if a_at is .None {
+            cursor = block_end
+            continue
+        }
+        let anchor_start: u64 = a_at ?? h2_at
+        let href_key: Option<u64> = find_opt(block, "href=\"", anchor_start)
+        if href_key is .None {
+            cursor = block_end
+            continue
+        }
+        let href_value_start: u64 = (href_key ?? anchor_start) + 6u64
+        let href_end: Option<u64> = find_opt(block, "\"", href_value_start)
+        if href_end is .None {
+            cursor = block_end
+            continue
+        }
+        let href_raw: str = block[href_value_start..(href_end ?? href_value_start)].clone()
+        let tag_close: Option<u64> = find_opt(block, ">", href_end ?? href_value_start)
+        let title_end: Option<u64> = match tag_close {
+            .Some(g) => find_opt(block, "</a>", g),
+            .None => .None,
+        }
+        if tag_close is .None || title_end is .None {
+            cursor = block_end
+            continue
+        }
+        let title_start: u64 = (tag_close ?? 0u64) + 1u64
+        let title_raw: str = block[title_start..(title_end ?? title_start)].clone()
+        let title: str = clean_html(title_raw)
+        let url: str = decode_bing_url(href_raw)
+
+        let snippet: str = ""
+        let caption_at: Option<u64> = find_opt(block, "class=\"b_caption\"", title_end ?? title_start)
+        if caption_at is .Some(cap_pos) {
+            let p_at: Option<u64> = find_opt(block, "<p", cap_pos)
+            if p_at is .Some(p_pos) {
+                let p_gt: Option<u64> = find_opt(block, ">", p_pos)
+                if p_gt is .Some(gt_pos) {
+                    let p_end: Option<u64> = find_opt(block, "</p>", gt_pos)
+                    if p_end is .Some(pe) {
+                        let raw_snip: str = block[(gt_pos + 1u64)..pe].clone()
+                        snippet = clean_html(raw_snip)
+                    }
+                }
+            }
+        }
+        if title.len() > 0u64 && url.len() > 0u64 {
+            results.push(SearchResult { title, url, content: snippet, engine: "bing" })
+        }
+        cursor = block_end
+    }
+    results
+}
+
+fn parse_query_pairs(raw_query: str) -> Vec<(str, str)> {
+    http.Form.parse(raw_query)
+}
+
+fn param(pairs: Vec<(str, str)>, key: str) -> Option<str> {
+    http.Form.get_cloned(pairs, key)
+}
+
+fn build_search_url(query: str, count: u64) -> str {
+    let url: str = "https://www.bing.com/search?q="
+    std.url.encode_form(mut url, query)
+    std.text.push(mut url, "&setlang=en&cc=us&count=")
+    std.text.push_u64(mut url, count)
+    url
+}
+
+fn fetch_results(query: str, count: u64) -> Result<Vec<SearchResult>, http.ClientError> needs { http.Client } {
+    let url: str = build_search_url(query, count)
+    let headers: Vec<(str, str)> = [
+        ("Accept", "text/html,application/xhtml+xml"),
+        ("Accept-Language", "en-US,en;q=0.9"),
+        ("User-Agent", USER_AGENT),
+    ]
+    let options: http.RequestOptions = http.RequestOptions {
+        bearer: .None,
+        headers: headers,
+        timeout: .Some(http.ClientTimeout {
+            connect_ms: 8_000u64,
+            headers_ms: 8_000u64,
+            total_ms: 12_000u64,
+            idle_ms: 8_000u64,
+        }),
+        max_response_bytes: .Some(4_194_304u64),
+    }
+    let resp: http.ClientResponse = try {
+        http.Client.get(url, options)?
+    } catch {
+        err => return .Err(err),
+    }
+    let raw: str = std.text.from_utf8_lossy(resp.bytes())
+    .Ok(parse_bing_html(raw, count))
+}
+
+fn json_results(results: Vec<SearchResult>, query: str) -> str {
+    let out: str = "{\"answers\":[],\"corrections\":[],\"infoboxes\":[],\"query\":"
+    std.text.push(mut out, json_string(query))
+    std.text.push(mut out, ",\"results\":[")
+    for i in 0..results.len() {
+        if i > 0u64 { std.text.push(mut out, ",") }
+        let row: SearchResult = results[i].clone()
+        std.text.push(mut out, "{\"author\":\"\",\"category\":\"general\",\"content\":")
+        std.text.push(mut out, json_string(row.content))
+        std.text.push(mut out, ",\"engine\":")
+        std.text.push(mut out, json_string(row.engine))
+        std.text.push(mut out, ",\"engines\":[")
+        std.text.push(mut out, json_string(row.engine))
+        std.text.push(mut out, "],\"img_src\":\"\",\"metadata\":\"\",\"positions\":[")
+        std.text.push_u64(mut out, i + 1u64)
+        std.text.push(mut out, "],\"priority\":\"\",\"publishedDate\":null,\"score\":1,\"template\":\"default.html\",\"thumbnail\":\"\",\"title\":")
+        std.text.push(mut out, json_string(row.title))
+        std.text.push(mut out, ",\"url\":")
+        std.text.push(mut out, json_string(row.url))
+        std.text.push(mut out, "}")
+    }
+    std.text.push(mut out, "],\"suggestions\":[],\"unresponsive_engines\":[]}")
+    out
+}
+
+fn json_response(status: u16, body: str) -> http.Response {
+    http.Response.text(status, body.clone()).with_content_type("application/json; charset=utf-8")
+}
+
+fn json_error(message: str) -> str {
+    let out: str = "{\"error\":"
+    std.text.push(mut out, json_string(message))
+    std.text.push(mut out, "}")
+    out
+}
+
+fn search_response(query: str, count: u64) -> http.Response needs { http.Client } {
+    let trimmed: str = query.trim().clone()
+    if trimmed.len() == 0u64 {
+        return json_response(400, json_error("missing query parameter q"))
+    }
+    let fetched: Result<Vec<SearchResult>, http.ClientError> = fetch_results(trimmed, count)
+    match fetched {
+        .Ok(rows) => json_response(200, json_results(rows, trimmed)),
+        .Err(err) => json_response(502, json_error("upstream search failed: ${err.describe()}")),
+    }
+}
+
+fn parse_count(raw: str) -> u64 {
+    let parsed: u64 = try {
+        std.text.parse_u64(raw)?
+    } catch {
+        std.Malformed { .. } => return 10u64,
+        std.Overflow { .. } => return 10u64,
+    }
+    if parsed < 1u64 { 10u64 } else if parsed > 20u64 { 20u64 } else { parsed }
+}
+
+fn html_page() -> str {
+    "<!doctype html><html><head><meta charset=\"utf-8\"><title>searBxng</title></head><body><h1>searBxng</h1><p>Blood core v${VERSION}</p><form action=\"/search\" method=\"get\"><input name=\"q\" type=\"text\" autofocus><input type=\"hidden\" name=\"format\" value=\"json\"><button type=\"submit\">Search</button></form></body></html>"
+}
+
+fn handle_search_route(req: http.Request) -> http.Response needs { http.Client } {
+    let query_raw: str = std.text.from_utf8_lossy(req.query())
+    let pairs: Vec<(str, str)> = parse_query_pairs(query_raw)
+    let format: str = match param(pairs.clone(), "format") { .Some(v) => v, .None => "html".clone() }
+    let query: str = match param(pairs.clone(), "q") { .Some(v) => v, .None => "".clone() }
+    if format == "json" {
+        let count: u64 = match param(pairs, "count") {
+            .Some(raw) => parse_count(raw),
+            .None => 10u64,
+        }
+        return search_response(query, count)
+    }
+    if query.trim().len() > 0u64 {
+        let count: u64 = 10u64
+        let fetched: Result<Vec<SearchResult>, http.ClientError> = fetch_results(query.trim().clone(), count)
+        match fetched {
+            .Ok(rows) => {
+                let out: str = "<!doctype html><html><head><meta charset=\"utf-8\"><title>searBxng: "
+                std.text.push(mut out, clean_html(query))
+                std.text.push(mut out, "</title></head><body><h1>searBxng</h1><ol>")
+                for i in 0..rows.len() {
+                    let row: SearchResult = rows[i].clone()
+                    std.text.push(mut out, "<li><a href=\"")
+                    std.text.push(mut out, clean_html(row.url))
+                    std.text.push(mut out, "\">")
+                    std.text.push(mut out, row.title)
+                    std.text.push(mut out, "</a><br>")
+                    std.text.push(mut out, row.content)
+                    std.text.push(mut out, "</li>")
+                }
+                std.text.push(mut out, "</ol></body></html>")
+                return http.Response.text(200, out).with_content_type("text/html; charset=utf-8")
+            },
+            .Err(err) => {
+                return http.Response.text(502, "<h1>searbxng upstream error</h1><p>${err.describe()}</p>").with_content_type("text/html; charset=utf-8")
+            },
+        }
+    }
+    http.Response.text(200, html_page()).with_content_type("text/html; charset=utf-8")
+}
+
+/// Low-level HTTP application exposing the SearXNG-compatible search surface.
+pub layer Searbxng.App: http.App needs { http.Client } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(.Get, "/", 0)?
+        b.add(.Get, "/healthz", 1)?
+        b.add(.Get, "/readyz", 2)?
+        b.add(.Get, "/search", 3)?
+        b.add(.Post, "/search", 4)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if http.unmatched_response(req) is .Some(answer) { return answer }
+        match req.route_id {
+            0 => http.Response.text(200, html_page()).with_content_type("text/html; charset=utf-8"),
+            1 => http.Response.text(200, "OK"),
+            2 => {
+                let body: str = "{\"ready\":true,\"status\":\"ok\",\"service\":\"searbxng\",\"version\":\"${VERSION}\",\"engines\":[\"bing\"]}"
+                json_response(200, body)
+            },
+            3 => handle_search_route(req),
+            4 => {
+                let body_raw: str = std.text.from_utf8_lossy(req.body_bytes())
+                let pairs: Vec<(str, str)> = parse_query_pairs(body_raw)
+                let query: str = match param(pairs.clone(), "q") { .Some(v) => v, .None => "".clone() }
+                let format: str = match param(pairs, "format") { .Some(v) => v, .None => "json".clone() }
+                if format == "json" {
+                    search_response(query, 10u64)
+                } else {
+                    let fake_query: str = "q="
+                    std.url.encode_form(mut fake_query, query)
+                    std.text.push(mut fake_query, "&format=html")
+                    http.Response.text(400, "POST search expects format=json").with_content_type("text/plain; charset=utf-8")
+                }
+            },
+            _ => http.Response.text(404, "not found"),
+        }
+    }
+}
+
+fn env_port() -> u16 needs { std.sys.Env } {
+    let raw: Option<str> = match std.sys.Env.var("PORT") {
+        .Some(v) => .Some(v),
+        .None => std.sys.Env.var("SEARXNG_PORT"),
+    }
+    match raw {
+        .Some(text) => {
+            let parsed: u64 = try {
+                std.text.parse_u64(text.trim())?
+            } catch {
+                std.Malformed { .. } => return 29483u16,
+                std.Overflow { .. } => return 29483u16,
+            }
+            if parsed == 0u64 || parsed > 65535u64 { 29483u16 } else { parsed.to_u16() }
+        },
+        .None => 29483u16,
+    }
+}
+
+/// Program entry: starts the Blood core server (PORT/SEARXNG_PORT, default 29483).
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, tls.Unaudited } {
+        provide {
+            std.tasks.PoolTasks,
+            http.DnsLookup,
+            http.Client.Reactor(http.ClientReactorConfig {
+                allow_http: true,
+                allow_private_ips: true,
+            }),
+            Searbxng.App,
+        } {
+            let port: u16 = env_port()
+            std.sys.Stdio.eprintln("searbxng listening on 0.0.0.0:${port}")
+            let listener: std.os.Fd = http.listen_on(http.ANY_ADDR, port)?
+            defer { std.sys.Net.close_quiet(move listener) }
+            let signals: std.sys.SignalWatcher = std.sys.Signals.open([.Int, .Term])?
+            defer { signals.close() ?? () }
+            http.serve_on_signals(listener, signals, http.ServeOptions {}, { _ => .Continue })?
+        }
+    }
+}
+
+test "decodes bing redirect urls" {
+    assert decode_bing_url("https://www.bing.com/ck/a?u=a1aHR0cHM6Ly9vcGVuYWkuY29tLw&ntb=1") == "https://openai.com/"
+    assert decode_bing_url("https://example.com/path") == "https://example.com/path"
+}
+
+test "cleans html tags and entities" {
+    assert clean_html("<strong>Open</strong>AI &amp; friends") == "OpenAI & friends"
+}
+
+test "parses bing result blocks" {
+    let page: str = "<ol><li class=\"b_algo\" data-id><h2><a href=\"https://www.bing.com/ck/a?u=a1aHR0cHM6Ly9leGFtcGxlLmNvbS8\">Example &amp; Co</a></h2><div class=\"b_caption\"><p class=\"b_lineclamp2\">A <strong>sample</strong> result</p></div></li></ol>"
+    let rows: Vec<SearchResult> = parse_bing_html(page, 10u64)
+    assert rows.len() == 1u64
+    assert rows[0].title == "Example & Co"
+    assert rows[0].url == "https://example.com/"
+    assert rows[0].content == "A sample result"
+}
+
+test "builds compatible json results" {
+    let rows: Vec<SearchResult> = [SearchResult { title: "A \"quoted\" title", url: "https://example.com/", content: "line\nbreak", engine: "bing" }]
+    let body: str = json_results(rows, "a \"q\"")
+    assert body.starts_with("{\"answers\":[],\"corrections\":[],\"infoboxes\":[],\"query\":\"a \\\"q\\\"\",\"results\":[")
+    assert body.contains("\"publishedDate\":null")
+    assert body.contains("\"title\":\"A \\\"quoted\\\" title\"")
+}

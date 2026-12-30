@@ -1,4 +1,4 @@
-# Production Compose stack for RustXNG.
+# Production Compose stack for searBxng.
 #
 # The container runs as the non-root `searxng` user (uid 10001) baked into the
 # image. Publish the container listener on host loopback for the reverse proxy.
@@ -16,26 +16,27 @@
 # settings listed in deploy/README.md.
 
 services:
-  rustxng:
+  searbxng:
     # Pin a release, never `latest`. Digest form: ghcr.io/rustxng/rustxng@sha256:<digest>
     # Release candidates use their version tag, e.g. :1.6.0-rc.1
-    image: ghcr.io/rustxng/rustxng:1.6.0
-    container_name: rustxng
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: searbxng:local
+    container_name: searbxng
     restart: unless-stopped
     user: "10001:10001"
     ports:
       - "127.0.0.1:29483:29483"
-    command: ["--bind", "0.0.0.0", "--port", "29483"]
+    environment:
+      SEARXNG_PORT: "29483"
+      PORT: "29483"
     volumes:
       # Read-only settings mount; the server never writes its config.
       - ./settings.toml:/app/settings.toml:ro
       # Persistent local index and crawl schedule.
       - ./data:/var/lib/rustxng
       # Probe helper used by the healthcheck.
-      - ./healthcheck.sh:/usr/local/bin/healthcheck.sh:ro
-    environment:
-      SEARXNG_SETTINGS_PATH: /app/settings.toml
-      RUST_LOG: info
     healthcheck:
       # /healthz must answer 200; /readyz must answer (200 ready, 503 not ready).
       test: ["CMD", "/usr/local/bin/healthcheck.sh"]

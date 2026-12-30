@@ -1,32 +1,46 @@
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="static/logo-wordmark-light.png">
-    <img src="static/logo-wordmark.png" alt="RustXNG" width="340">
-  </picture>
-</h1>
+<h1 align="center">searBxng</h1>
 
 <p align="center">
-  Self-hosted metasearch and web extraction server in Rust. HTTP API, web UI, and MCP in one binary.
+  Fork of <a href="https://github.com/RustXNG/RustXNG">RustXNG</a> with its core
+  component replaced by a Blood implementation. Self-hosted metasearch and web
+  extraction server for humans and AI agents, based on SearXNG.
 </p>
 
 <p align="center">
-  <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="https://xng.sahen.site/">Website</a> · <a href="docs/README.md">Docs</a> · <a href="https://github.com/RustXNG/RustXNG/releases">Releases</a>
+  <a href="blood-core/README.md">Blood core</a> ·
+  <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="docs/README.md">Docs</a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="static/screenshot-dark.png">
-    <img src="static/screenshot-light.png" alt="RustXNG search results combining mwmbl, local_index, and wiby for 'rust programming language'" width="820">
-  </picture>
-</p>
+## Blood core (active component)
+
+The active core lives in [`blood-core/`](blood-core/README.md) and is written in
+[Blood](https://blood-lang.org) 0.0.28. It serves the SearXNG-compatible HTTP
+surface used by `hahuy-searchapi`:
+
+- `GET /` — status/search page
+- `GET /healthz` — liveness
+- `GET /readyz` — readiness JSON
+- `GET /search?q=...&format=json&count=...` — search results as JSON
+- `POST /search` — form-encoded search (`format=json`)
+
+The Dockerfile builds and runs this Blood core (`/usr/local/bin/searbxng`) and
+listens on port `29483` (`PORT`/`SEARXNG_PORT` configurable). The legacy Rust
+source tree from upstream RustXNG remains in this fork for reference and
+attribution (AGPL-3.0-or-later); it is not the active server component.
 
 ```bash
-cargo install rustxng --locked
-rustxng setup        # generates config & MCP snippet (optional: --json)
-rustxng
+export PATH="$HOME/.blood/bin:$PATH"
+cd blood-core
+blood test
+blood build -o searbxng
+PORT=29483 ./searbxng &
+curl 'http://127.0.0.1:29483/search?q=openai&format=json&count=3'
 ```
 
-No API keys or external index are required. Binds to `http://127.0.0.1:29483/` by default; see [Install](#install) for release binaries and Docker.
+> **Caveat:** Blood 0.0.28 is pre-alpha and its TLS/cryptography packages are
+> unaudited. The Blood core uses `tls.Unaudited` for HTTPS upstream requests.
+
+## Legacy upstream RustXNG documentation
 
 ### AI Setup Prompt
 

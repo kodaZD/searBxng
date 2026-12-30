@@ -1,34 +1,24 @@
 # syntax=docker/dockerfile:1
-# Build stage: templates and static files are embedded at compile time.
-FROM rust:1.100.1-slim-bookworm AS build
-ARG TARGETARCH=default
-WORKDIR /app
-COPY Cargo.toml Cargo.lock build.rs ./
-COPY settings.toml settings.full.toml settings.clean.toml ./
-COPY src ./src
-COPY templates ./templates
-COPY static ./static
-COPY data ./data
-RUN --mount=type=cache,id=rustxng-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=rustxng-cargo-git,target=/usr/local/cargo/git,sharing=locked \
-    --mount=type=cache,id=rustxng-target-${TARGETARCH},target=/app/target,sharing=locked \
-    cargo build --release --locked \
-    && mkdir -p /out \
-    && cp /app/target/release/rustxng /app/target/release/rustxng-index /app/target/release/rustxng-wikidump /out/
+# Build stage: searBxng's Blood core (replaces the former Rust core binary).
+FROM fedora:44 AS build
+RUN dnf install -y --setopt=install_weak_deps=False \
+      ca-certificates curl tar gzip git clang lld findutils \
+    && dnf clean all
+RUN curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh -o /tmp/install-blood.sh \
+    && sh /tmp/install-blood.sh
+ENV PATH="/root/.blood/bin:${PATH}"
+WORKDIR /app/blood-core
+COPY blood-core/package.blood blood-core/package.lock ./
+COPY blood-core/src ./src
+RUN mkdir -p /out && blood build -o /out/searbxng
 
 # Runtime stage
-FROM debian:bookworm-slim
-RUN apt-get update \
-    && apt-get install --no-install-recommends -y ca-certificates poppler-utils poppler-data \
-    && rm -rf /var/lib/apt/lists/* \
+FROM fedora:44
+RUN dnf install -y --setopt=install_weak_deps=False ca-certificates poppler-utils poppler-data \
+    && dnf clean all \
     && useradd --system --uid 10001 --create-home searxng
 WORKDIR /app
-COPY --chmod=755 --from=build /out/rustxng /out/rustxng-index /out/rustxng-wikidump /usr/local/bin/
-# The defaults and the profiles (--profile) are built into the binary. This
-# file only holds overrides; mount your own over it.
-RUN printf '%s\n' '# Overrides laid over the built-in defaults and the chosen --profile.' \
-    '# Mount your own file here; put only the values you change.' > /app/settings.toml \
- && chmod 644 /app/settings.toml
+COPY --chmod=755 --from=build /out/searbxng /usr/local/bin/searbxng
 RUN printf '%s\n' \
     '#!/usr/bin/env bash' \
     'set -euo pipefail' \
@@ -43,8 +33,8 @@ RUN printf '%s\n' \
  && chmod 755 /usr/local/bin/healthcheck.sh
 COPY --chmod=644 LICENSE NOTICE /app/
 USER searxng
-ENV SEARXNG_SETTINGS_PATH=/app/settings.toml
+ENV SEARXNG_PORT=29483
+ENV PORT=29483
 EXPOSE 29483
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD ["/usr/local/bin/healthcheck.sh"]
-ENTRYPOINT ["/usr/local/bin/rustxng"]
-CMD ["--bind", "0.0.0.0", "--port", "29483"]
+ENTRYPOINT ["/usr/local/bin/searbxng"]

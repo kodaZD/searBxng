@@ -1,7 +1,10 @@
-rustxng — NOTICE
+searBxng — NOTICE
 =====================
 
-This project is a Rust rewrite (port) of SearXNG, a free metasearch engine.
+searBxng is a fork of RustXNG (https://github.com/RustXNG/RustXNG),
+a Rust rewrite (port) of SearXNG, a free metasearch engine. The fork's active
+core component is implemented in Blood under blood-core/; upstream Rust code is
+retained for reference and attribution under AGPL-3.0-or-later.
 
 Upstream work
 -------------
