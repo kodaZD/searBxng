@@ -1,19 +1,27 @@
 /// searBxng — Blood core HTTP metasearch component.
 ///
 /// Exposes the SearXNG-compatible endpoints consumed by hahuy-searchapi:
-///   GET /                  health/info page (status 200 when serving)
+///   GET /                  health/search page (status 200 when serving)
 ///   GET /healthz           liveness probe
 ///   GET /readyz            readiness JSON
-///   GET /search?q=...&format=json[&language=...&time_range=...]
+///   GET /metrics           Prometheus metrics
+///   GET /search?q=...&format=json[&count=...&language=...&time_range=...]
 ///   POST /search           form-encoded search
 ///
-/// The Blood core performs the web lookup itself against Bing's HTML endpoint.
-/// It is intentionally small and dependency-free beyond Blood's own `http`,
-/// `html`, and `tls` packages.
+/// The Blood core fans out to Bing (two result pages) and Wikipedia in
+/// parallel using scoped tasks, coalesces identical queries through a
+/// `cache.Loading` single-flight cache, and exposes Prometheus metrics. It is
+/// built only on Blood's own packages (`http`, `html`, `cache`, `metrics`,
+/// `tls`).
 namespace searbxng
 
-const VERSION: str = "0.1.0"
+const VERSION: str = "0.2.0"
 const USER_AGENT: str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+const WIKI_USER_AGENT: str = "searbxng/0.2 (https://github.com/kodaZD/searBxng)"
+const MAX_RESULTS: u64 = 30u64
+const CACHE_TTL_NS: u64 = 60_000_000_000u64
+const CACHE_STALE_NS: u64 = 300_000_000_000u64
+const CACHE_RETRY_NS: u64 = 5_000_000_000u64
 
 /// One search result extracted from an engine response.
 pub struct SearchResult {
@@ -21,6 +29,74 @@ pub struct SearchResult {
     pub url: str,
     pub content: str,
     pub engine: str,
+}
+
+/// A failed search after every engine source failed.
+pub struct SearchFailure {
+    pub message: str,
+}
+
+/// Outcome from one engine source (partial failures stay non-fatal).
+struct EngineOutcome {
+    pub rows: Vec<SearchResult>,
+    pub ok: bool,
+}
+
+/// Wire row matching the SearXNG JSON result schema.
+@derive(std.Json)
+pub struct JsonResult {
+    pub author: str,
+    pub category: str,
+    pub content: str,
+    pub engine: str,
+    pub engines: Vec<str>,
+    pub img_src: str,
+    pub metadata: str,
+    pub positions: Vec<u64>,
+    pub priority: str,
+    @std.Json(rename: "publishedDate") pub published_date: Option<str>,
+    pub score: f64,
+    pub template: str,
+    pub thumbnail: str,
+    pub title: str,
+    pub url: str,
+}
+
+/// Wire envelope matching the SearXNG JSON search response.
+@derive(std.Json)
+pub struct SearchResponse {
+    pub answers: Vec<str>,
+    pub corrections: Vec<str>,
+    pub infoboxes: Vec<str>,
+    pub query: str,
+    pub results: Vec<JsonResult>,
+    pub suggestions: Vec<str>,
+    pub unresponsive_engines: Vec<str>,
+}
+
+@derive(std.Json)
+pub struct ReadyResponse {
+    pub ready: bool,
+    pub status: str,
+    pub service: str,
+    pub version: str,
+    pub engines: Vec<str>,
+}
+
+@derive(std.Json)
+struct WikiSearchItem {
+    pub title: str,
+    pub snippet: str,
+}
+
+@derive(std.Json)
+struct WikiQuery {
+    pub search: Vec<WikiSearchItem>,
+}
+
+@derive(std.Json)
+struct WikiResponse {
+    pub query: Option<WikiQuery>,
 }
 
 fn json_string(value: str) -> str {
@@ -37,12 +113,6 @@ fn find_opt(s: str, needle: str, from: u64) -> Option<u64> {
 
 fn find_first(s: str, needle: str) -> Option<u64> {
     find_opt(s, needle, 0u64)
-}
-
-fn contains_ci(haystack: str, needle: str) -> bool {
-    let folded: str = std.text.ascii_lower_str(haystack)
-    let want: str = std.text.ascii_lower_str(needle)
-    std.text.contains(folded, want)
 }
 
 /// Renders a plain-text fragment from HTML: drops tags and decodes entities.
@@ -65,14 +135,6 @@ pub fn clean_html(raw: str) -> str {
     let text: str = std.bytes.Bytes.into_str_lossy(out)
     let decoded: str = html.decode_entities_in(text, html.DecodeContext.Data)
     decoded.trim().clone()
-}
-
-fn strip_prefix_no_pad(s: str, prefix: str) -> str {
-    if s.starts_with(prefix) {
-        s[prefix.len()..].clone()
-    } else {
-        s.clone()
-    }
 }
 
 /// Decodes a Bing `ck/a?...&u=a1<base64url>` redirect into the final target URL.
@@ -178,6 +240,37 @@ pub fn parse_bing_html(page: str, max_count: u64) -> Vec<SearchResult> {
     results
 }
 
+/// Parses Wikipedia's `list=search` JSON response into search results.
+pub fn parse_wiki_json(raw: str, max_count: u64) -> Vec<SearchResult> {
+    let results: Vec<SearchResult> = []
+    let parsed: Result<WikiResponse, std.json.Bad> = try { std.json.decode<WikiResponse>(raw)? }
+    match parsed {
+        .Err(_) => {},
+        .Ok(resp) => {
+            match resp.query {
+                .None => {},
+                .Some(query) => {
+                    let items: Vec<WikiSearchItem> = query.search
+                    let i: u64 = 0u64
+                    while i < items.len() && results.len() < max_count {
+                        let item: WikiSearchItem = items[i].clone()
+                        let title: str = clean_html(item.title)
+                        if title.len() > 0u64 {
+                            let url: str = "https://en.wikipedia.org/wiki/"
+                            let slug: str = title.replace(" ", "_")
+                            std.url.encode_component(mut url, slug)
+                            let content: str = clean_html(item.snippet)
+                            results.push(SearchResult { title, url, content, engine: "wikipedia" })
+                        }
+                        i += 1u64
+                    }
+                },
+            }
+        },
+    }
+    results
+}
+
 fn parse_query_pairs(raw_query: str) -> Vec<(str, str)> {
     http.Form.parse(raw_query)
 }
@@ -186,34 +279,49 @@ fn param(pairs: Vec<(str, str)>, key: str) -> Option<str> {
     http.Form.get_cloned(pairs, key)
 }
 
-fn build_search_url(query: str, count: u64) -> str {
+fn build_bing_url(query: str, count: u64, first: u64) -> str {
     let url: str = "https://www.bing.com/search?q="
     std.url.encode_form(mut url, query)
     std.text.push(mut url, "&setlang=en&cc=us&count=")
     std.text.push_u64(mut url, count)
+    if first > 1u64 {
+        std.text.push(mut url, "&first=")
+        std.text.push_u64(mut url, first)
+    }
     url
 }
 
-fn fetch_results(query: str, count: u64) -> Result<Vec<SearchResult>, http.ClientError> needs { http.Client } {
-    let url: str = build_search_url(query, count)
-    let headers: Vec<(str, str)> = [
-        ("Accept", "text/html,application/xhtml+xml"),
-        ("Accept-Language", "en-US,en;q=0.9"),
-        ("User-Agent", USER_AGENT),
-    ]
-    let options: http.RequestOptions = http.RequestOptions {
+fn build_wiki_url(query: str, limit: u64) -> str {
+    let url: str = "https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&utf8=1&srlimit="
+    std.text.push_u64(mut url, limit)
+    std.text.push(mut url, "&srsearch=")
+    std.url.encode_form(mut url, query)
+    url
+}
+
+fn request_options(accept: str, max_bytes: u64, agent: str) -> http.RequestOptions {
+    http.RequestOptions {
         bearer: .None,
-        headers: headers,
+        headers: [
+            ("Accept", accept.clone()),
+            ("Accept-Language", "en-US,en;q=0.9"),
+            ("User-Agent", agent.clone()),
+        ],
         timeout: .Some(http.ClientTimeout {
             connect_ms: 8_000u64,
             headers_ms: 8_000u64,
             total_ms: 12_000u64,
             idle_ms: 8_000u64,
         }),
-        max_response_bytes: .Some(4_194_304u64),
+        max_response_bytes: .Some(max_bytes),
     }
+}
+
+fn fetch_bing_page(query: str, count: u64, first: u64) -> Result<Vec<SearchResult>, http.ClientError> needs { http.Client } {
+    if count == 0u64 { return .Ok([]) }
+    let url: str = build_bing_url(query, count, first)
     let resp: http.ClientResponse = try {
-        http.Client.get(url, options)?
+        http.Client.get(url, request_options("text/html,application/xhtml+xml", 4_194_304u64, USER_AGENT))?
     } catch {
         err => return .Err(err),
     }
@@ -221,29 +329,131 @@ fn fetch_results(query: str, count: u64) -> Result<Vec<SearchResult>, http.Clien
     .Ok(parse_bing_html(raw, count))
 }
 
-fn json_results(results: Vec<SearchResult>, query: str) -> str {
-    let out: str = "{\"answers\":[],\"corrections\":[],\"infoboxes\":[],\"query\":"
-    std.text.push(mut out, json_string(query))
-    std.text.push(mut out, ",\"results\":[")
-    for i in 0..results.len() {
-        if i > 0u64 { std.text.push(mut out, ",") }
-        let row: SearchResult = results[i].clone()
-        std.text.push(mut out, "{\"author\":\"\",\"category\":\"general\",\"content\":")
-        std.text.push(mut out, json_string(row.content))
-        std.text.push(mut out, ",\"engine\":")
-        std.text.push(mut out, json_string(row.engine))
-        std.text.push(mut out, ",\"engines\":[")
-        std.text.push(mut out, json_string(row.engine))
-        std.text.push(mut out, "],\"img_src\":\"\",\"metadata\":\"\",\"positions\":[")
-        std.text.push_u64(mut out, i + 1u64)
-        std.text.push(mut out, "],\"priority\":\"\",\"publishedDate\":null,\"score\":1,\"template\":\"default.html\",\"thumbnail\":\"\",\"title\":")
-        std.text.push(mut out, json_string(row.title))
-        std.text.push(mut out, ",\"url\":")
-        std.text.push(mut out, json_string(row.url))
-        std.text.push(mut out, "}")
+fn fetch_wiki(query: str, limit: u64) -> Result<Vec<SearchResult>, http.ClientError> needs { http.Client } {
+    if limit == 0u64 { return .Ok([]) }
+    let url: str = build_wiki_url(query, limit)
+    let resp: http.ClientResponse = try {
+        http.Client.get(url, request_options("application/json", 1_048_576u64, WIKI_USER_AGENT))?
+    } catch {
+        err => return .Err(err),
     }
-    std.text.push(mut out, "],\"suggestions\":[],\"unresponsive_engines\":[]}")
-    out
+    let raw: str = std.text.from_utf8_lossy(resp.bytes())
+    .Ok(parse_wiki_json(raw, limit))
+}
+
+fn fetch_bing_safe(query: str, count: u64, first: u64) -> EngineOutcome needs { http.Client } {
+    if count == 0u64 { return EngineOutcome { rows: [], ok: true } }
+    let res: Result<Vec<SearchResult>, http.ClientError> = try { fetch_bing_page(query, count, first)? }
+    match res {
+        .Ok(rows) => EngineOutcome { rows, ok: true },
+        .Err(_) => EngineOutcome { rows: [], ok: false },
+    }
+}
+
+fn fetch_wiki_safe(query: str, limit: u64) -> EngineOutcome needs { http.Client } {
+    if limit == 0u64 { return EngineOutcome { rows: [], ok: true } }
+    let res: Result<Vec<SearchResult>, http.ClientError> = try { fetch_wiki(query, limit)? }
+    match res {
+        .Ok(rows) => EngineOutcome { rows, ok: true },
+        .Err(_) => EngineOutcome { rows: [], ok: false },
+    }
+}
+
+/// Merges engine result lists round-robin by rank, de-duplicating by URL so
+/// every engine contributes top results before secondary pages dominate.
+pub fn merge_results(groups: Vec<Vec<SearchResult>>, max_count: u64) -> Vec<SearchResult> {
+    let merged: Vec<SearchResult> = []
+    let seen: Map<str, bool> = Map.new<str, bool>()
+    let max_len: u64 = 0u64
+    let g: u64 = 0u64
+    while g < groups.len() {
+        let n: u64 = groups[g].len()
+        if n > max_len { max_len = n }
+        g += 1u64
+    }
+    let rank: u64 = 0u64
+    while rank < max_len && merged.len() < max_count {
+        let gi: u64 = 0u64
+        while gi < groups.len() && merged.len() < max_count {
+            if rank < groups[gi].len() {
+                let row: SearchResult = groups[gi][rank].clone()
+                if !seen.contains(row.url.clone()) {
+                    seen.insert(row.url.clone(), true)
+                    merged.push(row)
+                }
+            }
+            gi += 1u64
+        }
+        rank += 1u64
+    }
+    merged
+}
+
+/// Runs Bing (two pages) and Wikipedia concurrently via Blood's `all` tasks.
+fn fetch_all(query: str, max_count: u64) -> Result<Vec<SearchResult>, SearchFailure> needs { http.Client, std.tasks.Tasks } {
+    let bing_page: u64 = if max_count > 10u64 { 10u64 } else { max_count }
+    let wiki_limit: u64 = if max_count > 10u64 { 10u64 } else { max_count }
+    let (b1, b2, wiki) = all {
+        fetch_bing_safe(query.clone(), bing_page, 1u64),
+        fetch_bing_safe(query.clone(), bing_page, 11u64),
+        fetch_wiki_safe(query.clone(), wiki_limit),
+    }
+    if !b1.ok && !b2.ok && !wiki.ok {
+        return .Err(SearchFailure { message: "all search engines failed" })
+    }
+    let bing_rows: Vec<SearchResult> = []
+    let bi: u64 = 0u64
+    while bi < b1.rows.len() {
+        bing_rows.push(b1.rows[bi].clone())
+        bi += 1u64
+    }
+    let bj: u64 = 0u64
+    while bj < b2.rows.len() {
+        bing_rows.push(b2.rows[bj].clone())
+        bj += 1u64
+    }
+    let groups: Vec<Vec<SearchResult>> = [bing_rows, wiki.rows].to_vec()
+    .Ok(merge_results(groups, max_count))
+}
+
+fn empty_str_vec() -> Vec<str> {
+    Vec.new<str>()
+}
+
+fn json_results(rows: Vec<SearchResult>, query: str) -> str {
+    let out_rows: Vec<JsonResult> = []
+    let i: u64 = 0u64
+    while i < rows.len() {
+        let row: SearchResult = rows[i].clone()
+        out_rows.push(JsonResult {
+            author: "",
+            category: "general",
+            content: row.content,
+            engine: row.engine.clone(),
+            engines: [row.engine].to_vec(),
+            img_src: "",
+            metadata: "",
+            positions: [i + 1u64].to_vec(),
+            priority: "",
+            published_date: .None,
+            score: 1.0,
+            template: "default.html",
+            thumbnail: "",
+            title: row.title,
+            url: row.url,
+        })
+        i += 1u64
+    }
+    let response: SearchResponse = SearchResponse {
+        answers: empty_str_vec(),
+        corrections: empty_str_vec(),
+        infoboxes: empty_str_vec(),
+        query: query.clone(),
+        results: out_rows,
+        suggestions: empty_str_vec(),
+        unresponsive_engines: empty_str_vec(),
+    }
+    std.json.encode<SearchResponse>(response)
 }
 
 fn json_response(status: u16, body: str) -> http.Response {
@@ -257,15 +467,32 @@ fn json_error(message: str) -> str {
     out
 }
 
-fn search_response(query: str, count: u64) -> http.Response needs { http.Client } {
-    let trimmed: str = query.trim().clone()
-    if trimmed.len() == 0u64 {
-        return json_response(400, json_error("missing query parameter q"))
+/// Returns cached search results (up to `count`) through a single-flight,
+/// stale-while-revalidate loading cache.
+fn cached_search(
+    query: str,
+    count: u64,
+    cache_store: cache.Loading<str, Vec<SearchResult>, SearchFailure>,
+) -> Result<Vec<SearchResult>, SearchFailure> needs { http.Client, std.tasks.Tasks } {
+    let key: str = query.trim().clone()
+    let now: u64 = std.perf.now_ns()
+    let loaded: Result<std.sync.Shared<Vec<SearchResult>>, SearchFailure> = try {
+        cache.Loading.get(cache_store, key, now, |k: str| -> Result<Vec<SearchResult>, SearchFailure> {
+            fetch_all(k, MAX_RESULTS)
+        })?
+    } catch {
+        std.tasks.Cancelled { .. } => return .Err(SearchFailure { message: "search cancelled" }),
     }
-    let fetched: Result<Vec<SearchResult>, http.ClientError> = fetch_results(trimmed, count)
-    match fetched {
-        .Ok(rows) => json_response(200, json_results(rows, trimmed)),
-        .Err(err) => json_response(502, json_error("upstream search failed: ${err.describe()}")),
+    match loaded {
+        .Err(err) => .Err(err),
+        .Ok(shared) => {
+            let all_rows: Vec<SearchResult> = std.sync.Shared.with(shared, |v: Vec<SearchResult>| -> Vec<SearchResult> {
+                v.clone()
+            })
+            std.sync.Shared.release(move shared)
+            let limit: u64 = if count < all_rows.len() { count } else { all_rows.len() }
+            .Ok(all_rows.slice(0u64, limit))
+        },
     }
 }
 
@@ -276,62 +503,131 @@ fn parse_count(raw: str) -> u64 {
         std.Malformed { .. } => return 10u64,
         std.Overflow { .. } => return 10u64,
     }
-    if parsed < 1u64 { 10u64 } else if parsed > 20u64 { 20u64 } else { parsed }
+    if parsed < 1u64 { 10u64 } else if parsed > MAX_RESULTS { MAX_RESULTS } else { parsed }
 }
 
 fn html_page() -> str {
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>searBxng</title></head><body><h1>searBxng</h1><p>Blood core v${VERSION}</p><form action=\"/search\" method=\"get\"><input name=\"q\" type=\"text\" autofocus><input type=\"hidden\" name=\"format\" value=\"json\"><button type=\"submit\">Search</button></form></body></html>"
 }
 
-fn handle_search_route(req: http.Request) -> http.Response needs { http.Client } {
-    let query_raw: str = std.text.from_utf8_lossy(req.query())
-    let pairs: Vec<(str, str)> = parse_query_pairs(query_raw)
-    let format: str = match param(pairs.clone(), "format") { .Some(v) => v, .None => "html".clone() }
-    let query: str = match param(pairs.clone(), "q") { .Some(v) => v, .None => "".clone() }
-    if format == "json" {
-        let count: u64 = match param(pairs, "count") {
-            .Some(raw) => parse_count(raw),
-            .None => 10u64,
-        }
-        return search_response(query, count)
+fn html_results(rows: Vec<SearchResult>, query: str) -> str {
+    let out: str = "<!doctype html><html><head><meta charset=\"utf-8\"><title>searBxng: "
+    std.text.push(mut out, html.escape_text(query))
+    std.text.push(mut out, "</title></head><body><h1>searBxng</h1><ol>")
+    let i: u64 = 0u64
+    while i < rows.len() {
+        let row: SearchResult = rows[i].clone()
+        std.text.push(mut out, "<li><a href=\"")
+        std.text.push(mut out, html.escape_attr(html.escape_url(row.url)))
+        std.text.push(mut out, "\">")
+        std.text.push(mut out, html.escape_text(row.title))
+        std.text.push(mut out, "</a><br>")
+        std.text.push(mut out, html.escape_text(row.content))
+        std.text.push(mut out, "</li>")
+        i += 1u64
     }
-    if query.trim().len() > 0u64 {
-        let count: u64 = 10u64
-        let fetched: Result<Vec<SearchResult>, http.ClientError> = fetch_results(query.trim().clone(), count)
-        match fetched {
-            .Ok(rows) => {
-                let out: str = "<!doctype html><html><head><meta charset=\"utf-8\"><title>searBxng: "
-                std.text.push(mut out, clean_html(query))
-                std.text.push(mut out, "</title></head><body><h1>searBxng</h1><ol>")
-                for i in 0..rows.len() {
-                    let row: SearchResult = rows[i].clone()
-                    std.text.push(mut out, "<li><a href=\"")
-                    std.text.push(mut out, clean_html(row.url))
-                    std.text.push(mut out, "\">")
-                    std.text.push(mut out, row.title)
-                    std.text.push(mut out, "</a><br>")
-                    std.text.push(mut out, row.content)
-                    std.text.push(mut out, "</li>")
-                }
-                std.text.push(mut out, "</ol></body></html>")
-                return http.Response.text(200, out).with_content_type("text/html; charset=utf-8")
-            },
-            .Err(err) => {
-                return http.Response.text(502, "<h1>searbxng upstream error</h1><p>${err.describe()}</p>").with_content_type("text/html; charset=utf-8")
-            },
-        }
+    std.text.push(mut out, "</ol></body></html>")
+    out
+}
+
+fn finish_json_search(
+    query: str,
+    count: u64,
+    cache_store: cache.Loading<str, Vec<SearchResult>, SearchFailure>,
+    requests: metrics.Counter,
+    errors: metrics.Counter,
+    duration: metrics.Histogram,
+) -> http.Response needs { http.Client, std.tasks.Tasks } {
+    let trimmed: str = query.trim().clone()
+    requests.inc()
+    if trimmed.len() == 0u64 {
+        errors.inc()
+        return json_response(400, json_error("missing query parameter q"))
     }
-    http.Response.text(200, html_page()).with_content_type("text/html; charset=utf-8")
+    let started: u64 = std.perf.now_ns()
+    let fetched: Result<Vec<SearchResult>, SearchFailure> = cached_search(trimmed, count, cache_store)
+    let elapsed_ns: u64 = std.perf.now_ns() - started
+    duration.observe(elapsed_ns.to_f64() / 1_000_000_000.0)
+    match fetched {
+        .Ok(rows) => json_response(200, json_results(rows, trimmed)),
+        .Err(err) => {
+            errors.inc()
+            json_response(502, json_error("upstream search failed: ${err.message}"))
+        },
+    }
+}
+
+fn finish_html_search(
+    query: str,
+    cache_store: cache.Loading<str, Vec<SearchResult>, SearchFailure>,
+    requests: metrics.Counter,
+    errors: metrics.Counter,
+    duration: metrics.Histogram,
+) -> http.Response needs { http.Client, std.tasks.Tasks } {
+    let trimmed: str = query.trim().clone()
+    if trimmed.len() == 0u64 {
+        return http.Response.text(200, html_page()).with_content_type("text/html; charset=utf-8")
+    }
+    requests.inc()
+    let started: u64 = std.perf.now_ns()
+    let fetched: Result<Vec<SearchResult>, SearchFailure> = cached_search(trimmed, 10u64, cache_store)
+    let elapsed_ns: u64 = std.perf.now_ns() - started
+    duration.observe(elapsed_ns.to_f64() / 1_000_000_000.0)
+    match fetched {
+        .Ok(rows) => http.Response.text(200, html_results(rows, trimmed)).with_content_type("text/html; charset=utf-8"),
+        .Err(err) => {
+            errors.inc()
+            let body: str = "<!doctype html><html><head><meta charset=\"utf-8\"><title>searbxng upstream error</title></head><body><h1>searbxng upstream error</h1><p>${html.escape_text(err.message)}</p></body></html>"
+            http.Response.text(502, body).with_content_type("text/html; charset=utf-8")
+        },
+    }
+}
+
+struct AppState {
+    pub cache_store: cache.Loading<str, Vec<SearchResult>, SearchFailure>,
+    pub registry: metrics.Registry,
+    pub search_requests: metrics.Counter,
+    pub search_errors: metrics.Counter,
+    pub search_duration: metrics.Histogram,
+}
+
+fn app_state_new(
+    move cache_store: cache.Loading<str, Vec<SearchResult>, SearchFailure>,
+    move registry: metrics.Registry,
+    move search_requests: metrics.Counter,
+    move search_errors: metrics.Counter,
+    move search_duration: metrics.Histogram,
+) -> AppState {
+    AppState { cache_store, registry, search_requests, search_errors, search_duration }
+}
+
+fn close_app_state(move state: AppState) {
+    let AppState { cache_store, registry, search_requests, search_errors, search_duration } = move state
+    metrics.Histogram.close(move search_duration)
+    metrics.Counter.close(move search_errors)
+    metrics.Counter.close(move search_requests)
+    metrics.Registry.close(move registry)
+    cache.Loading.release(move cache_store)
 }
 
 /// Low-level HTTP application exposing the SearXNG-compatible search surface.
-pub layer Searbxng.App: http.App needs { http.Client } {
+pub layer Searbxng.App(
+    move cache_store: cache.Loading<str, Vec<SearchResult>, SearchFailure>,
+    move registry: metrics.Registry,
+    move search_requests: metrics.Counter,
+    move search_errors: metrics.Counter,
+    move search_duration: metrics.Histogram,
+): http.App needs { http.Client, std.tasks.Tasks } {
+    let state: AppState = app_state_new(cache_store, registry, search_requests, search_errors, search_duration)
+    defer close_app_state(move state)
+
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         b.add(.Get, "/", 0)?
         b.add(.Get, "/healthz", 1)?
         b.add(.Get, "/readyz", 2)?
         b.add(.Get, "/search", 3)?
         b.add(.Post, "/search", 4)?
+        b.add(.Get, "/metrics", 5)?
     }
 
     fn handle(mut req: http.Request) -> http.Response {
@@ -340,23 +636,48 @@ pub layer Searbxng.App: http.App needs { http.Client } {
             0 => http.Response.text(200, html_page()).with_content_type("text/html; charset=utf-8"),
             1 => http.Response.text(200, "OK"),
             2 => {
-                let body: str = "{\"ready\":true,\"status\":\"ok\",\"service\":\"searbxng\",\"version\":\"${VERSION}\",\"engines\":[\"bing\"]}"
-                json_response(200, body)
+                let ready: ReadyResponse = ReadyResponse {
+                    ready: true,
+                    status: "ok",
+                    service: "searbxng",
+                    version: VERSION,
+                    engines: ["bing", "wikipedia"].to_vec(),
+                }
+                json_response(200, std.json.encode<ReadyResponse>(ready))
             },
-            3 => handle_search_route(req),
+            3 => {
+                let query_raw: str = std.text.from_utf8_lossy(req.query())
+                let pairs: Vec<(str, str)> = parse_query_pairs(query_raw)
+                let format: str = match param(pairs, "format") { .Some(v) => v, .None => "html" }
+                let query: str = match param(pairs, "q") { .Some(v) => v, .None => "" }
+                if format == "json" {
+                    let count: u64 = match param(pairs, "count") {
+                        .Some(raw) => parse_count(raw),
+                        .None => 10u64,
+                    }
+                    finish_json_search(query, count, state.cache_store, state.search_requests, state.search_errors, state.search_duration)
+                } else {
+                    finish_html_search(query, state.cache_store, state.search_requests, state.search_errors, state.search_duration)
+                }
+            },
             4 => {
                 let body_raw: str = std.text.from_utf8_lossy(req.body_bytes())
                 let pairs: Vec<(str, str)> = parse_query_pairs(body_raw)
-                let query: str = match param(pairs.clone(), "q") { .Some(v) => v, .None => "".clone() }
-                let format: str = match param(pairs, "format") { .Some(v) => v, .None => "json".clone() }
+                let query: str = match param(pairs, "q") { .Some(v) => v, .None => "" }
+                let format: str = match param(pairs, "format") { .Some(v) => v, .None => "json" }
                 if format == "json" {
-                    search_response(query, 10u64)
+                    let count: u64 = match param(pairs, "count") {
+                        .Some(raw) => parse_count(raw),
+                        .None => 10u64,
+                    }
+                    finish_json_search(query, count, state.cache_store, state.search_requests, state.search_errors, state.search_duration)
                 } else {
-                    let fake_query: str = "q="
-                    std.url.encode_form(mut fake_query, query)
-                    std.text.push(mut fake_query, "&format=html")
                     http.Response.text(400, "POST search expects format=json").with_content_type("text/plain; charset=utf-8")
                 }
+            },
+            5 => {
+                let body: str = metrics.Registry.export_prometheus(state.registry)
+                http.Response.text(200, body).with_content_type(metrics.CONTENT_TYPE_PROMETHEUS)
             },
             _ => http.Response.text(404, "not found"),
         }
@@ -386,7 +707,41 @@ fn env_port() -> u16 needs { std.sys.Env } {
 }
 
 /// Program entry: starts the Blood core server (SEARBXNG_PORT/PORT, default 29483).
-pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+pub fn main() fails { std.sys.IoError, http.RouteConflict, cache.Error, metrics.Error } {
+    let registry: metrics.Registry = metrics.Registry.new()
+    defer metrics.Registry.close(move registry)
+    let search_requests: metrics.Counter = metrics.Registry.counter(
+        registry,
+        "searxng_search_requests_total",
+        "Total search requests handled",
+    )?
+    defer metrics.Counter.close(move search_requests)
+    let search_errors: metrics.Counter = metrics.Registry.counter(
+        registry,
+        "searxng_search_errors_total",
+        "Total search requests that failed",
+    )?
+    defer metrics.Counter.close(move search_errors)
+    let search_duration: metrics.Histogram = metrics.Registry.histogram(
+        registry,
+        "searxng_search_duration_seconds",
+        "Search request latency in seconds",
+        metrics.default_buckets(),
+    )?
+    defer metrics.Histogram.close(move search_duration)
+    let cache_store: cache.Loading<str, Vec<SearchResult>, SearchFailure> = cache.Loading.new<str, Vec<SearchResult>, SearchFailure>(
+        cache.Loading.Config {
+            max_entries: 512u64,
+            max_weight: 0u64,
+            policy: cache.Policy.Lru,
+            ttl_ns: CACHE_TTL_NS,
+            stale_ns: CACHE_STALE_NS,
+            retry_ns: CACHE_RETRY_NS,
+            refresh_queue: 0u64,
+        },
+    )?
+    defer cache.Loading.release(move cache_store)
+
     provide { std.sys.Host, tls.Unaudited } {
         provide {
             std.tasks.PoolTasks,
@@ -395,7 +750,13 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
                 allow_http: true,
                 allow_private_ips: true,
             }),
-            Searbxng.App,
+            Searbxng.App(
+                cache.Loading.share(cache_store),
+                metrics.Registry.share(registry),
+                metrics.Counter.share(search_requests),
+                metrics.Counter.share(search_errors),
+                metrics.Histogram.share(search_duration),
+            ),
         } {
             let port: u16 = env_port()
             std.sys.Stdio.eprintln("searbxng listening on 0.0.0.0:${port}")
@@ -426,10 +787,45 @@ test "parses bing result blocks" {
     assert rows[0].content == "A sample result"
 }
 
+test "parses wikipedia json and cleans snippets" {
+    let raw: str = "{\"query\":{\"search\":[{\"title\":\"OpenAI\",\"snippet\":\"<span class=\\\"searchmatch\\\">OpenAI</span> is &amp; an AI lab\"},{\"title\":\"ChatGPT\",\"snippet\":\"Chat bot\"}]}}"
+    let rows: Vec<SearchResult> = parse_wiki_json(raw, 10u64)
+    assert rows.len() == 2u64
+    assert rows[0].title == "OpenAI"
+    assert rows[0].url == "https://en.wikipedia.org/wiki/OpenAI"
+    assert rows[0].content == "OpenAI is & an AI lab"
+    assert rows[0].engine == "wikipedia"
+}
+
+test "merges results and deduplicates by url" {
+    let a: Vec<SearchResult> = [
+        SearchResult { title: "A", url: "https://a.example/", content: "a", engine: "bing" },
+        SearchResult { title: "B", url: "https://b.example/", content: "b", engine: "bing" },
+    ].to_vec()
+    let b: Vec<SearchResult> = [
+        SearchResult { title: "B again", url: "https://b.example/", content: "b2", engine: "wikipedia" },
+        SearchResult { title: "C", url: "https://c.example/", content: "c", engine: "wikipedia" },
+    ].to_vec()
+    let merged: Vec<SearchResult> = merge_results([a, b].to_vec(), 10u64)
+    assert merged.len() == 3u64
+    assert merged[0].title == "A"
+    assert merged[1].url == "https://b.example/"
+    assert merged[2].url == "https://c.example/"
+}
+
 test "builds compatible json results" {
     let rows: Vec<SearchResult> = [SearchResult { title: "A \"quoted\" title", url: "https://example.com/", content: "line\nbreak", engine: "bing" }]
     let body: str = json_results(rows, "a \"q\"")
     assert body.starts_with("{\"answers\":[],\"corrections\":[],\"infoboxes\":[],\"query\":\"a \\\"q\\\"\",\"results\":[")
     assert body.contains("\"publishedDate\":null")
     assert body.contains("\"title\":\"A \\\"quoted\\\" title\"")
+}
+
+test "escapes html search results" {
+    let rows: Vec<SearchResult> = [SearchResult { title: "<script>alert(1)</script>", url: "https://example.com/?a=\"x\"", content: "a & b", engine: "bing" }]
+    let page: str = html_results(rows, "<q>")
+    assert !page.contains("<script>alert(1)</script>")
+    assert page.contains("&lt;script&gt;alert(1)&lt;/script&gt;")
+    assert page.contains("&lt;q&gt;")
+    assert page.contains("a &amp; b")
 }

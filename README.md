@@ -20,13 +20,19 @@
 ## Blood core (active component)
 
 The active core lives in [`blood-core/`](blood-core/README.md) and is written in
-[Blood](https://blood-lang.org) 0.0.28. It serves the SearXNG-compatible HTTP
+[Blood](https://blood-lang.org) 0.0.28. It uses Blood's scoped tasks to fan out
+to Bing (two pages) and Wikipedia in parallel, merges results round-robin with
+URL de-duplication, coalesces identical queries through a `cache.Loading`
+single-flight cache (TTL + stale-while-revalidate + negative-cache backoff),
+encodes typed JSON with `@derive(std.Json)`, escapes HTML with Blood's `html`
+package, and exports Prometheus metrics. It serves the SearXNG-compatible HTTP
 surface used by `hahuy-searchapi`:
 
 - `GET /` — status/search page
 - `GET /healthz` — liveness
 - `GET /readyz` — readiness JSON
-- `GET /search?q=...&format=json&count=...` — search results as JSON
+- `GET /metrics` — Prometheus metrics
+- `GET /search?q=...&format=json&count=...` — search results as JSON (count 1–30)
 - `POST /search` — form-encoded search (`format=json`)
 
 The Dockerfile builds and runs this Blood core (`/usr/local/bin/searbxng`) and
@@ -45,14 +51,21 @@ curl 'http://127.0.0.1:29483/search?q=openai&format=json&count=3'
 
 > **Caveat:** Blood 0.0.28 is pre-alpha and its TLS/cryptography packages are
 > unaudited. The Blood core uses `tls.Unaudited` for HTTPS upstream requests.
+> Upstream engine availability (including Bing's anti-bot responses) is outside
+> the core's control; parallel fan-out and caching keep it usable when one
+> source degrades.
+
+The static landing page is built with Blood's
+[`blood-web`](https://github.com/anomalyco/blood-web) framework in
+[`landing/`](landing/README.md) (Tier 1 copy buttons, 0 B WebAssembly).
 
 
 ## Three-way benchmark (RustXNG vs SearXNG vs searBxng)
 
-Measured on 2026-12-30 on the same Linux host, using
+Measured on 2026-12-31 on the same Linux host, using
 [`bench/benchmark_three.py`](bench/benchmark_three.py) (Python standard library
 only) and the raw results in
-[`bench/results/three-way-2026-12-30.json`](bench/results/three-way-2026-12-30.json).
+[`bench/results/three-way-2026-12-31.json`](bench/results/three-way-2026-12-31.json).
 All servers were queried from localhost over HTTP with a fresh connection per
 request. `/healthz` ran 200 requests across 8 workers after 3 warm-up requests.
 Search ran 10 fixed queries (`openai`, `tokio runtime`, `python asyncio`, …)
@@ -60,24 +73,31 @@ sequentially against the JSON API.
 
 | Server | Version / image | Engines | `/healthz` median | `/healthz` p95 | `/healthz` req/s | Search median | Search p95 | Avg results |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **searBxng** (Blood core) | this repo, `blood-core` | Bing HTML (1) | 1.1 ms | 2.5 ms | 5,915 | 205.6 ms | 222.3 ms | 9.7 |
-| **RustXNG** | `ghcr.io/rustxng/rustxng:1.9.1` | 34 ready | 1.2 ms | 1.9 ms | 5,692 | 1,122.8 ms | 1,358.9 ms | 102.3 |
-| **SearXNG** | `searxng/searxng:latest` (2026.9.25) | defaults + JSON | 4.7 ms | 5.1 ms | 1,654 | 327.0 ms | 433.4 ms | 20.0 |
+| **searBxng** (Blood core v0.2) | this repo, `blood-core` | Bing (2 pages) + Wikipedia, parallel | 1.5 ms | 3.5 ms | 4,427 | 429.9 ms | 494.2 ms | 10.0 |
+| **RustXNG** | `ghcr.io/rustxng/rustxng:1.9.1` | 34 ready | 1.2 ms | 1.9 ms | 5,846 | 1,157.6 ms | 1,717.2 ms | 104.3 |
+| **SearXNG** | `searxng/searxng:latest` (2026.9.25) | defaults + JSON | 4.5 ms | 4.7 ms | 1,708 | 286.8 ms | 596.7 ms | 20.0 |
 
 All runs returned 10/10 HTTP 200 search responses and 0 health failures.
+searBxng v0.2 fans out to Bing (two result pages) and Wikipedia in parallel and
+caches results with a single-flight `cache.Loading` cache: an identical repeat
+query inside the 60 s TTL is served from memory in ~0.7 ms instead of hitting
+upstream engines.
+
 **Caveat:** this is an indicative latency test, not an apples-to-apples quality
 benchmark. The three servers use different engine sets, result counts, ranking
-logic, and upstream rate limits; searBxng currently queries Bing only and
-returns ~10 results per query, while RustXNG merged ~102 and SearXNG ~20. Search
-latency is dominated by upstream search-engine round trips and external network
-conditions. Reproduce with:
+logic, and upstream rate limits; searBxng returns results capped by the request
+`count` (default 10, max 30), while RustXNG merged ~104 and SearXNG ~20. Bing's
+public HTML endpoint can also return degraded or region-specific results for
+automated clients; Wikipedia fan-out and caching keep the core useful when one
+source degrades. Search latency is dominated by upstream search-engine round
+trips and external network conditions. Reproduce with:
 
 ```bash
 python3 bench/benchmark_three.py \
   --searbxng http://127.0.0.1:18082 \
   --rustxng  http://127.0.0.1:18083 \
   --searxng  http://127.0.0.1:18081 \
-  --output bench/results/three-way-2026-12-30.json
+  --output bench/results/three-way-2026-12-31.json
 ```
 
 ## Legacy Rust server documentation (reference)

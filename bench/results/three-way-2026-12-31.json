@@ -1,0 +1,290 @@
+{
+  "timestamp_utc": "2026-12-30T17:11:35.383965+00:00",
+  "queries": [
+    "openai",
+    "tokio runtime",
+    "python asyncio",
+    "rust borrow checker",
+    "linux kernel",
+    "docker compose",
+    "postgresql index",
+    "typescript generics",
+    "blender tutorial",
+    "climate change"
+  ],
+  "servers": {
+    "RustXNG": {
+      "url": "http://127.0.0.1:18083",
+      "health": {
+        "n": 200,
+        "mean": 0.0012,
+        "median": 0.0012,
+        "p95": 0.0019,
+        "min": 0.0004,
+        "max": 0.0026,
+        "failures": 0,
+        "wall_seconds": 0.0342,
+        "req_per_sec": 5846.4,
+        "median_ms": 1.2,
+        "p95_ms": 1.9
+      },
+      "search": {
+        "summary": {
+          "n": 10,
+          "mean": 1.2601,
+          "median": 1.1576,
+          "p95": 1.7172,
+          "min": 0.9229,
+          "max": 1.8184,
+          "successes": 10,
+          "queries": 10,
+          "avg_results": 104.3
+        },
+        "queries": [
+          {
+            "query": "openai",
+            "status": 200,
+            "seconds": 1.5385,
+            "results": 43
+          },
+          {
+            "query": "tokio runtime",
+            "status": 200,
+            "seconds": 1.5935,
+            "results": 86
+          },
+          {
+            "query": "python asyncio",
+            "status": 200,
+            "seconds": 1.0939,
+            "results": 102
+          },
+          {
+            "query": "rust borrow checker",
+            "status": 200,
+            "seconds": 1.0551,
+            "results": 114
+          },
+          {
+            "query": "linux kernel",
+            "status": 200,
+            "seconds": 1.8184,
+            "results": 222
+          },
+          {
+            "query": "docker compose",
+            "status": 200,
+            "seconds": 1.0612,
+            "results": 108
+          },
+          {
+            "query": "postgresql index",
+            "status": 200,
+            "seconds": 0.9229,
+            "results": 105
+          },
+          {
+            "query": "typescript generics",
+            "status": 200,
+            "seconds": 1.0608,
+            "results": 114
+          },
+          {
+            "query": "blender tutorial",
+            "status": 200,
+            "seconds": 1.2358,
+            "results": 72
+          },
+          {
+            "query": "climate change",
+            "status": 200,
+            "seconds": 1.2214,
+            "results": 77
+          }
+        ]
+      }
+    },
+    "SearXNG": {
+      "url": "http://127.0.0.1:18081",
+      "health": {
+        "n": 200,
+        "mean": 0.0045,
+        "median": 0.0045,
+        "p95": 0.0047,
+        "min": 0.0029,
+        "max": 0.0048,
+        "failures": 0,
+        "wall_seconds": 0.1171,
+        "req_per_sec": 1708.0,
+        "median_ms": 4.5,
+        "p95_ms": 4.7
+      },
+      "search": {
+        "summary": {
+          "n": 10,
+          "mean": 0.3404,
+          "median": 0.2868,
+          "p95": 0.5967,
+          "min": 0.2531,
+          "max": 0.818,
+          "successes": 10,
+          "queries": 10,
+          "avg_results": 20.0
+        },
+        "queries": [
+          {
+            "query": "openai",
+            "status": 200,
+            "seconds": 0.818,
+            "results": 20
+          },
+          {
+            "query": "tokio runtime",
+            "status": 200,
+            "seconds": 0.2721,
+            "results": 20
+          },
+          {
+            "query": "python asyncio",
+            "status": 200,
+            "seconds": 0.293,
+            "results": 20
+          },
+          {
+            "query": "rust borrow checker",
+            "status": 200,
+            "seconds": 0.3196,
+            "results": 20
+          },
+          {
+            "query": "linux kernel",
+            "status": 200,
+            "seconds": 0.2531,
+            "results": 20
+          },
+          {
+            "query": "docker compose",
+            "status": 200,
+            "seconds": 0.3261,
+            "results": 20
+          },
+          {
+            "query": "postgresql index",
+            "status": 200,
+            "seconds": 0.3041,
+            "results": 20
+          },
+          {
+            "query": "typescript generics",
+            "status": 200,
+            "seconds": 0.2585,
+            "results": 20
+          },
+          {
+            "query": "blender tutorial",
+            "status": 200,
+            "seconds": 0.2807,
+            "results": 20
+          },
+          {
+            "query": "climate change",
+            "status": 200,
+            "seconds": 0.2783,
+            "results": 20
+          }
+        ]
+      }
+    },
+    "searBxng": {
+      "url": "http://127.0.0.1:18082",
+      "health": {
+        "n": 200,
+        "mean": 0.0017,
+        "median": 0.0015,
+        "p95": 0.0035,
+        "min": 0.0004,
+        "max": 0.0058,
+        "failures": 0,
+        "wall_seconds": 0.0452,
+        "req_per_sec": 4427.4,
+        "median_ms": 1.5,
+        "p95_ms": 3.5
+      },
+      "search": {
+        "summary": {
+          "n": 10,
+          "mean": 0.4055,
+          "median": 0.4299,
+          "p95": 0.4942,
+          "min": 0.0007,
+          "max": 0.4963,
+          "successes": 10,
+          "queries": 10,
+          "avg_results": 10.0
+        },
+        "queries": [
+          {
+            "query": "openai",
+            "status": 200,
+            "seconds": 0.0007,
+            "results": 10
+          },
+          {
+            "query": "tokio runtime",
+            "status": 200,
+            "seconds": 0.4916,
+            "results": 10
+          },
+          {
+            "query": "python asyncio",
+            "status": 200,
+            "seconds": 0.4242,
+            "results": 10
+          },
+          {
+            "query": "rust borrow checker",
+            "status": 200,
+            "seconds": 0.4877,
+            "results": 10
+          },
+          {
+            "query": "linux kernel",
+            "status": 200,
+            "seconds": 0.4647,
+            "results": 10
+          },
+          {
+            "query": "docker compose",
+            "status": 200,
+            "seconds": 0.4314,
+            "results": 10
+          },
+          {
+            "query": "postgresql index",
+            "status": 200,
+            "seconds": 0.4283,
+            "results": 10
+          },
+          {
+            "query": "typescript generics",
+            "status": 200,
+            "seconds": 0.4044,
+            "results": 10
+          },
+          {
+            "query": "blender tutorial",
+            "status": 200,
+            "seconds": 0.4262,
+            "results": 10
+          },
+          {
+            "query": "climate change",
+            "status": 200,
+            "seconds": 0.4963,
+            "results": 10
+          }
+        ]
+      }
+    }
+  }
+}

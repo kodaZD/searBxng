@@ -1,0 +1,266 @@
+/// Builds the searBxng landing page with the Blood `blood-web` framework:
+///   /         -> Tier 1 (copy buttons + theme toggle via blood-tap, 0 B WASM)
+///   /404.html -> Tier 0 (0 B JS, 0 B WASM)
+namespace landing
+
+const REPO: str = "https://github.com/kodaZD/searBxng"
+
+priv fn brand_mark(mut v: web.View<()>) {
+    v.el("svg", decorative: true) { v =>
+        v.attr("viewBox", "0 0 64 64")
+        v.el("rect") { v =>
+            v.attr("x", "4"); v.attr("y", "4"); v.attr("width", "56"); v.attr("height", "56")
+            v.attr("rx", "14"); v.attr("fill", "#2f6b7e")
+        }
+        v.el("circle") { v =>
+            v.attr("cx", "29"); v.attr("cy", "28"); v.attr("r", "12.5")
+            v.attr("fill", "none"); v.attr("stroke", "#ffffff"); v.attr("stroke-width", "5")
+        }
+        v.el("path") { v =>
+            v.attr("d", "M38.5 37.5L49 48")
+            v.attr("stroke", "#ffffff"); v.attr("stroke-width", "6"); v.attr("stroke-linecap", "round")
+        }
+        v.el("path") { v =>
+            v.attr("d", "M45.5 15.5L47.3 20.2L52 22L47.3 23.8L45.5 28.5L43.7 23.8L39 22L43.7 20.2L45.5 15.5Z")
+            v.attr("fill", "#c05f3d")
+        }
+    }
+}
+
+priv fn header(mut v: web.View<()>) {
+    v.header(class: "header") { v =>
+        v.link("/", class: "brand", label: "searBxng home") { v =>
+            brand_mark(mut v)
+            v.span { v => v.text("searBxng") }
+        }
+        v.nav(class: "nav") { v =>
+            v.link("#features") { v => v.text("Features") }
+            v.link("#benchmark") { v => v.text("Benchmark") }
+            v.link("#faq") { v => v.text("FAQ") }
+            v.link(REPO) { v => v.text("GitHub") }
+            v.el("button", class: "theme-btn") { v =>
+                v.attr("type", "button")
+                v.tap(.DocAttr { name: "data-theme", value: "dark", remember: true })
+                v.text("Dark")
+            }
+            v.el("button", class: "theme-btn") { v =>
+                v.attr("type", "button")
+                v.tap(.DocAttr { name: "data-theme", value: "light", remember: true })
+                v.text("Light")
+            }
+        }
+    }
+}
+
+priv fn command(cmd: str, mut v: web.View<()>) {
+    v.div(class: "cmd") { v =>
+        v.code { v => v.text(cmd.clone()) }
+        v.el("button", class: "copy") { v =>
+            v.attr("type", "button")
+            v.tap(.Copy { text: cmd.clone(), done: "Copied" })
+            v.text("Copy")
+        }
+    }
+}
+
+priv fn feature(title: str, body: str, mut v: web.View<()>) {
+    v.div(class: "card") { v =>
+        v.h3 { v => v.text(title) }
+        v.p { v => v.text(body) }
+    }
+}
+
+priv fn footer(mut v: web.View<()>) {
+    v.footer(class: "footer") { v =>
+        v.span { v => v.text("AGPL-3.0-or-later · Blood core · SearXNG-compatible API") }
+        v.div(class: "footer__links") { v =>
+            v.link(REPO) { v => v.text("GitHub") }
+            v.link("https://github.com/kodaZD/searBxng/tree/main/blood-core") { v => v.text("Blood core") }
+            v.link("https://github.com/kodaZD/searBxng/blob/main/NOTICE") { v => v.text("Notice") }
+        }
+    }
+}
+
+priv fn run_build() -> bool needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let out_dir: str = if args.len() > 0u64 { args[0].clone() } else { "dist" }
+
+    let site = web.build.Site.new(out_dir)
+    site.clean = true
+    site.origin = REPO
+    site.public_dir = "public"
+    site.tap_file = "js/blood-tap.min.js"
+
+    let css_url: str = site.add_asset("styles.css", "styles.css")?
+    let home_canon: str = site.canonical("/")
+
+    let home_head = web.Head {
+        title: "searBxng — metasearch with a Blood core",
+        description: "Self-hosted metasearch with a Blood core: parallel Bing and Wikipedia fan-out, single-flight caching, Prometheus metrics, and a SearXNG-compatible JSON API.",
+        canonical: home_canon,
+        color_scheme: "dark light",
+        theme_color: "#2f6b7e",
+        icons: web.Icons { ico: "/favicon.ico" },
+        styles: [css_url.clone()],
+        social: web.Social {
+            card: .Summary,
+            site_name: "searBxng",
+            image: site.canonical("/logo-wordmark-light.png"),
+            image_width: 960u32,
+            image_height: 260u32,
+            image_alt: "searBxng wordmark",
+        },
+    }
+    site.add_page("/", home_head) { v =>
+        v.div(class: "page") { v =>
+            header(mut v)
+
+            v.section(class: "hero") { v =>
+                v.div { v =>
+                    v.span(class: "eyebrow") { v => v.text("Blood core · SearXNG-compatible API") }
+                    v.h1 { v =>
+                        v.text("Search for humans")
+                        v.el("br") { _v => () }
+                        v.el("em") { v => v.text("and AI agents.") }
+                    }
+                    v.p { v =>
+                        v.text("searBxng is a self-hosted metasearch server. The active core is written in Blood, fans out to search engines in parallel, coalesces duplicate queries through a single-flight cache, and exposes Prometheus metrics alongside a SearXNG-compatible JSON search API.")
+                    }
+                    v.div(class: "actions") { v =>
+                        v.link(REPO, class: "btn") { v => v.text("View source") }
+                        v.link("https://github.com/kodaZD/searBxng/tree/main/blood-core", class: "btn secondary") { v => v.text("Blood core") }
+                    }
+                }
+                v.div(class: "install") { v =>
+                    v.div(class: "install__head") { v => v.text("Run with Docker") }
+                    command("docker build -t searbxng .\ndocker run --rm -p 127.0.0.1:29483:29483 searbxng", mut v)
+                    v.div(class: "install__head") { v => v.text("Or build the Blood core") }
+                    command("export PATH=\"$$HOME/.blood/bin:$$PATH\"\ncd blood-core && blood build -o searbxng\nPORT=29483 ./searbxng", mut v)
+                }
+            }
+
+            v.section(class: "stats") { v =>
+                v.div(class: "stat") { v =>
+                    v.el("strong") { v => v.text("4") }
+                    v.span { v => v.text("source requests per query (Bing pages 1–2 + Wikipedia)") }
+                }
+                v.div(class: "stat") { v =>
+                    v.el("strong") { v => v.text("1 Flights") }
+                    v.span { v => v.text("single-flight cache coalesces concurrent identical queries") }
+                }
+                v.div(class: "stat") { v =>
+                    v.el("strong") { v => v.text("0 JS") }
+                    v.span { v => v.text("for the API and the core; this landing page ships 1.4 KB tap JS") }
+                }
+            }
+
+            v.section(class: "section") { v =>
+                v.attr("id", "features")
+                v.h2 { v => v.text("What makes it different") }
+                v.p { v => v.text("The Blood core uses the language's own concurrency, caching, metrics, HTML escaping, and HTTP packages instead of shelling out to another runtime.") }
+                v.div(class: "grid") { v =>
+                    feature("Parallel fan-out", "Scoped tasks fan out to Bing (two pages) and Wikipedia at once, then round-robin merge and de-duplicate results by URL.", mut v)
+                    feature("Single-flight cache", "cache.Loading gives a bounded LRU with TTL, stale-while-revalidate, negative-cache backoff, and request coalescing for identical queries.", mut v)
+                    feature("Prometheus metrics", "GET /metrics exports request counters, error counters, and search latency histograms in Prometheus text format.", mut v)
+                    feature("Safe HTML output", "Titles, snippets, queries, and URLs are escaped with html.escape_text, html.escape_attr, and html.escape_url.", mut v)
+                    feature("Typed JSON", "@derive(std.Json) drives the SearXNG-compatible response so field names and null values stay in one schema.", mut v)
+                    feature("Docker + systemd ready", "A small static-style deployment: non-root uid 10001, /healthz and /readyz probes, graceful SIGTERM shutdown, and env-configurable port.", mut v)
+                }
+            }
+
+            v.section(class: "section") { v =>
+                v.attr("id", "benchmark")
+                v.h2 { v => v.text("Benchmark snapshot") }
+                v.p { v => v.text("Same-host localhost test on 2026-12-31 with 200 health requests across 8 workers and 10 fixed searches. Indicative only: engines and result counts differ; cached repeats answer in under 1 ms.") }
+                v.div(class: "table-wrap") { v =>
+                    v.el("table") { v =>
+                        v.el("thead") { v =>
+                            v.el("tr") { v =>
+                                v.el("th") { v => v.text("Server") }
+                                v.el("th") { v => v.text("Health median") }
+                                v.el("th") { v => v.text("Health req/s") }
+                                v.el("th") { v => v.text("Search median") }
+                            }
+                        }
+                        v.el("tbody") { v =>
+                            v.el("tr") { v =>
+                                v.el("td") { v => v.text("searBxng (Blood)") }
+                                v.el("td") { v => v.text("1.5 ms") }
+                                v.el("td") { v => v.text("4,427") }
+                                v.el("td") { v => v.text("429.9 ms") }
+                            }
+                            v.el("tr") { v =>
+                                v.el("td") { v => v.text("RustXNG 1.9.1") }
+                                v.el("td") { v => v.text("1.2 ms") }
+                                v.el("td") { v => v.text("5,846") }
+                                v.el("td") { v => v.text("1,157.6 ms") }
+                            }
+                            v.el("tr") { v =>
+                                v.el("td") { v => v.text("SearXNG 2026.9.25") }
+                                v.el("td") { v => v.text("4.5 ms") }
+                                v.el("td") { v => v.text("1,708") }
+                                v.el("td") { v => v.text("286.8 ms") }
+                            }
+                        }
+                    }
+                }
+            }
+
+            v.section(class: "section faq") { v =>
+                v.attr("id", "faq")
+                v.h2 { v => v.text("Questions") }
+                v.el("details") { v =>
+                    v.el("summary") { v => v.text("Is searBxng a drop-in SearXNG replacement?") }
+                    v.p { v => v.text("It implements the JSON search API surface used by hahuy-searchapi: GET/POST /search with format=json, plus /healthz, /readyz, and /metrics. The legacy Rust tree remains in the repository for reference.") }
+                }
+                v.el("details") { v =>
+                    v.el("summary") { v => v.text("Does it need a Rust toolchain?") }
+                    v.p { v => v.text("No. The Dockerfile and blood-core package build the Blood core with Blood 0.0.28. Blood is pre-alpha and its TLS package is unaudited; use it accordingly.") }
+                }
+                v.el("details") { v =>
+                    v.el("summary") { v => v.text("How is the landing page built?") }
+                    v.p { v => v.text("This page is generated by the Blood web framework blood-web (pkg/web + pkg/web/build), giving Tier 1 copy buttons without any WebAssembly islands.") }
+                }
+            }
+
+            footer(mut v)
+        }
+    }
+
+    let not_found_head = web.Head {
+        title: "Not found — searBxng",
+        description: "That page does not exist.",
+        color_scheme: "dark light",
+        theme_color: "#2f6b7e",
+        icons: web.Icons { ico: "/favicon.ico" },
+        styles: [css_url.clone()],
+        noindex: true,
+    }
+    site.add_page("/404.html", not_found_head) { v =>
+        v.div(class: "page") { v =>
+            v.section(class: "section") { v =>
+                v.h1 { v => v.text("404") }
+                v.p { v => v.text("That page does not exist.") }
+                v.link("/") { v => v.text("Back home") }
+            }
+            footer(mut v)
+        }
+    }
+
+    site.add_raw("llms.txt", "# searBxng\n\nSelf-hosted metasearch with a Blood core and SearXNG-compatible JSON API.\nSource: ${REPO}\n")
+    let rep = site.build()?
+    std.sys.Stdio.write_out(rep.format_table())?
+    true
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let ok = try { run_build()? } catch {
+            e => {
+                std.sys.Stdio.eprintln("landing build failed: ${e}")
+                false
+            }
+        }
+        if ok { 0u8 } else { 1u8 }
+    }
+}

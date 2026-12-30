@@ -1,0 +1,26 @@
+/// searBxng landing page built with the Blood `blood-web` framework.
+Package {
+    name: "landing"
+    version: "0.1.0"
+    entry: "landing.main"
+    caps: [.Env, .Fs, .Stdio]
+    deps: [
+        Dep {
+            name: "web"
+            source: .Git {
+                url: "https://github.com/anomalyco/blood-web.git"
+                rev: "ee5ec14da32089ee03661d3a3d1ed34ccf222d48"
+                path: "pkg/web"
+            }
+        }
+        Dep {
+            name: "web.build"
+            source: .Git {
+                url: "https://github.com/anomalyco/blood-web.git"
+                rev: "ee5ec14da32089ee03661d3a3d1ed34ccf222d48"
+                path: "pkg/web/build"
+            }
+            caps: [.Fs, .Stdio]
+        }
+    ]
+}
